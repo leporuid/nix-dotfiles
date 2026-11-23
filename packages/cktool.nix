@@ -23,5 +23,6 @@ pkgs.rustPlatform.buildRustPackage {
     license = licenses.mit;
     mainProgram = pname;
     maintainers = [ ];
+    platforms = pkgs.lib.platforms.unix;
   };
 }

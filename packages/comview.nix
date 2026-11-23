@@ -16,5 +16,6 @@ pkgs.buildGoModule {
     license = pkgs.lib.licenses.mit;
     mainProgram = "comview";
     maintainers = [ ];
+    platforms = pkgs.lib.platforms.unix;
   };
 }

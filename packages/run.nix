@@ -27,4 +27,11 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p $out/share/fish/vendor_functions.d
     cp $src/config/fish/functions/run.fish $out/share/fish/vendor_functions.d/
   '';
+
+  meta = with pkgs.lib; {
+    description = "Wrapper script and fish completions for running commands";
+    license = licenses.mit;
+    platforms = platforms.unix;
+    mainProgram = "run";
+  };
 }

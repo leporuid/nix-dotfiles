@@ -1,11 +1,19 @@
 { pkgs, ... }:
-pkgs.writers.writePython3Bin "oci-import-image" {
-  libraries = with pkgs.python3Packages; [
-    oci
-    requests
-  ];
-  flakeIgnore = [
-    "E501"
-    "F541"
-  ];
-} (builtins.readFile ./oci-import-image.py)
+let
+  bin = pkgs.writers.writePython3Bin "oci-import-image" {
+    libraries = with pkgs.python3Packages; [
+      oci
+      requests
+    ];
+    flakeIgnore = [
+      "E501"
+      "F541"
+    ];
+  } (builtins.readFile ./oci-import-image.py);
+in
+bin.overrideAttrs (_: {
+  meta = {
+    description = "CLI helper to import disk images into Oracle Cloud Infrastructure (OCI)";
+    platforms = pkgs.lib.platforms.unix;
+  };
+})

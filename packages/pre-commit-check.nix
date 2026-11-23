@@ -10,7 +10,10 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation {
   name = "pre-commit-check";
-  src = ../.;
+  src = pkgs.lib.fileset.toSource {
+    root = ../.;
+    fileset = pkgs.lib.fileset.gitTracked ../.;
+  };
 
   nativeBuildInputs = [
     treefmtWrapper
@@ -45,5 +48,10 @@ pkgs.stdenvNoCC.mkDerivation {
               chmod +x .git/hooks/pre-commit
             fi
     '';
+  };
+
+  meta = {
+    description = "Pre-commit treefmt validation for tracked files";
+    platforms = pkgs.lib.platforms.all;
   };
 }

@@ -29,4 +29,12 @@ pkgs.stdenv.mkDerivation {
   '';
 
   postFixup = (pkgs.callPackage ../m3u8dl-protocol { }).injectHook;
+
+  meta = with pkgs.lib; {
+    description = "CLI stream downloader for DASH and HLS with auto-muxing";
+    homepage = "https://github.com/nilaoda/N_m3u8DL-RE";
+    license = licenses.mit;
+    mainProgram = "N_m3u8DL-RE";
+    platforms = platforms.unix;
+  };
 }

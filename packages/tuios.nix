@@ -47,5 +47,6 @@ pkgs.buildGo127Module (finalAttrs: {
     license = lib.licenses.mit;
     mainProgram = "tuios";
     maintainers = [ ];
+    platforms = lib.platforms.unix;
   };
 })
