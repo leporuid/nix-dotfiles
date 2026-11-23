@@ -49,6 +49,10 @@ Enforce a token-minimal, high-precision workflow for maintaining `~/Developer/ni
 10. **Experimental features**: NixOS uses `nix.settings.experimental-features = [ ... ]` (never `extra-`). Darwin uses `determinateNix.customSettings` where `extra-experimental-features` is allowed. Keep only essentials (`nix-command`, `flakes`, `parallel-eval`).
 11. **State versions**: never bump `system.stateVersion` to a future release. Keep the value pinned at the stable version from host creation (e.g. `24.05` or `25.11`, never `26.11`).
 12. **Modern Nix CLI only**: `nix profile wipe-history`, `nix store gc --verbose`, `nix store optimise --verbose`, `nix top`, `nix ps`. Never `nix-env` or `nix-collect-garbage`.
+13. **Cross-Platform Portability & Path Hygiene**:
+      - **Zero Hardcoded Home**: Never hardcode literal `/Users/...` or `/home/...` paths; resolve user and home dynamically via `vars.username` and `vars.homeDirectory` (`modules/common/vars.nix`), or `config.directory` / `user.my.config.directory`.
+      - **Platform Filter Invariant**: Auto-checks and CI builds must enforce platform filtering (`s == system`) so `nix flake check` on Linux never evaluates Darwin derivations.
+      - **Contract Fail-Fast**: Parity checks and manifest serializers must explicitly `throw` on missing attributes (`clobber`, `system`, `source`/`text`) rather than masking defects with `or ""` or `or false`.
 
 ## 3. Secrets & SSH Keys
 
