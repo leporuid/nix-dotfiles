@@ -1,12 +1,9 @@
 # Native macOS DMG archive for Zed Nightly with libghostty-vt.
 {
-  inputs,
   pkgs,
+  zedNightly,
   ...
 }:
-let
-  zedNightly = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.zed-nightly;
-in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "zed-nightly-dmg";
   inherit (zedNightly) version;

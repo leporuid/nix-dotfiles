@@ -22,8 +22,13 @@ in
       system = prev.stdenv.hostPlatform.system;
       determinateNix =
         if inputs != null then
-          (inputs.determinate.inputs.nix.packages.${system}.default
-            or inputs.determinate.packages.${system}.default or null
+          (
+            if inputs ? determinate then
+              inputs.determinate.inputs.nix.packages.${system}.default
+                or inputs.determinate.packages.${system}.default
+                  or (throw "overlays/default.nix: unable to locate Determinate Nix package for '${system}' in inputs.determinate")
+            else
+              null
           )
         else
           null;
