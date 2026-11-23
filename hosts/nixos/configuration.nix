@@ -104,12 +104,13 @@ in
         };
 
         script = ''
+          set -euo pipefail
           IFACE="$(ip -4 route show default | awk '{print $5; exit}')"
-          if [ -n "$IFACE" ]; then
-            ethtool -K "$IFACE" \
-              rx-udp-gro-forwarding on \
-              rx-gro-list off || true
+          if [ -z "$IFACE" ]; then
+            echo "tailscale-ethtool: default network interface not found" >&2
+            exit 1
           fi
+          ethtool -K "$IFACE" rx-udp-gro-forwarding on rx-gro-list off
         '';
       };
 
@@ -500,5 +501,6 @@ in
 
     age.secrets = lib.mapAttrs (_: _: { enable = lib.mkForce false; }) config.age.secrets;
     services.tailscale.enable = lib.mkForce false;
+    systemd.services.tailscale-ethtool.enable = lib.mkForce false;
   };
 }
