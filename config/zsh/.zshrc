@@ -19,7 +19,7 @@
 # directly invoked by it. Instead, I use a wrapper function
 # in Fish that appends `--command $(status fish-path)`.
 
-if [[ -o interactive ]]; then
+if [[ -o interactive && -z "$FISH_VERSION" ]]; then
   if type fish >/dev/null 2>&1; then
     if ! type has-ancestor >/dev/null 2>&1 || ! has-ancestor fish; then
       exec fish -l
@@ -72,7 +72,11 @@ sheldon_cache="${XDG_CACHE_HOME:-$HOME/.cache}/sheldon.zsh"
 sheldon_toml="${XDG_CONFIG_HOME:-$HOME/.config}/sheldon/plugins.toml"
 if [[ ! -r "$sheldon_cache" || "$sheldon_toml" -nt "$sheldon_cache" ]]; then
   if type sheldon >/dev/null 2>&1; then
-    sheldon source > "$sheldon_cache"
+    command mkdir -p "${sheldon_cache:h}" 2>/dev/null
+    if sheldon source >| "${sheldon_cache}.$$" 2>/dev/null; then
+      command mv -f "${sheldon_cache}.$$" "$sheldon_cache" 2>/dev/null \
+        || command rm -f "${sheldon_cache}.$$" 2>/dev/null
+    fi
   fi
 fi
 [[ -r "$sheldon_cache" ]] && source "$sheldon_cache"

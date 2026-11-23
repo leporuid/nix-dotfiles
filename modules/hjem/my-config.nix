@@ -43,6 +43,9 @@ let
     assert
       builtins.isString relPath
       || throw "my.config: ${field} must be a string, got ${builtins.typeOf relPath}";
+    assert
+      relPath != "" && relPath != "."
+      || throw "my.config: ${field} cannot be empty or '.' (linking the entire config directory is forbidden)";
     assert !(hasPrefix "/" relPath) || throw "my.config: ${field} cannot be absolute: ${relPath}";
     assert
       !(builtins.elem ".." (splitString "/" relPath))
