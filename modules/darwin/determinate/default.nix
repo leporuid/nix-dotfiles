@@ -113,7 +113,7 @@ let
   initArguments = [
     bootstrapPath
     "--nix-bin"
-    (builtins.unsafeDiscardStringContext nixBin)
+    nixBin
     "init"
   ];
   limits = {
@@ -150,7 +150,7 @@ let
       ProgramArguments = [
         bootstrapPath
         "--nix-bin"
-        (builtins.unsafeDiscardStringContext nixBin)
+        nixBin
         "daemon"
       ];
       RunAtLoad = true;
@@ -324,7 +324,10 @@ let
         (entry: ''
           if [[ -e ${command [ entry.path ]} ]]; then
             ${failIf "! /usr/bin/plutil -lint ${command [ entry.path ]} >/dev/null 2>&1" "existing launchd plist is invalid: ${entry.path}"}
-            plist_label=$(/usr/bin/plutil -extract Label raw -o - -- ${command [ entry.path ]} 2>/dev/null || true)
+            if ! plist_label=$(/usr/bin/plutil -extract Label raw -o - -- ${command [ entry.path ]} 2>&1); then
+              printf >&2 'determinateNix: failed to extract Label from %s: %s\n' ${command [ entry.path ]} "$plist_label"
+              exit 1
+            fi
             if [[ $plist_label != ${command [ entry.label ]} ]]; then
               printf >&2 'determinateNix: refusing to overwrite unexpected plist %s (found label: %s)\n' ${command [ entry.path ]} "$plist_label"
               exit 1
@@ -398,12 +401,18 @@ let
           configPath
         ]
       } 2>/dev/null; then
-        install --mode=644 --owner=0 --group=0 --no-target-directory -- ${
+        config_copy="$(${
           command [
-            daemonConfig
-            configPath
+            "mktemp"
+            "--tmpdir=${dirOf configPath}"
+            ".config.XXXXXXXX"
           ]
-        }
+        })"
+        trap 'rm --force -- "$config_copy"' EXIT
+        install --mode=644 --owner=0 --group=0 --no-target-directory -- \
+          ${command [ daemonConfig ]} "$config_copy"
+        mv --force --no-target-directory -- "$config_copy" ${command [ configPath ]}
+        trap - EXIT
       fi
 
       # Regenerate /etc/nix/nix.conf for the pinned runtime before restarting nix-daemon
@@ -453,15 +462,21 @@ let
 
       # Prune older bootstrap directories, keeping the active copy and at most one previous backup
       current_dir=${command [ (dirOf bootstrapPath) ]}
-      stale_dirs=()
-      while IFS= read -r d; do
+      stale_candidates=()
+      for d in /usr/local/libexec/darwin/*-determinate-nixd-*; do
         if [ -n "$d" ] && [ -d "$d" ] && [ "$d" != "$current_dir" ]; then
-          stale_dirs+=("$d")
+          stale_candidates+=("$d")
         fi
-      done < <(ls -dt /usr/local/libexec/darwin/*-determinate-nixd-* 2>/dev/null || true)
-      if [ "''${#stale_dirs[@]}" -gt 1 ]; then
-        for (( i=1; i<''${#stale_dirs[@]}; i++ )); do
-          rm -rf -- "''${stale_dirs[$i]}"
+      done
+      if [ "''${#stale_candidates[@]}" -gt 1 ]; then
+        sorted_stale=()
+        while IFS= read -r d; do
+          if [ -n "$d" ] && [ -d "$d" ]; then
+            sorted_stale+=("$d")
+          fi
+        done < <(stat --format='%Y %n' -- "''${stale_candidates[@]}" | sort -rn | cut -d' ' -f2-)
+        for (( i=1; i<''${#sorted_stale[@]}; i++ )); do
+          rm -rf -- "''${sorted_stale[$i]}"
         done
       fi
     '';
