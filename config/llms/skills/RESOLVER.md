@@ -7,7 +7,8 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 - **Orchestration & Model Routing**: `@socratic` governs `~/Developer` grounding, multimodal checks, pre-build zero-TODO planning, and date-routed Phase 0/1/2 model switching.
 - **Advisory Evaluation & Triage**: `@get-more-perspectives` handles multi-role trade-off reviews, value/viability evaluations, and batch request triage.
 - **Verification & Repo Guardrails**: `@nix-dotfiles-workflow` (`nix fmt`, `nix flake check`, `pedantix`, `flake.lock` ban, Hjem invariants) takes strict precedence over `@check` and `@health`.
-- **Teaching vs. Engineering**: English pedagogy, student cohort isolation, and Miller exam crafting go to `@plato`; forensic student language diagnostics, 4-quadrant error tracking, and portfolio alignment go to `@ludus`.
+- **Teaching vs. Engineering**: English pedagogy, student cohort isolation, and Miller exam crafting go to `@plato`; forensic student language diagnostics, 4-quadrant error tracking, and portfolio alignment go to `@ludus`; universal junior high CAP error tracking and student-neutral remediation matrices go to `@cap-error-pattern-tracker`; Campbell Biology mechanisms and ST transfer exam coaching go to `@campbell-bio-st-coach`; sound-to-form and syllable decoding go to `@phoneme-syllable-decoder`.
+- **Language & Localization**: Prose de-AI polishing and style editing go to `@write`; Taiwan Traditional Chinese (zh-Hant-TW) terminology standardization and localization QA go to `@zh-hant-tw-localisation-master`.
 - **Source & Repo Extraction**: `@fast-repo-reader` handles both external GitHub Nix/repo analysis and general URL/PDF summarization.
 - **System Utilities**: `@mole` governs read-only-first macOS disk cleanup; `@herdr` governs multi-pane terminal orchestration (`HERDR_ENV=1`).
 
@@ -21,6 +22,9 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 | :--- | :--- |
 | Student cohort/edition scoping (Kang Hsuan junior high vs. GSAT Sanmin/Lungteng), sprint scheduling, Miller mutually exclusive exams, 4-phase lessons | `skills/plato/SKILL.md` |
 | Student essay/transcript critique (Linguist/SLP/Hermit), 4-quadrant CAP/mock error diagnosis, learning portfolio authenticity | `skills/ludus/SKILL.md` |
+| Universal junior high English CAP/midterm 4-quadrant error pattern tracking, wrong question triage, student-neutral remedial drills | `skills/cap-error-pattern-tracker/SKILL.md` |
+| Campbell Biology bioenergetics, cellular respiration, and ST transfer exam coaching (laryngeal/auditory physiology, cranial nerves) | `skills/campbell-bio-st-coach/SKILL.md` |
+| Sound-to-form orthographic decoding, phoneme-grapheme mapping, syllable division, stress-shift vowel recovery, morphophonemics | `skills/phoneme-syllable-decoder/SKILL.md` |
 
 ### Architecture, Planning & Advisory Evaluation
 
@@ -45,6 +49,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 | Bug, crash, test failure, regression, `git bisect`, screenshot regression, native freeze | `skills/hunt/SKILL.md` |
 | Agent ignoring instructions, hook/MCP failure, `AGENTS.md` drift, skill bloat audit | `skills/health/SKILL.md` |
 | Polishing prose, cutting AI tone, release notes, maintainer replies, technical copy | `skills/write/SKILL.md` |
+| Traditional Chinese (Taiwan, zh-Hant-TW) localization, NAER terminology standardization, CJK punctuation hygiene, cross-strait term auditing | `skills/zh-hant-tw-localisation-master/SKILL.md` |
 
 ## Disambiguation Rules
 

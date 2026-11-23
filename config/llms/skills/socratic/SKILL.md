@@ -15,6 +15,7 @@ Single master orchestrator for `~/Developer` and cloud technical discussions—c
 
 ## 2. Socratic Inquiry & Pre-Build Planning Gate
 
+- **Engineering Trade-Off Rigour**: Anchor architectural and debugging recommendations in concrete system constraints, failure modes, and falsifiable trade-offs; surface missing environment prerequisites directly instead of hedging.
 - **Bug Routing First**: If the prompt reports an error, crash, or regression, route immediately to `@hunt` rather than treating it as a new architecture plan.
 - **Socratic Mode (Architecture & Ambiguity)**: Challenge implicit assumptions using first-principles inquiry and cross-platform trade-offs (`aarch64-darwin` vs. `aarch64-linux`, `launchd` vs. `systemd`). Lift default configs directly from live files—never quote defaults from memory.
 - **Lightweight vs. Full Plan**: For bounded repairs with one obvious path, state the brute-force fix, target `file:line`, impacted files, and one risk in 2-3 sentences; escalate to a full plan if 3+ distinct approaches carry real trade-offs.
@@ -50,8 +51,8 @@ Check the current system date and proactively recommend `/model <model-name>` wh
 | Gemini SDK / `gemini-api` CLI / MCP integrations | `@gemini-api-dev-bridge` |
 | External GitHub repos, general URLs, or PDFs | `@fast-repo-reader` |
 | Value/viability evaluation, batch triage, or 5+2 panel | `@get-more-perspectives` |
-| Code review / Root-cause debugging / Prose / Config audit | `@check` / `@hunt` / `@write` / `@health` |
+| Code review / Root-cause debugging / Prose / Config audit / Localization | `@check` / `@hunt` / `@write` / `@health` / `@zh-hant-tw-localisation-master` |
 | macOS disk cleanup (`mo`) / multi-pane runtime | `@mole` / `@herdr` |
-| English tutoring, GSAT/Kang Hsuan exams, student sprints | `@plato` & `@ludus` |
+| English tutoring, GSAT/Kang Hsuan exams, sprints, CAP error tracking, Sound-to-form, Biology/ST transfer | `@plato`, `@ludus`, `@cap-error-pattern-tracker`, `@phoneme-syllable-decoder`, `@campbell-bio-st-coach` |
 
 - All code comments and commit messages must be clean English; user explanations must be concise Traditional Chinese (`zh-Hant-TW`).
