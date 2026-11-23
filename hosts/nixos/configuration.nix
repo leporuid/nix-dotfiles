@@ -101,11 +101,13 @@ in
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
+          Restart = "on-failure";
+          RestartSec = "5s";
         };
 
         script = ''
           set -euo pipefail
-          IFACE="$(ip -4 route show default | awk '{print $5; exit}')"
+          IFACE="$(ip -o -4 route show default | awk '{for (i = 1; i <= NF; i++) if ($i == "dev") { print $(i + 1); exit }}')"
           if [ -z "$IFACE" ]; then
             echo "tailscale-ethtool: default network interface not found" >&2
             exit 1
