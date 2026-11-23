@@ -19,9 +19,9 @@ let
   inherit (lib.strings)
     concatMapStringsSep
     concatStringsSep
-    hasInfix
     hasPrefix
     hasSuffix
+    removeSuffix
     splitString
     trim
     ;
@@ -38,20 +38,27 @@ let
 
   cfg = config.my.config;
 
+  assertRelativePath =
+    field: relPath:
+    assert
+      builtins.isString relPath
+      || throw "my.config: ${field} must be a string, got ${builtins.typeOf relPath}";
+    assert !(hasPrefix "/" relPath) || throw "my.config: ${field} cannot be absolute: ${relPath}";
+    assert
+      !(builtins.elem ".." (splitString "/" relPath))
+      || throw "my.config: ${field} cannot contain '..' path segment: ${relPath}";
+    relPath;
+
   mkConfigSymlink =
     relativePath:
-    assert
-      !(hasPrefix "/" relativePath)
-      || throw "my.config: relativePath cannot be absolute: ${relativePath}";
-    assert
-      !(hasInfix ".." relativePath)
-      || throw "my.config: relativePath cannot contain '..': ${relativePath}";
+    let
+      cleanRel = assertRelativePath "relativePath" relativePath;
+      cleanDir = removeSuffix "/" cfg.directory;
+    in
     if cfg.useOutOfStoreSymlinks then
-      "${cfg.directory}/${relativePath}"
-    else if builtins.isPath cfg.storeDirectory then
-      cfg.storeDirectory + "/${relativePath}"
+      "${cleanDir}/${cleanRel}"
     else
-      "${cfg.storeDirectory}/${relativePath}";
+      cfg.storeDirectory + "/${cleanRel}";
 
   # Parses key-value formatted text (such as Ghostty themes) into a structured AttrSet.
   # Handles repeated keys like `palette = 0=...` as lists.
@@ -143,12 +150,10 @@ let
         hasBase = builtins.hasAttr "base" val;
         baseFile =
           if hasBase then
-            (
-              if builtins.isPath cfg.storeDirectory then
-                cfg.storeDirectory + "/${val.base}"
-              else
-                "${cfg.storeDirectory}/${val.base}"
-            )
+            let
+              cleanBase = assertRelativePath "val.base" val.base;
+            in
+            cfg.storeDirectory + "/${cleanBase}"
           else
             null;
         overrides = builtins.removeAttrs val [ "base" ];
@@ -181,7 +186,7 @@ in
       defaultText = literalExpression ''
         "''${config.directory}/Developer/nix-dotfiles/config"
       '';
-      type = either path str;
+      type = str;
       description = ''
         Local absolute path to the configuration directory when useOutOfStoreSymlinks is enabled.
       '';
@@ -189,7 +194,7 @@ in
 
     storeDirectory = mkOption {
       default = ../../config;
-      type = either path str;
+      type = path;
       description = ''
         Pure repository path to the configuration directory used for store-backed builds and base files.
       '';

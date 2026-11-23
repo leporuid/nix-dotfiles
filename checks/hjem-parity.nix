@@ -13,11 +13,9 @@ let
   hasStandalone = self ? hjemConfigurations.leporuid;
   hasDarwinHost = self ? darwinConfigurations.MacBook-Pro;
 
-  userDirectory =
-    if isDarwin then
-      self.darwinConfigurations.MacBook-Pro.config.hjem.users.leporuid.directory
-    else
-      "/Users/leporuid";
+  user = if isDarwin then self.darwinConfigurations.MacBook-Pro.config.hjem.users.leporuid else null;
+
+  userDirectory = if isDarwin then user.directory else "/Users/leporuid";
   targetRoot = "${userDirectory}/";
   normalizeTarget = t: if lib.hasPrefix targetRoot t then lib.removePrefix targetRoot t else t;
 
@@ -29,8 +27,16 @@ let
       in
       map (f: {
         target = normalizeTarget f.target;
-        source = if f ? source && f.source != null then toString f.source else "text:${f.text or ""}";
-        clobber = f.clobber or false;
+        source =
+          if f ? source && f.source != null then
+            toString f.source
+          else if f ? text && f.text != null then
+            "text:${f.text}"
+          else
+            throw "checks.hjem-parity: standalone file '${f.target}' missing both 'source' and 'text'";
+        clobber =
+          f.clobber
+            or (throw "checks.hjem-parity: standalone file '${f.target}' missing required 'clobber' attribute");
       }) manifest.files
     else
       [ ];
@@ -38,12 +44,17 @@ let
   hostFiles =
     if isDarwin then
       let
-        user = self.darwinConfigurations.MacBook-Pro.config.hjem.users.leporuid;
         mapFiles =
           fileSet:
           map (f: {
             target = normalizeTarget f.target;
-            source = if f.source != null then toString f.source else "text:${f.text or ""}";
+            source =
+              if f.source != null then
+                toString f.source
+              else if f ? text && f.text != null then
+                "text:${f.text}"
+              else
+                throw "checks.hjem-parity: host file '${f.target}' missing both 'source' and 'text'";
             inherit (f) clobber;
           }) (lib.filter (f: f.enable or true) (builtins.attrValues fileSet));
 
@@ -58,11 +69,18 @@ let
       [ ];
 
   normalizeSource =
+    let
+      cfgDir =
+        if isDarwin then
+          lib.removeSuffix "/" user.my.config.directory
+        else
+          "/Users/leporuid/Developer/nix-dotfiles/config";
+    in
     s:
     builtins.replaceStrings
       [
         "${toString ../config}/"
-        "/Users/leporuid/Developer/nix-dotfiles/config/"
+        "${cfgDir}/"
       ]
       [
         "config:/"
