@@ -19,9 +19,13 @@
 # directly invoked by it. Instead, I use a wrapper function
 # in Fish that appends `--command $(status fish-path)`.
 
-if [[ -o interactive && -z "$FISH_VERSION" ]]; then
+if [[ -o interactive && -z "$IN_FISH_SHELL" && -z "$FISH_VERSION" ]]; then
   if type fish >/dev/null 2>&1; then
-    if ! type has-ancestor >/dev/null 2>&1 || ! has-ancestor fish; then
+    if type has-ancestor >/dev/null 2>&1; then
+      if ! has-ancestor fish; then
+        exec fish -l
+      fi
+    elif [[ "$(ps -o comm= -p $PPID 2>/dev/null)" != *fish* ]]; then
       exec fish -l
     fi
   else
