@@ -4,7 +4,7 @@ Cross-repository baseline for local coding agents (`agy`, `gcli`, `claude`, `cod
 
 ## 1. Language & Communication
 
-- **User Responses**: Concise Traditional Chinese (`zh-Hant-TW`, Taiwan usage). Use British English for general English prose (`GSAT`/`GEKB` exam material excepted).
+- **User Responses**: Concise Traditional Chinese (`zh-Hant-TW`, Taiwan usage). Direct answers without synthetic flattery, conversational padding, or repetitive recaps; preserve rich technical substance. Use British English for general English prose (`GSAT`/`GEKB` exam material excepted).
 - **Repository Artifacts**: Write all code comments, skills, docs, and Conventional Commits strictly in clean English.
 
 ## 2. Engineering & Verification Discipline
