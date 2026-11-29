@@ -12,6 +12,14 @@ let
   inherit (lib.options) mkEnableOption;
 
   cfg = config.my.darwin.system;
+  primaryUser = config.system.primaryUser;
+  primaryUserHome =
+    let
+      home = config.users.users.${primaryUser}.home or null;
+    in
+    assert lib.assertMsg (home != null && home != "")
+      "modules/darwin/system-defaults: config.users.users.${primaryUser}.home must not be null or empty";
+    home;
 in
 {
   imports = [
@@ -54,7 +62,7 @@ in
       ];
       enableAllTerminfo = true;
       # Make Nushell (and other XDG-aware tools) read ~/.config instead of ~/Library/Application Support
-      variables.XDG_CONFIG_HOME = "/Users/${config.system.primaryUser}/.config";
+      variables.XDG_CONFIG_HOME = "${primaryUserHome}/.config";
       # Exclude ~/.nix-profile and /nix/var/nix/profiles/default when Determinate Nix
       # is declaratively managed in /run/current-system/sw.
       profiles = mkForce (

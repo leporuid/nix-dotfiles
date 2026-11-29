@@ -11,6 +11,15 @@ let
   inherit (lib.options) mkEnableOption;
 
   cfg = config.my.darwin.applications;
+  primaryUser = config.system.primaryUser;
+  primaryUserHome =
+    let
+      home = config.users.users.${primaryUser}.home or null;
+    in
+    assert lib.assertMsg (
+      home != null && home != ""
+    ) "modules/darwin/applications: config.users.users.${primaryUser}.home must not be null or empty";
+    home;
   extraTaps = [
     "aninsomniacy/homebrew-rayburst"
   ];
@@ -94,8 +103,8 @@ in
                 inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.n-m3u8dl-re
               }/Applications/M3U8DLProtocol.app"
               "${
-                config.programs.nixcord.discord.finalPackage or config.programs.nixcord.finalPackage.discord
-                  or config.programs.nixcord.discord.package
+                config.programs.nixcord.finalPackage.discord
+                  or (throw "modules/darwin/applications.nix: config.programs.nixcord.finalPackage.discord is not available")
               }/Applications/Discord.app"
               "${
                 inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.zed-nightly
@@ -103,7 +112,7 @@ in
             ];
           }}
 
-          userHome="/Users/${config.system.primaryUser}"
+          userHome="${primaryUserHome}"
           if [ -d "$userHome/.config/Vencord" ] && [ ! -e "$userHome/Library/Application Support/Vencord" ]; then
             mkdir -p "$userHome/Library/Application Support"
             ln -sfn "$userHome/.config/Vencord" "$userHome/Library/Application Support/Vencord"

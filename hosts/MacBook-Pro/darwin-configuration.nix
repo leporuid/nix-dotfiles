@@ -4,6 +4,7 @@
   vars,
   ...
 }:
+assert lib.assertMsg (inputs ? nix-secrets) "hosts/MacBook-Pro: inputs.nix-secrets is required";
 {
   imports = [
     inputs.self.darwinModules.aggregate
@@ -42,7 +43,7 @@
   };
   services.openssh.enable = true;
   determinateNix.customSettings.builders = "ssh-ng://${vars.username}@nixos aarch64-linux /etc/ssh/ssh_host_ed25519_key 4 1 big-parallel,benchmark -";
-  programs.ssh.knownHosts = lib.optionalAttrs (inputs ? nix-secrets) {
+  programs.ssh.knownHosts = {
     nixos.publicKeyFile = "${inputs.nix-secrets}/keys/nixos-system.pub";
   };
   security = {

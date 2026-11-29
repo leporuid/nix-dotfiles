@@ -18,7 +18,7 @@ pkgs.rustPlatform.buildRustPackage {
   buildInputs = optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.openssl ];
 
   meta = {
-    description = "Command line interface to convert strings into any case";
+    description = "Command-line interface for Apple CloudKit (cktool)";
     homepage = "https://github.com/HermesMaker/cktool";
     license = licenses.mit;
     mainProgram = pname;

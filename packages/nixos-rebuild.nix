@@ -7,6 +7,7 @@ in
 bin.overrideAttrs (_: {
   meta = {
     description = "nixos-rebuild wrapper enforcing TMPDIR=/tmp";
+    mainProgram = "nixos-rebuild";
     platforms = pkgs.lib.platforms.unix;
   };
 })

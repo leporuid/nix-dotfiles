@@ -7,6 +7,7 @@ in
 bin.overrideAttrs (_: {
   meta = {
     description = "nixos-anywhere wrapper enforcing TMPDIR=/tmp";
+    mainProgram = "nixos-anywhere";
     platforms = pkgs.lib.platforms.unix;
   };
 })

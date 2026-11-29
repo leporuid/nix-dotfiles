@@ -14,6 +14,7 @@ in
 bin.overrideAttrs (_: {
   meta = {
     description = "CLI helper to import disk images into Oracle Cloud Infrastructure (OCI)";
+    mainProgram = "oci-import-image";
     platforms = pkgs.lib.platforms.unix;
   };
 })

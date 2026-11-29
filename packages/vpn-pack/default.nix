@@ -2,7 +2,10 @@
   inputs,
   pkgs,
   gitCommit ? (
-    inputs.vpn-pack-src.shortRev or (builtins.substring 0 7 (inputs.vpn-pack-src.rev or "4549ba8"))
+    inputs.vpn-pack-src.shortRev or (builtins.substring 0 7 (
+      inputs.vpn-pack-src.rev
+        or (throw "packages/vpn-pack: missing shortRev or rev on inputs.vpn-pack-src")
+    ))
   ),
   version ? (pkgs.lib.strings.trim (builtins.readFile "${inputs.vpn-pack-src}/VERSION")),
   ...

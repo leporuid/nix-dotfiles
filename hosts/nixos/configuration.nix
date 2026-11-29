@@ -7,6 +7,7 @@
   vars,
   ...
 }:
+assert lib.assertMsg (inputs ? nix-secrets) "hosts/nixos: inputs.nix-secrets is required";
 let
   inherit (inputs) nix-secrets;
 in
