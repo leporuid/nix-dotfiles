@@ -208,7 +208,6 @@ in
         "--accept-routes"
         "--accept-dns=false"
         "--ssh"
-        "--advertise-tags=tag:all"
       ];
     };
 
