@@ -43,9 +43,16 @@ in
         "Library/Application Support/nushell/local.nu" = "nushell/config.nu";
       };
 
-      files."Library/Application Support/nushell/config.nu" = {
-        inherit (config.xdg.config.files."nushell/config.nu") source;
-      };
+      files."Library/Application Support/nushell/config.nu" =
+        let
+          target = config.xdg.config.files."nushell/config.nu";
+        in
+        if target ? source && target.source != null then
+          { inherit (target) source; }
+        else if target ? text && target.text != null then
+          { inherit (target) text; }
+        else
+          throw "modules/hjem/nushell: xdg.config.files.\"nushell/config.nu\" lacks both 'source' and 'text'";
     })
   ]);
 }

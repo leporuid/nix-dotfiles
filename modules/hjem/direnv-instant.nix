@@ -38,12 +38,16 @@ in
     packages = [ cfg.package ];
 
     # Fish shell integration: auto-loads from vendor_conf.d
-    files.".local/share/fish/vendor_conf.d/direnv-instant.fish".text = ''
-      if status is-interactive
-        set -gx DIRENV_INSTANT_USE_CACHE ${if cfg.useCache then "1" else "0"}
-        set -gx DIRENV_INSTANT_MUX_DELAY ${toString cfg.muxDelay}
-        ${getExe cfg.package} hook fish | source
-      end
-    '';
+    files.".local/share/fish/vendor_conf.d/direnv-instant.fish".text =
+      assert
+        config.my.programs.fish.enable
+        || throw "modules/hjem/direnv-instant: requires 'my.programs.fish.enable = true' because shell integration is provided via fish vendor_conf.d";
+      ''
+        if status is-interactive
+          set -gx DIRENV_INSTANT_USE_CACHE ${if cfg.useCache then "1" else "0"}
+          set -gx DIRENV_INSTANT_MUX_DELAY ${toString cfg.muxDelay}
+          ${getExe cfg.package} hook fish | source
+        end
+      '';
   };
 }
