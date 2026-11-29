@@ -473,11 +473,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795212374,
-        "narHash": "sha256-p0kW3j1S7nli4bX7Wn9PZlvVBHSO5vaWrmu0tvnsZlU=",
+        "lastModified": 1795935481,
+        "narHash": "sha256-vqp7A4HLyrxHWprIMDc8ILuXT5BuIT/zxD/dioCmI5s=",
         "owner": "leporuid",
         "repo": "KToolBox",
-        "rev": "41bccd258613d759656cdd7d9f86e34a79193f32",
+        "rev": "8d1ce5646f729ff0c18bf778221e534461d311a6",
         "type": "github"
       },
       "original": {
