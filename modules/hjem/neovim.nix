@@ -41,7 +41,7 @@ let
   mkPluginLink =
     group: p:
     let
-      subdir = if p.start or false then "start" else "opt";
+      subdir = if p.start then "start" else "opt";
     in
     {
       ".local/share/nvim/site/pack/${group}/${subdir}/${p.name}".source = p.src;

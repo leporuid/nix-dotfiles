@@ -15,10 +15,16 @@ let
   cfg = config.my.programs.fish;
 
   # Link individual conf.d files so rum-environment-variables.fish is not clobbered
-  confDFiles = pipe (builtins.readDir ../../config/fish/conf.d) [
+  rawConfDFiles = pipe (builtins.readDir ../../config/fish/conf.d) [
     (filterAttrs (name: type: type == "regular" && hasSuffix ".fish" name))
     (mapAttrs' (name: _: nameValuePair ".config/fish/conf.d/${name}" "fish/conf.d/${name}"))
   ];
+
+  confDFiles =
+    assert
+      !(builtins.hasAttr ".config/fish/conf.d/rum-environment-variables.fish" rawConfDFiles)
+      || throw "modules/hjem/fish: config/fish/conf.d cannot contain 'rum-environment-variables.fish' (reserved for hjem-rum)";
+    rawConfDFiles;
 in
 {
   options.my.programs.fish = {

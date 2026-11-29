@@ -92,7 +92,7 @@ let
             val = trim (elemAt parts 1);
           in
           if key == "palette" then
-            acc // { palette = (acc.palette or [ ]) ++ [ val ]; }
+            acc // { palette = (if builtins.hasAttr "palette" acc then acc.palette else [ ]) ++ [ val ]; }
           else
             acc // { ${key} = val; };
     in
@@ -112,8 +112,10 @@ let
             concatMapStringsSep "\n" (item: "${key} = ${toString item}") v
           else if builtins.isBool v then
             "${key} = ${if v then "true" else "false"}"
+          else if builtins.isString v || builtins.isInt v || builtins.isFloat v then
+            "${key} = ${toString v}"
           else
-            "${key} = ${toString v}";
+            throw "my.config: renderEntry expects string, int, float, bool, or list for key '${key}', got ${builtins.typeOf v}";
 
         # Keep palette entries grouped first if present, followed by remaining keys
         hasPalette = builtins.hasAttr "palette" val;
@@ -134,8 +136,12 @@ let
         allLines = optional (paletteLines != null) paletteLines ++ otherLines;
       in
       concatStringsSep "\n" allLines + "\n"
+    else if builtins.isBool val then
+      (if val then "true" else "false")
+    else if builtins.isInt val || builtins.isFloat val then
+      builtins.toString val
     else
-      builtins.toString val;
+      throw "my.config: renderConfigText expects string, attrs, bool, int, or float, got ${builtins.typeOf val}";
 
   # Renders content for a given target path:
   # - If string/path/derivation: symlink directly or via mkConfigSymlink.
@@ -161,24 +167,50 @@ let
             null;
         overrides = builtins.removeAttrs val [ "base" ];
 
+        isBaseToml = hasBase && hasSuffix ".toml" val.base;
+        isBaseJson = hasBase && hasSuffix ".json" val.base;
+        isBaseKeyValue =
+          hasBase
+          && (
+            hasSuffix ".conf" val.base
+            || hasSuffix ".ini" val.base
+            || hasSuffix ".theme" val.base
+            || hasSuffix ".ghostty" val.base
+            || hasPrefix "ghostty/" val.base
+          );
+
         baseAttrs =
           if !hasBase then
             { }
-          else if hasSuffix ".toml" val.base then
+          else if isBaseToml then
             builtins.fromTOML (builtins.readFile baseFile)
-          else if hasSuffix ".json" val.base then
+          else if isBaseJson then
             builtins.fromJSON (builtins.readFile baseFile)
+          else if isBaseKeyValue then
+            parseKeyValue (builtins.readFile baseFile)
           else
-            parseKeyValue (builtins.readFile baseFile);
+            throw "my.config: unsupported base template format for '${val.base}' (supported formats: .toml, .json, .conf, .ini, .theme, .ghostty, ghostty/*)";
 
         merged = recursiveUpdate baseAttrs overrides;
+
+        isTargetToml = hasSuffix ".toml" targetPath;
+        isTargetJson = hasSuffix ".json" targetPath;
+        isTargetKeyValue =
+          hasSuffix ".conf" targetPath
+          || hasSuffix ".ini" targetPath
+          || hasSuffix ".theme" targetPath
+          || hasSuffix ".ghostty" targetPath
+          || hasPrefix ".config/ghostty/" targetPath
+          || hasPrefix "ghostty/" targetPath;
       in
-      if hasSuffix ".toml" targetPath then
+      if isTargetToml then
         { text = toTOML { } merged; }
-      else if hasSuffix ".json" targetPath then
+      else if isTargetJson then
         { text = builtins.toJSON merged; }
-      else
+      else if isTargetKeyValue then
         { text = renderConfigText merged; }
+      else
+        throw "my.config.source: unsupported target format for '${targetPath}' (structured attrsets require .toml, .json, .conf, .ini, .theme, or ghostty/*)"
     else
       throw "my.config.source: unsupported value for ${targetPath}";
 in
