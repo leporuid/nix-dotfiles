@@ -27,20 +27,20 @@ in
 
     my.config.source = {
       ".claude/settings.json" = "claude/settings.json";
+      ".claude/CLAUDE.md" = "llms/GLOBAL_AGENTS.md";
+      ".codex/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
+      ".config/opencode/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
+      ".gemini/GEMINI.md" = "llms/GLOBAL_AGENTS.md";
       ".agents/skills" = "llms/skills";
       ".claude/skills" = "llms/skills";
     };
 
-    # Unified global agent baseline and progressive-disclosure docs across harnesses
+    # Unified progressive-disclosure docs across harnesses
     files = {
-      ".claude/CLAUDE.md".source = ../../config/llms/GLOBAL_AGENTS.md;
       ".claude/docs".source = ../../docs/ai;
-      ".codex/AGENTS.md".source = ../../config/llms/GLOBAL_AGENTS.md;
       ".codex/docs".source = ../../docs/ai;
-      ".config/opencode/AGENTS.md".source = ../../config/llms/GLOBAL_AGENTS.md;
       ".config/opencode/docs".source = ../../docs/ai;
       ".gemini/docs".source = ../../docs/ai;
-      ".gemini/GEMINI.md".source = ../../config/llms/GLOBAL_AGENTS.md;
     };
   };
 }
