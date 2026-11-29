@@ -35,39 +35,4 @@ in
       nixpkgs-review = prev.nixpkgs-review.override { nix = determinateNix; };
     }
   )
-
-  # curl-impersonate 2.1.0 sets its macOS dylib install_name to the relative
-  # `@rpath/libcurl-impersonate.4.dylib` rather than the absolute store path.
-  # Rewriting the id back to the store path fixes consumers such as curl-cffi and yt-dlp.
-  (
-    _final: prev:
-    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-      curl-impersonate = prev.curl-impersonate.overrideAttrs (old: {
-        postFixup = (old.postFixup or "") + ''
-          for f in "$out"/lib/libcurl-impersonate*.dylib; do
-            # lib/ also holds version symlinks (libcurl-impersonate.4.dylib ->
-            # libcurl-impersonate.4.8.0.dylib); only the real Mach-O has an id.
-            [ -L "$f" ] || install_name_tool -id "$f" "$f"
-          done
-        '';
-      });
-    }
-  )
-
-  # Disable flaky darwin-only network/TLS tests in curl-cffi.
-  (
-    _final: prev:
-    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-        (_pyfinal: pyprev: {
-          curl-cffi = pyprev.curl-cffi.overrideAttrs (old: {
-            disabledTests = (old.disabledTests or [ ]) ++ [
-              "test_verify"
-              "test_delete_cookies"
-            ];
-          });
-        })
-      ];
-    }
-  )
 ]
