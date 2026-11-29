@@ -35,6 +35,6 @@ pkgs.stdenv.mkDerivation {
     homepage = "https://github.com/nilaoda/N_m3u8DL-RE";
     license = licenses.mit;
     mainProgram = "N_m3u8DL-RE";
-    platforms = platforms.unix;
+    platforms = [ "aarch64-darwin" ];
   };
 }
