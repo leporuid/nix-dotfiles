@@ -30,7 +30,7 @@ in
     # single-line [profiles.nu] format. The prompt commands are defined here
     # instead of using `starship init nu`: the init's export-env is merged at the
     # end of the config file and would clobber any override.
-    rum.programs.nushell.extraConfig = mkAfter ''
+    rum.programs.nushell.extraConfig = mkIf config.rum.programs.nushell.enable (mkAfter ''
       $env.STARSHIP_SHELL = "nu"
       $env.STARSHIP_SESSION_KEY = (random chars --length 16)
       $env.PROMPT_INDICATOR = ""
@@ -51,7 +51,7 @@ in
       }
 
       $env.config = ($env.config | merge { render_right_prompt_on_last_line: true })
-    '';
+    '');
 
     my.config.source = {
       ".config/starship.toml" = "starship.toml";

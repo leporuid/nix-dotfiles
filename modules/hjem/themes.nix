@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (lib.fileset) toSource;
+  inherit (lib.fileset) fileFilter toSource;
   inherit (lib.meta) getExe;
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
@@ -15,7 +15,7 @@ let
   cfg = config.my.themes;
   batSrc = toSource {
     root = ../../config/bat;
-    fileset = ../../config/bat;
+    fileset = fileFilter (file: file.hasExt "tmTheme") ../../config/bat;
   };
   batCache =
     pkgs.runCommand "bat-cache"
