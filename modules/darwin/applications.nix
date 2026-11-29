@@ -149,7 +149,6 @@ in
         "adguard-vpn"
         "aninsomniacy/rayburst/rayburst"
         "appcleaner"
-        "archaeology"
         "bettertouchtool"
         "font-maple-mono-nf"
         "font-maple-mono-nf-cn"
@@ -161,8 +160,6 @@ in
         "iina"
         "keka"
         "raycast"
-        "sf-symbols"
-        "suspicious-package"
         "tailscale-app"
         "zen"
       ];
