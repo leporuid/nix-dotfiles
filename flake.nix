@@ -28,7 +28,6 @@
       };
     };
     flake-schemas.url = "github:DeterminateSystems/flake-schemas";
-    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
     hjem = {
       # Hjem: lightweight $HOME manager alternative to Home Manager
