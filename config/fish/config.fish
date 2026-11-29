@@ -1,7 +1,6 @@
 if status is-interactive
-    # Export environment markers so child shells know an ancestor is Fish
+    # Export environment marker so child shells know an ancestor is Fish
     set -gx IN_FISH_SHELL 1
-    set -gx FISH_VERSION $FISH_VERSION
 
     if test "$TERM" = dumb
         function fish_prompt
