@@ -1,5 +1,6 @@
-# Pure-Nix parity check: verifies that the standalone Hjem manifest and
-# Darwin host generation define identical target-to-source mappings.
+# Pure-Nix parity check: verifies that Hjem file generation maintains parity:
+# - On Darwin: standalone Hjem manifest vs Darwin host generation (MacBook-Pro)
+# - On Linux: NixOS production host (nixos) vs NixOS VM host (nixos-vm) store-mode generation
 {
   inputs,
   lib,
@@ -9,24 +10,53 @@
 let
   inherit (inputs) self;
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
   hasStandalone = self ? hjemConfigurations.leporuid;
   hasDarwinHost = self ? darwinConfigurations.MacBook-Pro;
+  hasNixosHost = self ? nixosConfigurations.nixos;
+  hasNixosVmHost = self ? nixosConfigurations.nixos-vm;
 
-  user = if isDarwin then self.darwinConfigurations.MacBook-Pro.config.hjem.users.leporuid else null;
+  mapHostFiles =
+    user:
+    let
+      targetRoot = "${user.directory}/";
+      normalizeTarget = t: if lib.hasPrefix targetRoot t then lib.removePrefix targetRoot t else t;
+      collect =
+        fileSet:
+        map (f: {
+          target = normalizeTarget f.target;
+          source =
+            if f.source != null then
+              toString f.source
+            else if f ? text && f.text != null then
+              "text:${f.text}"
+            else
+              throw "checks.hjem-parity: host file '${f.target}' missing both 'source' and 'text'";
+          inherit (f) clobber;
+        }) (lib.filter (f: f.enable or true) (builtins.attrValues fileSet));
+      files = collect user.files;
+      xdgConfigFiles = collect user.xdg.config.files;
+      xdgCacheFiles = collect user.xdg.cache.files;
+      xdgDataFiles = collect user.xdg.data.files;
+      xdgStateFiles = collect user.xdg.state.files;
+    in
+    files ++ xdgConfigFiles ++ xdgCacheFiles ++ xdgDataFiles ++ xdgStateFiles;
 
-  userDirectory = if isDarwin then user.directory else "/Users/leporuid";
-  targetRoot = "${userDirectory}/";
-  normalizeTarget = t: if lib.hasPrefix targetRoot t then lib.removePrefix targetRoot t else t;
+  # Darwin evaluation targets
+  darwinUser =
+    if isDarwin then self.darwinConfigurations.MacBook-Pro.config.hjem.users.leporuid else null;
+  darwinTargetRoot = if isDarwin then "${darwinUser.directory}/" else "/Users/leporuid/";
+  normalizeDarwinTarget =
+    t: if lib.hasPrefix darwinTargetRoot t then lib.removePrefix darwinTargetRoot t else t;
 
-  # Both evaluate on aarch64-darwin
-  standaloneFiles =
+  darwinStandaloneFiles =
     if isDarwin then
       let
         manifest = self.hjemConfigurations.leporuid.manifest;
       in
       map (f: {
-        target = normalizeTarget f.target;
+        target = normalizeDarwinTarget f.target;
         source =
           if f ? source && f.source != null then
             toString f.source
@@ -41,40 +71,25 @@ let
     else
       [ ];
 
-  hostFiles =
-    if isDarwin then
-      let
-        mapFiles =
-          fileSet:
-          map (f: {
-            target = normalizeTarget f.target;
-            source =
-              if f.source != null then
-                toString f.source
-              else if f ? text && f.text != null then
-                "text:${f.text}"
-              else
-                throw "checks.hjem-parity: host file '${f.target}' missing both 'source' and 'text'";
-            inherit (f) clobber;
-          }) (lib.filter (f: f.enable or true) (builtins.attrValues fileSet));
+  darwinHostFiles = if isDarwin then mapHostFiles darwinUser else [ ];
 
-        files = mapFiles user.files;
-        xdgConfigFiles = mapFiles user.xdg.config.files;
-        xdgCacheFiles = mapFiles user.xdg.cache.files;
-        xdgDataFiles = mapFiles user.xdg.data.files;
-        xdgStateFiles = mapFiles user.xdg.state.files;
-      in
-      files ++ xdgConfigFiles ++ xdgCacheFiles ++ xdgDataFiles ++ xdgStateFiles
-    else
-      [ ];
+  # Linux store-mode evaluation targets
+  nixosUser = if isLinux then self.nixosConfigurations.nixos.config.hjem.users.leporuid else null;
+  nixosVmUser =
+    if isLinux then self.nixosConfigurations.nixos-vm.config.hjem.users.leporuid else null;
+
+  nixosHostFiles = if isLinux then mapHostFiles nixosUser else [ ];
+  nixosVmHostFiles = if isLinux then mapHostFiles nixosVmUser else [ ];
 
   normalizeSource =
     let
       cfgDir =
         if isDarwin then
-          lib.removeSuffix "/" user.my.config.directory
+          lib.removeSuffix "/" darwinUser.my.config.directory
+        else if isLinux then
+          lib.removeSuffix "/" nixosUser.my.config.directory
         else
-          "/Users/leporuid/Developer/nix-dotfiles/config";
+          throw "checks.hjem-parity: unsupported platform '${pkgs.stdenv.hostPlatform.system}'";
     in
     s:
     builtins.replaceStrings
@@ -89,26 +104,50 @@ let
       s;
 
   toKey = f: "${f.target}\t${toString f.clobber}\t${normalizeSource f.source}";
-  standaloneKeys = lib.sort (a: b: a < b) (map toKey standaloneFiles);
-  hostKeys = lib.sort (a: b: a < b) (map toKey hostFiles);
 
-  missingInHost = lib.filter (k: !builtins.elem k hostKeys) standaloneKeys;
-  missingInStandalone = lib.filter (k: !builtins.elem k standaloneKeys) hostKeys;
+  # Darwin keys
+  standaloneKeys = lib.sort (a: b: a < b) (map toKey darwinStandaloneFiles);
+  darwinHostKeys = lib.sort (a: b: a < b) (map toKey darwinHostFiles);
+  missingInDarwinHost = lib.filter (k: !builtins.elem k darwinHostKeys) standaloneKeys;
+  missingInDarwinStandalone = lib.filter (k: !builtins.elem k standaloneKeys) darwinHostKeys;
+
+  # Linux keys
+  nixosKeys = lib.sort (a: b: a < b) (map toKey nixosHostFiles);
+  nixosVmKeys = lib.sort (a: b: a < b) (map toKey nixosVmHostFiles);
+  missingInNixosVm = lib.filter (k: !builtins.elem k nixosVmKeys) nixosKeys;
+  missingInNixos = lib.filter (k: !builtins.elem k nixosKeys) nixosVmKeys;
 in
 if isDarwin then
   assert lib.assertMsg hasStandalone
     "checks.hjem-parity: self.hjemConfigurations.leporuid is required on Darwin";
   assert lib.assertMsg hasDarwinHost
     "checks.hjem-parity: self.darwinConfigurations.MacBook-Pro is required on Darwin";
-  assert lib.assertMsg (missingInHost == [ ] && missingInStandalone == [ ]) ''
+  assert lib.assertMsg (missingInDarwinHost == [ ] && missingInDarwinStandalone == [ ]) ''
     Hjem standalone manifest and Darwin host generation disagree!
-    Missing in host: ${builtins.toJSON missingInHost}
-    Missing in standalone: ${builtins.toJSON missingInStandalone}
+    Missing in host: ${builtins.toJSON missingInDarwinHost}
+    Missing in standalone: ${builtins.toJSON missingInDarwinStandalone}
+  '';
+  pkgs.runCommand "check-hjem-parity" { } ''
+    touch "$out"
+  ''
+else if isLinux then
+  assert lib.assertMsg hasNixosHost
+    "checks.hjem-parity: self.nixosConfigurations.nixos is required on Linux";
+  assert lib.assertMsg hasNixosVmHost
+    "checks.hjem-parity: self.nixosConfigurations.nixos-vm is required on Linux";
+  assert lib.assertMsg (
+    !nixosUser.my.config.useOutOfStoreSymlinks
+  ) "checks.hjem-parity: nixos host must evaluate in store mode (useOutOfStoreSymlinks == false)";
+  assert lib.assertMsg (
+    !nixosVmUser.my.config.useOutOfStoreSymlinks
+  ) "checks.hjem-parity: nixos-vm host must evaluate in store mode (useOutOfStoreSymlinks == false)";
+  assert lib.assertMsg (missingInNixos == [ ] && missingInNixosVm == [ ]) ''
+    NixOS store-mode generation (nixos) and NixOS VM store-mode generation (nixos-vm) disagree!
+    Missing in nixos: ${builtins.toJSON missingInNixos}
+    Missing in nixos-vm: ${builtins.toJSON missingInNixosVm}
   '';
   pkgs.runCommand "check-hjem-parity" { } ''
     touch "$out"
   ''
 else
-  pkgs.runCommand "check-hjem-parity-skipped" { } ''
-    touch "$out"
-  ''
+  throw "checks.hjem-parity: unsupported platform '${pkgs.stdenv.hostPlatform.system}'"

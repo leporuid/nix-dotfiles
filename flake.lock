@@ -841,11 +841,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1795398717,
-        "narHash": "sha256-sX/qnWSidHO6xFnmj74/iTfvonH2JL3RTRSGWphuAAI=",
+        "lastModified": 1795925461,
+        "narHash": "sha256-KAb7vURjr2/zxcow4bO/b9A4r2DiHiVyKZkIJpOuMRc=",
         "owner": "leporuid",
         "repo": "red-tape",
-        "rev": "f664012f0d405b07f86791e081a607c5c0ef6a22",
+        "rev": "4ad014fd7edeea8dbb0f0c9872a4f7bc51bc5500",
         "type": "github"
       },
       "original": {
