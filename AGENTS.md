@@ -140,3 +140,18 @@ This repository collects project-specific expectations, tool contracts, and arch
 ## 6. Skills & Progressive-Disclosure Docs
 
 Modular skills live under `config/llms/skills/` (symlinked from `.agents/skills/` and `~/.agents/skills/`), with domain precedence and the **Unified Graph Workflow** governed by `config/llms/skills/RESOLVER.md`. Reference guides (`nix-architecture.md`, `credential-guard.md`) live in `docs/ai/`. Load the matching `SKILL.md` before cross-repo analyses or structural edits rather than duplicating domain rules here.
+
+## 7. Architecture Invariants & Hard Guardrails
+
+- **Framework & Platform Isolation**: Built on `leporuid/red-tape` + `Hjem` + `Hjem-Rum` (Manifest v3) without `hjem-impure` (`my.config.useOutOfStoreSymlinks = isDarwin`). Guard Darwin-only packages/configs with `pkgs.stdenv.hostPlatform.isDarwin` (never deprecated `stdenv.isDarwin`). Keep `hosts/nixos/users/` intact and pass `flake` instead of `inputs.self` in `hosts/nixos/configuration.nix`.
+- **Determinate Nix & Caches**: Let Determinate manage the daemon and GC (avoid duplicate `nix.gc`); share caches via `lib/caches.nix` and merge `flake-schemas.schemas // red-tape.hjemSchemas`. Keep Homebrew `autoUpdate = false`, `upgrade = false`, and `cleanup = "none"`.
+- **Shell & Hjem Boundaries**: Never set `fish_features no-mark-prompt` under Ghostty (breaks OSC 133). Keep Fish completions opt-in, `atuin` coexisting with Fish `history-pager`, `inherit (...).source` in `modules/hjem/nushell.nix`, and `direnv-instant` in `vendor_conf.d`.
+- **Oracle Cloud NixOS (`aarch64-linux`) Network & Secrets**: Keep `services.tailscale.enable = false` (managed by `Tailzero`), never advertise `169.254.169.254/32`, open UDP `41641`, ignore `100.0.0.0/8` in Fail2ban, retain SSH `ClientAliveInterval = 60`, and store secrets exclusively in `leporuid/nix-secrets` via `agenix`.
+- **Custom Packages & Git Staging**: Keep `packages/m3u8dl-protocol/` in native Objective-C (never rewrite in Python), ban hashless `curl` in `.nix`, and always `git add <file>` before `nix eval` or `nix flake check`.
+
+## 8. Decoupled Nightly & Cross-Host Hjem Verification
+
+- Keep `packages/zed-nightly/` standalone; keep `zed-nightly` decoupled from `darwin-rebuild switch` (`modules/darwin/applications.nix` at `d8f93c4`) and manually verify/prune stale `/Applications/Zed Nightly.app` bundles after `rsync`-based decoupling.
+- Query `hjemConfigurations.leporuid` derivation via `.#hjemConfigurations.leporuid.build.drvPath` (matches `.#checks.aarch64-darwin.hjem-leporuid.drvPath`), not `.activationPackage.drvPath`.
+- Before switching after `hjem`/`hjem-rum` or `red-tape` (`14e3696`) updates, run pure `nix eval --raw` and `nix flake check --no-build` across Darwin (`useOutOfStoreSymlinks = true`) and Linux (`useOutOfStoreSymlinks = false`) targets; judge commands by `$status -eq 0` without `tail` or `head`.
+- When adjusting `tests-env.patch` (`tests/common.rs`) via `overrideAttrs`, match by patch path/name rather than list index, keep `Cargo.lock`/`cargoDeps` hash consistency in mind, and document any `checkPhase` / `doCheck` guard.
