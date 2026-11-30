@@ -39,7 +39,7 @@ in
       # =========================================================================
       systemPackages = [
         inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.n-m3u8dl-re
-        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.zed-nightly
+        # inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.zed-nightly  # Decoupled from systemPackages
       ];
       variables = {
         HOMEBREW_NO_AUTO_UPDATE = "1";
@@ -98,13 +98,8 @@ in
               "${
                 inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.n-m3u8dl-re
               }/Applications/M3U8DLProtocol.app"
-              "${
-                config.programs.nixcord.finalPackage.discord
-                  or (throw "modules/darwin/applications.nix: config.programs.nixcord.finalPackage.discord is not available")
-              }/Applications/Discord.app"
-              "${
-                inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.zed-nightly
-              }/Applications/Zed Nightly.app"
+              "${config.programs.nixcord.finalPackage.discord}/Applications/Discord.app"
+              # Zed Nightly omitted
             ];
           }}
 
