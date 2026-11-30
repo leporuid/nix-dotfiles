@@ -198,3 +198,91 @@ cargo-bundle-rebased
 - Modifying only `patches` or `checkPhase` preserves existing `cargoDeps` (`fetchCargoVendor`) FOD hashes.
 - Changing `pname`, `version`, `src`, or `Cargo.lock` requires updating `cargoDeps`.
 - Zig toolchain and Ghostty sources live outside `cargoDeps` with independent FOD hashes.
+
+---
+
+## `smfh` 5-Phase Checklist & `hjem-rum` Loaders
+
+### 1. Manifest v3 5-Phase Pipeline
+
+`smfh` executes file operations in strict phase order:
+
+1. `directory`: create target directories before any file placement.
+2. `copy`: materialize copied files (used when `type = "copy"`).
+3. `symlink`: link store paths or out-of-store paths.
+4. `modify`: apply in-place file modifications/merges after placement.
+5. `delete`: prune stale managed entries no longer in the manifest.
+
+### 2. Platform & Collision Semantics
+
+- **Symlink Mode Split**:
+  - `aarch64-darwin` (`useOutOfStoreSymlinks = true`): links `config/` directly for live edits without rebuilds.
+  - `aarch64-linux` (`useOutOfStoreSymlinks = false`): links immutable `/nix/store/...` paths; changes require host evaluation/rebuild.
+- **Parent-Symlink / Child-Entry Collisions**: Never declare both a symlinked parent directory (e.g. `.agents/skills`) and a child entry underneath it (e.g. `.agents/skills/foo`) in the same manifest; `smfh` cannot create children inside a symlinked directory without mutating the target.
+- **`follow_symlinks` & `smfh verify`**: `smfh verify` checks managed links and exits with code `3` when drift or broken/missing targets are detected.
+- **`clobber_by_default`**:
+  - `true` (repo invariant): overwrites pre-existing unmanaged targets cleanly.
+  - `false`: preserves pre-existing files by renaming them with a `backup-` prefix (or failing if blocked).
+- **`smfh diff` Blind Spot**: Because `useOutOfStoreSymlinks = true` on Darwin points to mutable `config/` paths, `smfh diff` compares manifest structure/targets rather than content edits inside live-linked files.
+- **`hjem-rum` `sessionVariables` Loaders**:
+  - Cross-platform shell loaders: `programs/fish`, `programs/zsh`, `programs/nushell`.
+  - Linux desktop loader: `desktops/hyprland` (not applicable on Darwin).
+
+---
+
+## Standalone `zed-nightly` Invocation Template
+
+Keep `packages/zed-nightly/` (`HaukurPall/zed` + `cargo-bundle` `0.6.1-zed`) decoupled from `darwin-rebuild switch` and `mkAppSyncScript` in `modules/darwin/applications.nix`.
+
+### 1. Scoped `overrideAttrs` Reference
+
+Keep `cargo-bundle` test/patch workarounds scoped inside a local `let ... in` block (never in global `overlays/`):
+
+- Filter drifted `tests-env.patch` by filename: `builtins.filter (p: baseNameOf (toString p) != "tests-env.patch") (old.patches or [ ])`.
+- Run `cargo test --offline --frozen --release --lib --bins` inside `checkPhase` to avoid redundant debug rebuilds.
+- Respect FOD boundaries: `patches` / `checkPhase` overrides preserve `cargoDeps`; changing `pname`, `version`, `src`, or `Cargo.lock` requires updating `cargoDeps`, while Zig toolchain and Ghostty sources live outside `cargoDeps`.
+
+### 2. Build, Launch, Prune & Rollback (No `head` / `tail`)
+
+#### Fish Shell
+
+```fish
+# Build standalone zed-nightly package (or DMG via .#zed-nightly.dmg)
+nix build .#zed-nightly -o result-zed-nightly
+test $status -eq 0; or return $status
+
+# Launch directly from build result
+open ./result-zed-nightly/Applications/Zed\ Nightly.app
+test $status -eq 0; or return $status
+
+# Prune stale /Applications copy left from prior rsync-based sync
+if test -d "/Applications/Zed Nightly.app"
+  rm -rf "/Applications/Zed Nightly.app"
+  test $status -eq 0; or return $status
+end
+
+# Rollback: remove result symlink and GC unreferenced store paths
+rm -f result-zed-nightly
+test $status -eq 0; or return $status
+nix store gc --verbose
+test $status -eq 0; or return $status
+```
+
+#### Bash / POSIX Shell
+
+```bash
+# Build standalone zed-nightly package (or DMG via .#zed-nightly.dmg)
+nix build .#zed-nightly -o result-zed-nightly || exit $?
+
+# Launch directly from build result
+open "./result-zed-nightly/Applications/Zed Nightly.app" || exit $?
+
+# Prune stale /Applications copy left from prior rsync-based sync
+if [ -d "/Applications/Zed Nightly.app" ]; then
+  rm -rf "/Applications/Zed Nightly.app" || exit $?
+fi
+
+# Rollback: remove result symlink and GC unreferenced store paths
+rm -f result-zed-nightly || exit $?
+nix store gc --verbose || exit $?
+```
