@@ -1,3 +1,7 @@
+# Lightweight NixOS test VM — intentionally omits inputs.determinate,
+# nix.settings (via nixSettings), and agenix to keep evaluation fast.
+# Hjem user modules are still wired via nixosModules.aggregate → common/hjem.nix.
+# See hosts/nixos/configuration.nix for the production-equivalent host.
 {
   inputs,
   pkgs,

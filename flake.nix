@@ -55,10 +55,16 @@
 
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
-      inputs.treefmt-nix.follows = "treefmt";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt";
+      };
     };
 
-    zed.url = "github:HaukurPall/zed/ghostty-stable-haukurpj";
+    zed = {
+      url = "github:HaukurPall/zed/ghostty-stable-haukurpj";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     ktoolbox = {
@@ -116,7 +122,10 @@
     };
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-compat.follows = "";
+      };
     };
     ghostty-cursor-shaders = {
       url = "github:sahaj-b/ghostty-cursor-shaders";
@@ -135,6 +144,7 @@
     inputs.red-tape.mkFlake {
       inherit inputs self;
       src = ./.;
+      overlays = import ./overlays { inherit inputs; };
       modules = [
         inputs.red-tape.modules.redTape.darwin
         inputs.red-tape.modules.redTape.hjem

@@ -112,6 +112,7 @@ in
           if [ -d "$userHome/.config/Vencord" ] && [ ! -e "$userHome/Library/Application Support/Vencord" ]; then
             mkdir -p "$userHome/Library/Application Support"
             ln -sfn "$userHome/.config/Vencord" "$userHome/Library/Application Support/Vencord"
+            # Tolerate failure: ownership change is cosmetic for Vencord symlink.
             chown -h "${config.system.primaryUser}" "$userHome/Library/Application Support/Vencord" 2>/dev/null || true
           fi
         '';

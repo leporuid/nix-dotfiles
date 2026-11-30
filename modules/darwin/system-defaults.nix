@@ -113,6 +113,7 @@ in
         # leak PTYs over long sessions, leading to `posix_openpt: Device not configured (ENXIO)`.
         # Raise to XNU's safe upper ceiling (999).
         sysctl-ptmx = {
+          # Tolerate failure: sysctl may be restricted in recovery mode or sandbox.
           script = "/usr/sbin/sysctl -w kern.tty.ptmx_max=999 || true";
           serviceConfig = {
             RunAtLoad = true;
@@ -152,6 +153,7 @@ in
         postActivation.text = ''
           _uid=$(id -u ${lib.escapeShellArg config.system.primaryUser})
           if [ -n "$_uid" ]; then
+            # Tolerate failure: activateSettings is best-effort post-activation.
             launchctl asuser "$_uid" sudo --user=${lib.escapeShellArg config.system.primaryUser} -- \
               /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
           fi
