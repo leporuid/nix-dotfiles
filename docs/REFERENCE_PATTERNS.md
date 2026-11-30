@@ -80,3 +80,121 @@ Distilled architectural patterns and reusable Nix snippets extracted from local 
 - **`cnsta/cnix` (`flake-parts` + `hjem` + `agenix`)**:
   - **Script Factory (`scripts/default.nix`)**: Wraps `pkgs.writeShellApplication` with typed `enable` + `readOnly` `package` options and `lib.pipe` filtering into `environment.systemPackages`.
   - **Host-Letter Scoping (`hosts/registry.nix`, `lib/default.nix`)**: `clib.mkWhen` / `clib.mkEn` / `clib.mkPer` with duplicate-letter and unknown-host assertions.
+
+---
+
+## Cross-Host `hjem` Verification & Scoped `overrideAttrs` Patterns
+
+### 1. Read-Only Cross-Host Evaluation Checklist
+
+Stage any new or modified `.nix` / `.patch` files (`git add <path>`) before evaluation. Judge strictly by exit code (`$status -eq 0` in Fish; `$? -eq 0` in POSIX shell) without `head` or `tail`.
+
+#### Fish Shell
+
+```fish
+# 1. Global flake structure and cross-platform check (no build)
+nix flake check --no-build
+test $status -eq 0; or return $status
+
+# 2. Evaluate hjem manifest (build.json.drv), parity check, and host system toplevel drvPaths
+set -l targets \
+  ".#hjemConfigurations.leporuid.build.drvPath" \
+  ".#checks.aarch64-darwin.hjem-parity.drvPath" \
+  ".#darwinConfigurations.MacBook-Pro.config.system.build.toplevel.drvPath" \
+  ".#nixosConfigurations.nixos.config.system.build.toplevel.drvPath" \
+  ".#nixosConfigurations.nixos-vm.config.system.build.toplevel.drvPath"
+
+for attr in $targets
+  set -l drv (nix eval --raw "$attr")
+  set -l rc $status
+  if test $rc -ne 0
+    echo "FAIL [$rc]: $attr" >&2
+    return $rc
+  end
+  echo "OK: $attr -> $drv"
+end
+```
+
+#### Bash / POSIX Shell
+
+```bash
+# 1. Global flake structure and cross-platform check (no build)
+nix flake check --no-build || exit $?
+
+# 2. Evaluate hjem manifest (build.json.drv), parity check, and host system toplevel drvPaths
+targets=(
+  ".#hjemConfigurations.leporuid.build.drvPath"
+  ".#checks.aarch64-darwin.hjem-parity.drvPath"
+  ".#darwinConfigurations.MacBook-Pro.config.system.build.toplevel.drvPath"
+  ".#nixosConfigurations.nixos.config.system.build.toplevel.drvPath"
+  ".#nixosConfigurations.nixos-vm.config.system.build.toplevel.drvPath"
+)
+
+for attr in "${targets[@]}"; do
+  drv="$(nix eval --raw "$attr")"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf 'FAIL [%d]: %s\n' "$rc" "$attr" >&2
+    exit "$rc"
+  fi
+  printf 'OK: %s -> %s\n' "$attr" "$drv"
+done
+```
+
+#### Cross-Host `hjem` Evaluation Checkpoints
+
+- `hjemConfigurations.leporuid.build.drvPath`: outputs `build.json.drv` (Manifest v3 / `smfh` schema); do not use `.activationPackage.drvPath`.
+- `smfh` phases and attributes: verify `directory` -> `copy` -> `symlink` -> `modify` -> `delete` ordering, `follow_symlinks`, and `clobber_by_default`.
+- Platform symlinks and loaders: verify `aarch64-darwin` (`useOutOfStoreSymlinks = true`) vs. `aarch64-linux` (`useOutOfStoreSymlinks = false`) semantics and `hjem-rum` `sessionVariables` shell/desktop loaders.
+
+### 2. Scoped `overrideAttrs` for `cargo-bundle` (`tests-env.patch`)
+
+Keep all `overrideAttrs` inside local `let ... in` scopes (never in global `overlays`).
+
+#### Pattern A: Filter drifted `tests-env.patch` by filename and run `--release` tests
+
+```nix
+let
+  cargo-bundle-fixed = pkgs.cargo-bundle.overrideAttrs (old: {
+    patches = builtins.filter (
+      p: baseNameOf (toString p) != "tests-env.patch"
+    ) (old.patches or [ ]);
+
+    nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [
+      pkgs.writableTmpDirAsHomeHook
+    ];
+
+    checkPhase = ''
+      runHook preCheck
+      cargo test --offline --frozen --release --lib --bins
+      runHook postCheck
+    '';
+  });
+in
+cargo-bundle-fixed
+```
+
+#### Pattern B: Replace `tests-env.patch` in place with a local rebased patch
+
+```nix
+let
+  cargo-bundle-rebased = pkgs.cargo-bundle.overrideAttrs (old: {
+    patches = map (
+      p: if baseNameOf (toString p) == "tests-env.patch" then ./tests-env.patch else p
+    ) (old.patches or [ ]);
+
+    checkPhase = ''
+      runHook preCheck
+      cargo test --offline --frozen --release --lib --bins
+      runHook postCheck
+    '';
+  });
+in
+cargo-bundle-rebased
+```
+
+#### `fetchCargoVendor` & External Dependency Hash Boundaries
+
+- Modifying only `patches` or `checkPhase` preserves existing `cargoDeps` (`fetchCargoVendor`) FOD hashes.
+- Changing `pname`, `version`, `src`, or `Cargo.lock` requires updating `cargoDeps`.
+- Zig toolchain and Ghostty sources live outside `cargoDeps` with independent FOD hashes.
