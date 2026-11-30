@@ -9,15 +9,6 @@ assert lib.assertMsg (inputs ? nix-secrets) "hosts/MacBook-Pro: inputs.nix-secre
   imports = [
     inputs.self.darwinModules.aggregate
   ];
-  my = {
-    darwin = {
-      # =========================================================================
-      # moni-dz style feature modules
-      # =========================================================================
-      system.enable = true;
-      applications.enable = true;
-    };
-  };
   networking = {
     hostName = "MacBook-Pro";
     computerName = "🐰MacBook Pro";
@@ -35,9 +26,7 @@ assert lib.assertMsg (inputs ? nix-secrets) "hosts/MacBook-Pro: inputs.nix-secre
     primaryUser = vars.username;
     stateVersion = 6;
   };
-  ids.gids.nixbld = 350;
   users.users.${vars.username} = {
-    inherit (vars) description;
     home = vars.homeDirectory;
     openssh.authorizedKeys.keyFiles = vars.sshKeyFiles;
   };

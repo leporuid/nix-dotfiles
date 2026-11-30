@@ -6,7 +6,6 @@
   ...
 }:
 let
-  inherit (lib.lists) unique;
   inherit (lib.modules) mkBefore mkForce mkIf;
   inherit (lib.options) mkEnableOption;
 
@@ -20,9 +19,6 @@ let
       home != null && home != ""
     ) "modules/darwin/applications: config.users.users.${primaryUser}.home must not be null or empty";
     home;
-  extraTaps = [
-    "aninsomniacy/homebrew-rayburst"
-  ];
 in
 {
   imports = [
@@ -143,7 +139,7 @@ in
       taps = map (name: {
         inherit name;
         trusted = true;
-      }) (unique (extraTaps ++ builtins.attrNames config.nix-homebrew.taps));
+      }) (builtins.attrNames config.nix-homebrew.taps);
 
       casks = [
         "adguard-vpn"

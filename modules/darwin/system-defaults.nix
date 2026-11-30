@@ -77,7 +77,6 @@ in
       pathsToLink = [
         "/share/fish/vendor_completions.d"
         "/share/fish/vendor_functions.d"
-        "/Applications"
       ];
     };
     programs = {
@@ -95,7 +94,6 @@ in
         useBabelfish = true;
       };
     };
-    users.users.${config.system.primaryUser}.shell = pkgs.zsh;
     documentation.doc.enable = false;
     nix.enable = false;
     determinateNix = {
