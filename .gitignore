@@ -6,4 +6,5 @@ _*
 .pre-commit-config.yaml
 TODO.md
 config/github-copilot/versions.json
+config/raycast/
 config/unifiedql/preferences.json
