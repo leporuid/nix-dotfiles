@@ -102,7 +102,7 @@ flowchart TD
 | Edge / Gate | Condition & Required Evidence | Fallback / Handoff Rule |
 | :--- | :--- | :--- |
 | **Visual Asset Loop** | Always inspect generated images visually and verify pixel bounds/alpha before copying or bundling. | Never overwrite final project assets on an unverified draft; loop prompt deltas first. |
-| **Dual-CLI Spec Handoff** | Freeze unambiguous values (paths, signatures, hex tokens) in `TODO.md` before handing Phase 2 to `gcli` or Flash. | Never mutate the same files concurrently across `agy` and `gcli`. |
+| **Dual-CLI & Herdr 2-Pane Handoff** | Freeze unambiguous values (paths, signatures, hex tokens) in `TODO.md` before handoffs. Under `HERDR_ENV=1` (`agy` <-> `copilot-cli`), `agy` owns local edits, verification, and commits; `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is for coarse doc reading only. | Never mutate the same files concurrently across `agy`, `copilot-cli`, or `gcli`. |
 | **`@herdr` Pane Orchestration** | Engage only when the user explicitly asks to use Herdr AND `test "${HERDR_ENV:-}" = 1` succeeds. | Outside `HERDR_ENV=1`, report unavailability cleanly and fall back to manual terminal handoff or native subagents. |
 | **Fan-Out Dispatch** | When tasks split cleanly across independent files or review lenses, use `run_workflow` or scoped subagents. | Aggregate results into one verification pass before committing. |
 | **Verification Gate** | Apply repo precedence (`@nix-dotfiles-workflow` matrix for Nix; `swift test` + `xcodebuild` + `codesign` for Apple; `pytest` / `vitest` for `ktoolbox`). | Any non-zero exit routes directly back to `@hunt` instead of ad-hoc patches. |

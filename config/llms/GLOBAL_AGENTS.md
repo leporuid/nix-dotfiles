@@ -1,6 +1,6 @@
 # Global Agent Guide (`leporuid`)
 
-Cross-repository baseline for local coding agents (`agy`, `gcli`, `claude`, `codex`, `opencode`). Repository-local `AGENTS.md` files take precedence inside their respective project trees.
+Cross-repository baseline for local coding agents (`agy`, `copilot-cli`, `gcli`, `claude`, `codex`, `opencode`). Repository-local `AGENTS.md` files take precedence inside their respective project trees.
 
 ## 1. Language & Communication
 
@@ -21,4 +21,5 @@ Cross-repository baseline for local coding agents (`agy`, `gcli`, `claude`, `cod
 
 - **Ambient Repo Authorization**: Routine reads, surgical edits, `git add <target-files>`, local checks, and commits inside active repos proceed without repeated prompts once session approval is granted. Ask explicitly before `git push`, force actions, host activation (`switch`), or deletions outside the repo.
 - **Progressive References**: Route skills and the Unified Graph Workflow via `~/.agents/skills/RESOLVER.md`, and consult harness guides (`credential-guard.md`, `nix-architecture.md`) under `~/.gemini/docs/` (`~/.claude/docs/`, `~/.codex/docs/`) on demand.
+- **Herdr 2-Pane & Harness Boundaries (`HERDR_ENV=1`)**: In the `agy` <-> `copilot-cli` workflow, `agy` owns local edits, verification, and commits; `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is reserved for coarse doc reading only.
 - **Quota & Context Guard (93%)**: At 93% context/quota, halt new stages, verify completed edits, and record remaining specs into `TODO.md`.

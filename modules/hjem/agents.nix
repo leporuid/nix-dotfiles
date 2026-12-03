@@ -20,7 +20,7 @@ in
   config = mkIf cfg.enable {
     packages = [
       credentialGuard.askpass
-      perSystem.llm-agents.copilot-cli
+      (credentialGuard.wrapPackage perSystem.llm-agents.copilot-cli)
       perSystem.llm-agents.copilot-language-server
       perSystem.llm-agents.herdr
       (credentialGuard.wrapPackage perSystem.llm-agents.antigravity-cli)

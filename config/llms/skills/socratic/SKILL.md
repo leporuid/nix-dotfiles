@@ -10,7 +10,7 @@ Single master orchestrator for `~/Developer` and cloud technical discussions—c
 
 1. **Read Ground Truth First**: Inspect `AGENTS.md`, `pedantix.toml`, `statix.toml`, and `config/llms/skills/RESOLVER.md` (plus `README.md`/`DESIGN.md` and root entrypoints like `flake.nix`, `Package.swift`, `pyproject.toml`) before planning. Never speculate past verified repo architecture (`leporuid/red-tape` + `adios-flake` + `Determinate Nix` + `Hjem`/`hjem-rum`).
 2. **Multimodal & Zero-Ignorance Policy**: Extract all visible text, stack traces, line numbers, and outputs from attached screenshots/logs before planning. Never ask for re-uploads when files exist in connected folders.
-3. **Token Efficiency & `flake.lock` Ban**: Search first (`rg`/`grep_search`) and read narrow ranges (+/- 20 lines). **Never read or display `flake.lock`** (use `nix flake metadata`). Cap build logs with `| tail -n 40` and judge strictly by exit code.
+3. **Token Efficiency & `flake.lock` Ban**: Search first (`rg`/`grep_search`) and read narrow ranges (+/- 20 lines). **Never read or display `flake.lock`** (use `nix flake metadata`). Judge verification commands strictly by exit code (`$? == 0`) without piping through `tail` or `head` in a way that masks exit status.
 4. **Ambient Authorization & Git Hygiene**: Treat routine in-folder reads, surgical edits, and local evals as ambiently approved once a session task starts; prefer Git MCP tools over raw shell commands. Stage only modified targets with clean English Conventional Commits.
 
 ## 2. Socratic Inquiry & Pre-Build Planning Gate
@@ -24,15 +24,14 @@ Single master orchestrator for `~/Developer` and cloud technical discussions—c
   - Verify the plan beats the minimal brute-force path on risk, rollback simplicity, or latency; map defensive layers to named failure modes; explicitly flag plans touching >8 files or adding >1 new service; draw an ASCII flow diagram if >3 components exchange data.
 - **Direct Execution**: For verified surgical fixes or formatting (`nix fmt`), execute swiftly without elaboration.
 
-## 3. Date-Routed Three-Phase Model Policy
+## 3. Three-Phase Model Policy
 
-Check the current system date and proactively recommend `/model <model-name>` when task complexity shifts:
+Proactively recommend `/model <model-name>` when task complexity shifts:
 
-- **Phase 0 (Scout & Compaction -> Flash / CLI)**: Use `rg`, `fd`, `git diff`, `gemini_search_docs` MCP, or Flash tiers (`gemini-3.5-flash-lite`, `gemini-4-hydrogen`, Flash) to build a compact Context Pack.
-- **Phase 1 (Deep Reasoning -> Date-Routed)**:
-  - **Before `2026-12-01` (Promo Window)**: Default complex multi-file coding to **Gemini 4 Argon** (`gemini-4-argon`); escalate to **Gemini 4 Carbon** (`gemini-4-carbon`) for cryptographic/security audits (`nix-secrets`) or deep DAG proofs. Use Hydrogen or 3.1 Pro for simple single-module edits.
-  - **On/After `2026-12-01`**: Revert default planning to **Gemini 3.1 Pro** (or Hydrogen), escalating strictly to Argon/Carbon for `red-tape` DAG wiring, Hjem Manifest v3, NixOS lockout configs, or after 2 failed build/test loops.
-- **Phase 2 (Surgical Patching & Verification -> Flash)**: Always drop back to Flash for in-place patching, `pedantix.toml`/`nixfmt` formatting, and git commits.
+- **Phase 0 (Scout & Compaction -> `Gemini 4 Hydrogen`)**: Use `rg`, `fd`, `git diff`, `gemini_search_docs` MCP, or `Gemini 4 Hydrogen` to build a compact Context Pack.
+- **Phase 1 (Deep Reasoning & Planning -> `Gemini 4 Neon (Low)` / `Claude Sonnet 5.5 (Medium)`)**: Default multi-file architecture and planning to **Gemini 4 Neon (Low)** or **Claude Sonnet 5.5 (Medium)**.
+- **High-Risk Escalation (`Gemini 4 Carbon` / `Claude Opus 5.5`)**: Escalate strictly for `red-tape` DAG wiring, Hjem Manifest v3, NixOS lockout configs, or after 2 failed build/test loops.
+- **Phase 2 (Surgical Patching & Verification -> `Gemini 4 Hydrogen`)**: Always drop back to **Gemini 4 Hydrogen** for in-place patching, `pedantix.toml`/`nixfmt` formatting, and git commits.
 
 ## 4. Specialist Dispatch Matrix
 
