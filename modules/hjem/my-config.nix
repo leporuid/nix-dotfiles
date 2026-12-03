@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -202,11 +203,15 @@ let
           || hasSuffix ".ghostty" targetPath
           || hasPrefix ".config/ghostty/" targetPath
           || hasPrefix "ghostty/" targetPath;
+
+        jsonFormat = pkgs.formats.json { };
+        sanitizeName =
+          name: lib.strings.sanitizeDerivationName (lib.strings.replaceStrings [ "/" " " ] [ "-" "-" ] name);
       in
       if isTargetToml then
         { text = toTOML { } merged; }
       else if isTargetJson then
-        { text = builtins.toJSON merged; }
+        { source = jsonFormat.generate (sanitizeName targetPath) merged; }
       else if isTargetKeyValue then
         { text = renderConfigText merged; }
       else

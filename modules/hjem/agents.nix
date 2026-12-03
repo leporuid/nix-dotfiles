@@ -28,7 +28,9 @@ in
     ];
 
     my.config.source = {
-      ".claude/settings.json" = "claude/settings.json";
+      ".claude/settings.json" = {
+        base = "claude/settings.toml";
+      };
       ".claude/CLAUDE.md" = "llms/GLOBAL_AGENTS.md";
       ".codex/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
       ".config/opencode/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
