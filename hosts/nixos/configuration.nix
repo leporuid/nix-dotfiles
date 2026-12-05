@@ -318,7 +318,18 @@ in
     bash = {
       completion.enable = true;
 
+      # Source the Hjem session variables before any `exec nu` handoff so Nushell inherits them.
+      loginShellInit = ''
+        if [ -r "$HOME/.local/state/hjem/session-vars.sh" ]; then
+          . "$HOME/.local/state/hjem/session-vars.sh"
+        fi
+      '';
+
       interactiveShellInit = ''
+        if [ -r "$HOME/.local/state/hjem/session-vars.sh" ]; then
+          . "$HOME/.local/state/hjem/session-vars.sh"
+        fi
+
         export HISTFILE="$HOME/.local/share/bash/.bash_history"
         export HISTSIZE=10000
         export HISTFILESIZE=20000

@@ -32,9 +32,5 @@ in
     environment.sessionVariables = {
       ZDOTDIR = "${config.directory}/.config/zsh";
     };
-
-    files = {
-      ".local/share/zsh/hjem-session-vars.sh".source = config.environment.loadEnv;
-    };
   };
 }

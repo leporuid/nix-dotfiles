@@ -18,5 +18,6 @@
     inputs.self.hjemModules.direnv-instant
     inputs.self.hjemModules.jujutsu
     inputs.self.hjemModules.zsh
+    inputs.self.hjemModules.session-vars
   ];
 }
