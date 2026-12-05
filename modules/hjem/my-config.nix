@@ -14,7 +14,6 @@ let
     mapAttrsToList
     recursiveUpdate
     ;
-  inherit (lib.generators) toTOML;
   inherit (lib.lists) elemAt optional;
   inherit (lib.options) literalExpression mkOption;
   inherit (lib.strings)
@@ -38,6 +37,11 @@ let
     ;
 
   cfg = config.my.config;
+
+  jsonFormat = pkgs.formats.json { };
+  tomlFormat = pkgs.formats.toml { };
+  sanitizeName =
+    name: lib.strings.sanitizeDerivationName (lib.strings.replaceStrings [ "/" " " ] [ "-" "-" ] name);
 
   assertRelativePath =
     field: relPath:
@@ -203,13 +207,9 @@ let
           || hasSuffix ".ghostty" targetPath
           || hasPrefix ".config/ghostty/" targetPath
           || hasPrefix "ghostty/" targetPath;
-
-        jsonFormat = pkgs.formats.json { };
-        sanitizeName =
-          name: lib.strings.sanitizeDerivationName (lib.strings.replaceStrings [ "/" " " ] [ "-" "-" ] name);
       in
       if isTargetToml then
-        { text = toTOML { } merged; }
+        { source = tomlFormat.generate (sanitizeName targetPath) merged; }
       else if isTargetJson then
         { source = jsonFormat.generate (sanitizeName targetPath) merged; }
       else if isTargetKeyValue then
