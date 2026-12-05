@@ -49,12 +49,18 @@ in
         ".config/foot" = "foot";
         ".config/kitty" = "kitty";
         ".config/zed" = "zed";
-        ".config/github-copilot/xcode/mcp.json" = "github-copilot/xcode/mcp.json";
         ".config/unifiedql" = "unifiedql";
       };
     };
   };
   files = lib.optionalAttrs isDarwin {
+    # Copilot for Xcode rewrites its MCP config at runtime, so copy a writable file.
+    ".config/github-copilot/xcode/mcp.json" = {
+      type = "copy";
+      permissions = "0644";
+      clobber = true;
+      source = ../../config/github-copilot/xcode/mcp.json;
+    };
     ".config/btt/Default.bttpreset".source =
       "${config.directory}/Library/Mobile Documents/com~apple~CloudDocs/Default.bttpreset";
   };

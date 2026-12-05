@@ -28,9 +28,6 @@ in
     ];
 
     my.config.source = {
-      ".claude/settings.json" = {
-        base = "claude/settings.toml";
-      };
       ".claude/CLAUDE.md" = "llms/GLOBAL_AGENTS.md";
       ".codex/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
       ".config/opencode/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
@@ -41,6 +38,15 @@ in
 
     # Unified progressive-disclosure docs across harnesses
     files = {
+      # Claude Code rewrites its settings file at runtime, so copy a writable file instead of symlinking the store.
+      ".claude/settings.json" = {
+        type = "copy";
+        permissions = "0644";
+        clobber = true;
+        source = (pkgs.formats.json { }).generate "claude-settings.json" (
+          lib.importTOML ../../config/claude/settings.toml
+        );
+      };
       ".claude/docs".source = ../../docs/ai;
       ".codex/docs".source = ../../docs/ai;
       ".config/opencode/docs".source = ../../docs/ai;
