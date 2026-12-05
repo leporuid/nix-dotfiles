@@ -100,6 +100,7 @@ in
       enable = true;
 
       determinateNixd = {
+        authentication.additionalNetrcSources = [ config.age.secrets.flakehub.path ];
         # Disable the Native Linux Builder; this also drops `external-builders` from nix.conf.
         builder.state = "disabled";
         garbageCollector.strategy = "automatic";
