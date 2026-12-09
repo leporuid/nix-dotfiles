@@ -25,7 +25,7 @@ in
       fish.enable = true;
       ghostty.enable = true;
       git.enable = true;
-      helix.enable = isDarwin;
+      helix.enable = true;
       jujutsu.enable = true;
       neovim.enable = true;
       nushell.enable = true;
