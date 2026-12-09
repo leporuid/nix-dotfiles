@@ -108,7 +108,7 @@ in
             mkdir -p "$userHome/Library/Application Support"
             ln -sfn "$userHome/.config/Vencord" "$userHome/Library/Application Support/Vencord"
             # Tolerate failure: ownership change is cosmetic for Vencord symlink.
-            chown -h "${config.system.primaryUser}" "$userHome/Library/Application Support/Vencord" 2>/dev/null || true
+            chown -h "${config.system.primaryUser}" "$userHome/Library/Application Support/Vencord" || echo "vencord chown: failed" >&2
           fi
         '';
       };

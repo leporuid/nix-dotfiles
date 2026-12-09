@@ -59,7 +59,7 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     if [ -f "$LSREGISTER" ] && [ -d "$APP" ]; then
       if [ ! -f "$STAMP" ] || [ "$(cat "$STAMP" 2>/dev/null)" != "$APP" ]; then
         mkdir -p "$(dirname "$STAMP")" 2>/dev/null
-        ("$LSREGISTER" -f "$APP" >/dev/null 2>&1 && echo "$APP" > "$STAMP" 2>/dev/null) &
+        (("$LSREGISTER" -f "$APP" >/dev/null || echo "m3u8dl-protocol lsregister: failed" >&2) && echo "$APP" > "$STAMP") &
       fi
     fi
     exec "@BIN_PATH@" "$@"

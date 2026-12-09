@@ -9,7 +9,7 @@ let
 
   dixScript = ''
     if [ -e /run/current-system ]; then
-      ${getExe pkgs.dix} diff --full --color=always /run/current-system "$systemConfig" >&2 || true
+      ${getExe pkgs.dix} diff --full --color=always /run/current-system "$systemConfig" >&2 || echo "dix diff: failed" >&2
     fi
   '';
 in
