@@ -2,7 +2,6 @@
   inputs,
   lib,
   pkgs,
-  vars,
   ...
 }:
 assert lib.assertMsg (inputs ? nix-secrets) "modules/darwin/agenix.nix requires inputs.nix-secrets";
@@ -17,7 +16,6 @@ in
     ageBin = "${pkgs.age}/bin/age";
     identityPaths = [
       "/etc/ssh/ssh_host_ed25519_key"
-      "${vars.homeDirectory}/.ssh/id_ed25519"
     ];
     secrets = {
       flakehub = {
