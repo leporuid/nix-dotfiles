@@ -28,6 +28,8 @@ if status is-interactive
         __source direnv hook fish
     end
     __source fzf --fish
+    # Restore history-pager on ctrl-r after fzf --fish overrides it
+    bind ctrl-r history-pager
     __source atuin init fish --disable-ctrl-r --disable-up-arrow --disable-ai
     if functions -q _atuin_search
         bind alt-r _atuin_search
