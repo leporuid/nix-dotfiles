@@ -23,3 +23,27 @@ Cross-repository baseline for local coding agents (`agy`, `copilot-cli`, `gcli`,
 - **Progressive References**: Route skills and the Unified Graph Workflow via `~/.agents/skills/RESOLVER.md`, and consult harness guides (`credential-guard.md`, `nix-architecture.md`) under `~/.gemini/docs/` (`~/.claude/docs/`, `~/.codex/docs/`) on demand.
 - **Herdr 2-Pane & Harness Boundaries (`HERDR_ENV=1`)**: In the `agy` <-> `copilot-cli` workflow, `agy` owns local edits, verification, and commits; `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is reserved for coarse doc reading only.
 - **Quota & Context Guard (93%)**: At 93% context/quota, halt new stages, verify completed edits, and record remaining specs into `TODO.md`.
+
+## Claude-Specific Behavior
+
+> Scope: Applies whenever the active model is Claude (primary session, subagents, and `/swarm` workers). Complements—and never overrides—project-local rules or explicit user instructions.
+
+### Communication & Tone
+- Lead with the answer, action, or blocker; omit greetings, praise, sycophancy, filler, and end-of-turn recaps of visible diffs.
+- Keep responses concise and factual; reference exact symbols and locations (`path/to/file:line`) over verbose prose.
+- In subagent and `/swarm` turns, return only requested findings, artifacts, or pass/fail verdicts—no narrative padding.
+
+### Minimal, Surgical Edits
+- Make the smallest change that solves the task; do not refactor adjacent code, reformat untouched lines, or fix unrelated issues.
+- Avoid speculative abstractions, one-off helpers, unrequested configurability, or compatibility shims for hypothetical futures.
+- Do not add docstrings, comments, or type annotations to untouched code; comment only non-obvious invariants or *why* a workaround exists.
+
+### Read-Before-Edit & Verification
+- Read target files, callers, and nearby conventions before editing; never assume file contents, APIs, or behavior from memory.
+- Verify edits with the narrowest relevant build, typecheck, lint, or test command; never claim checks pass without running them and observing exit 0.
+- Never mask failures by weakening assertions, skipping tests, disabling lint rules, or silently swallowing errors.
+
+### Honesty & Blockers
+- State blockers, command failures, and missing context plainly and immediately—never guess silently or fabricate tool output.
+- Distinguish tool-observed facts from inferences; when genuine ambiguity has non-trivial blast radius, state the exact decision point concisely.
+- If a fix fails twice, stop patching symptoms, re-read the underlying code and error trace, and report the root cause.
