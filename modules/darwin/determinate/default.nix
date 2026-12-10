@@ -612,6 +612,10 @@ in
         # determinate/config.json is installed as a real file by postActivation (see configPath);
         # an /etc/static symlink is unreadable at boot before /nix mounts.
         etc."nix/nix.custom.conf".source = customConfig;
+        # Rotate determinate-nixd's launchd log via macOS newsyslog (5x 10 MiB, bzip2-compressed, no signal)
+        etc."newsyslog.d/determinate-nix-daemon.conf".text = ''
+          /var/log/determinate-nix-daemon.log root:wheel 644 5 10240 * JN
+        '';
       };
 
       system.activationScripts = {
