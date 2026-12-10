@@ -4,7 +4,9 @@ let
 in
 pkgs.rustPlatform.buildRustPackage {
   inherit pname;
-  version = "master";
+  # Upstream discontinued development (README, 2026-03-28); pinned to rev
+  # 9024bc9 (2026-10-26). Do not auto-update; replace if it breaks.
+  version = "0-unstable-2026-10-26";
   src = pkgs.fetchFromGitHub {
     owner = "APT37";
     repo = pname;

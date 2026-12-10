@@ -1,7 +1,13 @@
 { pkgs, ... }:
 let
   pin = builtins.fromJSON (builtins.readFile ./pin.json);
-  hash = if pin.hash != "" then pin.hash else pkgs.lib.fakeHash;
+  # Fail loudly instead of silently falling back to fakeHash: a missing pin
+  # hash must be fixed in pin.json, never papered over at build time.
+  hash =
+    if pin.hash != "" then
+      pin.hash
+    else
+      throw "packages/n-m3u8dl-re/pin.json: missing hash — re-pin the nightly artifact first";
   src = pkgs.fetchzip {
     url = "https://nightly.link/nilaoda/N_m3u8DL-RE/actions/artifacts/${pin.artifactId}.zip";
     inherit hash;

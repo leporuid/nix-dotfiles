@@ -30,6 +30,7 @@ pkgs.stdenvNoCC.mkDerivation {
 
   meta = with pkgs.lib; {
     description = "Wrapper script and fish completions for running commands";
+    homepage = "https://github.com/leporuid/nix-dotfiles";
     license = licenses.mit;
     platforms = platforms.unix;
     mainProgram = "run";

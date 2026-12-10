@@ -4,7 +4,8 @@ let
 in
 pkgs.rustPlatform.buildRustPackage {
   inherit pname;
-  version = "main";
+  # Pinned rev 1c999a1 is the v1.4.0 release commit (2026-01-19).
+  version = "1.4.0";
   src = pkgs.fetchFromGitHub {
     owner = "HermesMaker";
     repo = pname;

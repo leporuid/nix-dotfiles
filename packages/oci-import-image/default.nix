@@ -14,6 +14,8 @@ in
 bin.overrideAttrs (_: {
   meta = {
     description = "CLI helper to import disk images into Oracle Cloud Infrastructure (OCI)";
+    # Local tool; the repo has no LICENSE file, so no license is claimed here.
+    homepage = "https://github.com/leporuid/nix-dotfiles";
     mainProgram = "oci-import-image";
     platforms = pkgs.lib.platforms.unix;
   };

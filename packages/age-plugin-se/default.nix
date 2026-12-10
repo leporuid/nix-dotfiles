@@ -2,13 +2,13 @@
 
 pkgs.swift.stdenv.mkDerivation (finalAttrs: {
   pname = "age-plugin-se";
-  version = "v0.2.1";
+  version = "0.3.0";
 
   src = pkgs.fetchFromGitHub {
-    owner = "pr0d1r2";
+    owner = "remko";
     repo = "age-plugin-se";
-    rev = "6a01275884604dada06d9ec5d84085448841eaca";
-    hash = "sha256-+tiZZDr9gr/Dsi+ujaf4LAf8Ar9Bn4zpe2EAgWSxpxY=";
+    rev = "bbb6677af86ac6721ed4710872bf3b4bc4ec19cc";
+    hash = "sha256-PbIGjf5E23YKT687yLEE+YWtiiN5XoOmad0ZIFsbzxs=";
   };
 
   # Strip swift-crypto via patch so SwiftPM stays offline with zero external packages on Darwin.
@@ -50,7 +50,7 @@ pkgs.swift.stdenv.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Age plugin for Apple's Secure Enclave";
-    homepage = "https://github.com/pr0d1r2/age-plugin-se";
+    homepage = "https://github.com/remko/age-plugin-se";
     license = pkgs.lib.licenses.mit;
     mainProgram = "age-plugin-se";
     platforms = pkgs.lib.platforms.darwin;

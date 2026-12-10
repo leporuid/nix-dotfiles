@@ -16,12 +16,12 @@ pkgs.stdenv.mkDerivation {
   '';
 
   installPhase = ''
-    mkdir -p $out/bin
-    cp has-ancestor $out/bin/
+    install -Dm755 has-ancestor $out/bin/has-ancestor
   '';
 
   meta = {
     description = "A tool to check ancestor relationships";
+    homepage = "https://github.com/leporuid/nix-dotfiles";
     license = licenses.mit;
     mainProgram = "has-ancestor";
     maintainers = [ ];

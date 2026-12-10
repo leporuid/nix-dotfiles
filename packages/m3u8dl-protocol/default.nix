@@ -73,6 +73,7 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
 
   meta = with pkgs.lib; {
     description = "Native macOS URL protocol handler (m3u8dl:// and BTT integration) for cat-catch and N_m3u8DL-RE";
+    homepage = "https://github.com/leporuid/nix-dotfiles";
     license = licenses.mit;
     maintainers = [ ];
     platforms = platforms.darwin;

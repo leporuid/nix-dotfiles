@@ -1,12 +1,12 @@
 {
   lib ? pkgs.lib,
   pkgs,
+  gitCommit,
   managerBin,
   tailscaleBin,
-  vpnPackSrc,
-  gitCommit,
   tailscaleVersion,
   version,
+  vpnPackSrc,
   ...
 }:
 
@@ -199,6 +199,7 @@ pkgs.stdenv.mkDerivation {
     description = "Tailscale and web management pack for Ubiquiti Cloud Gateways";
     homepage = "https://github.com/eds-ch/vpn-pack";
     license = licenses.bsd3;
+    mainProgram = "vpn-pack-manager";
     platforms = [ "aarch64-linux" ];
   };
 }

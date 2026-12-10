@@ -21,16 +21,16 @@ let
 in
 pkgs.buildGo127Module (finalAttrs: {
   pname = "mole-cleaner";
-  version = "1.72.0";
+  version = "1.76.0";
 
   src = pkgs.fetchFromGitHub {
     owner = "tw93";
     repo = "Mole";
     tag = "V${finalAttrs.version}";
-    hash = "sha256-pNRp7GnjfqEWyiEmHqHagzJagzZDpU/6oeLHc6wWiB8=";
+    hash = "sha256-OPfg36qdpInyiFhu73r6furdk24M0hkWIbpuZLKBJdE=";
   };
 
-  vendorHash = "sha256-OQ7QTSuulopAS+2Jet2roZVGPMXgJUav73du+MJlt6o=";
+  vendorHash = "sha256-9deSDNqbJSBODZhYtsJJZi/yWCHSuZAb7J/FFEI4Abg=";
 
   __structuredAttrs = true;
 
@@ -66,8 +66,10 @@ pkgs.buildGo127Module (finalAttrs: {
   ];
 
   # No usable /usr/bin/ps or /Users directory inside the Darwin build sandbox.
+  # The binary-plist subtest also needs macOS plutil, unavailable sandboxed
+  # (same skip as nixpkgs' mole-cleaner).
   checkFlags = [
-    "-skip=AcceptsCurrentDarwinOutput|CollectProcessesUnderCommaLocale|TestValidateTrashTargetRejectsCriticalRoots"
+    "-skip=AcceptsCurrentDarwinOutput|CollectProcessesUnderCommaLocale|TestValidateTrashTargetRejectsCriticalRoots|^TestSimulatorMetadataXMLAndBinary$/^binary=true$"
   ];
 
   installPhase = ''

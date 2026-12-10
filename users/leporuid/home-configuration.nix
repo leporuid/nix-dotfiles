@@ -92,13 +92,17 @@ in
       nix-output-monitor
       taplo
       ast-grep
+      # Scheme formatter used by helix (config/helix/languages.toml); the
+      # redundant custom packages/schemat.nix was removed in favor of nixpkgs.
+      schemat
 
       # Fonts
       nerd-fonts.roboto-mono
 
       # Custom / specialized derivations from flake
       perSystem.self.has-ancestor
-      perSystem.self.ccase
+      # ccase is identical in nixpkgs (0.5.1, same commit); use it directly.
+      ccase
       perSystem.self.ktoolbox
 
       # Media & network tools
@@ -114,7 +118,8 @@ in
       perSystem.self.age-plugin-se
       perSystem.self.gallery-dl
       perSystem.self.kumono
-      perSystem.self.megabasterd
+      # megabasterd is identical in nixpkgs (8.61, same src hash); use it directly.
+      pkgs.megabasterd
       perSystem.self.mole-cleaner
       perSystem.self.oci-import-image
       perSystem.self.unxip

@@ -52,6 +52,9 @@ pkgs.stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Pre-commit treefmt validation for tracked files";
+    # Local check derivation with no $out/bin, so no mainProgram applies.
+    # The repo has no LICENSE file, so no license is claimed here.
+    homepage = "https://github.com/leporuid/nix-dotfiles";
     platforms = pkgs.lib.platforms.all;
   };
 }
