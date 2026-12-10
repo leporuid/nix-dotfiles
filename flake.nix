@@ -45,12 +45,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs = {
-        treefmt-nix.follows = "treefmt";
-      };
-    };
+    llm-agents.url = "github:numtide/llm-agents.nix";
 
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
     ktoolbox = {
@@ -60,10 +55,7 @@
 
     direnv-instant = {
       url = "github:Mic92/direnv-instant";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-index-database = {
