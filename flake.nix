@@ -6,11 +6,13 @@
       "https://cache.numtide.com"
       "https://nix-community.cachix.org"
       "https://crane.cachix.org"
+      "https://zed.cachix.org"
     ];
     extra-trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "crane.cachix.org-1:8Scfpmn9w+hGdXH/Q9tTLiYAE/2dnJYRJP7kl80GuRk="
+      "zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU="
     ];
   };
 
@@ -119,10 +121,12 @@
   # Load red-tape via mkFlake
   outputs =
     { self, ... }@inputs:
-    inputs.red-tape.mkFlake {
-      inherit inputs self;
-      src = ./.;
+    let
       overlays = import ./overlays { inherit inputs; };
+    in
+    inputs.red-tape.mkFlake {
+      inherit inputs overlays self;
+      src = ./.;
       modules = [
         inputs.red-tape.modules.redTape.darwin
         inputs.red-tape.modules.redTape.hjem
@@ -133,7 +137,7 @@
         "x86_64-linux"
       ];
       flake = {
-        overlays.default = inputs.nixpkgs.lib.composeManyExtensions (import ./overlays { inherit inputs; });
+        overlays.default = inputs.nixpkgs.lib.composeManyExtensions overlays;
         schemas = inputs.flake-schemas.schemas // inputs.red-tape.hjemSchemas;
       };
     };
