@@ -13,9 +13,8 @@ let
     isDerivation
     mapAttrs
     mapAttrsToList
-    recursiveUpdate
     ;
-  inherit (lib.lists) elemAt optional;
+  inherit (lib.lists) optional;
   inherit (lib.options) literalExpression mkOption;
   inherit (lib.strings)
     concatMapStringsSep
@@ -75,41 +74,6 @@ let
       "${cleanDir}/${cleanRel}"
     else
       cfg.storeDirectory + "/${cleanRel}";
-
-  # Parses key-value formatted text (such as Ghostty themes) into a structured AttrSet.
-  # Handles repeated keys like `palette = 0=...` as lists.
-  # NOTE: When using `base` merging on macOS, modifying the base file on disk requires
-  # a host rebuild (e.g. darwin-rebuild / nix flake check) to re-evaluate and re-serialize the output.
-  parseKeyValue =
-    text:
-    let
-      rawLines = splitString "\n" text;
-      validLines = builtins.filter (
-        line:
-        let
-          trimmed = trim line;
-        in
-        trimmed != "" && !hasPrefix "#" trimmed && !hasPrefix "//" trimmed
-      ) rawLines;
-
-      parseLine =
-        acc: line:
-        let
-          parts = builtins.match "([^=]+)=(.*)" line;
-        in
-        if parts == null then
-          throw "my.config: invalid key-value line '${line}' (expected 'key = value')"
-        else
-          let
-            key = trim (elemAt parts 0);
-            val = trim (elemAt parts 1);
-          in
-          if key == "palette" then
-            acc // { palette = (if builtins.hasAttr "palette" acc then acc.palette else [ ]) ++ [ val ]; }
-          else
-            acc // { ${key} = val; };
-    in
-    builtins.foldl' parseLine { } validLines;
 
   # Serializes an AttrSet into key-value configuration text (Ghostty/INI).
   # Lists are expanded into repeated `key = item` lines.
@@ -172,42 +136,7 @@ let
         { source = mkConfigSymlink val; }
     else if builtins.isAttrs val then
       let
-        hasBase = builtins.hasAttr "base" val;
-        baseFile =
-          if hasBase then
-            let
-              cleanBase = assertRelativePath "val.base" val.base;
-            in
-            cfg.storeDirectory + "/${cleanBase}"
-          else
-            null;
-        overrides = builtins.removeAttrs val [ "base" ];
-
-        isBaseToml = hasBase && hasSuffix ".toml" val.base;
-        isBaseJson = hasBase && hasSuffix ".json" val.base;
-        isBaseKeyValue =
-          hasBase
-          && (
-            hasSuffix ".conf" val.base
-            || hasSuffix ".ini" val.base
-            || hasSuffix ".theme" val.base
-            || hasSuffix ".ghostty" val.base
-            || hasPrefix "ghostty/" val.base
-          );
-
-        baseAttrs =
-          if !hasBase then
-            { }
-          else if isBaseToml then
-            builtins.fromTOML (builtins.readFile baseFile)
-          else if isBaseJson then
-            builtins.fromJSON (builtins.readFile baseFile)
-          else if isBaseKeyValue then
-            parseKeyValue (builtins.readFile baseFile)
-          else
-            throw "my.config: unsupported base template format for '${val.base}' (supported formats: .toml, .json, .conf, .ini, .theme, .ghostty, ghostty/*)";
-
-        merged = recursiveUpdate baseAttrs overrides;
+        merged = val;
 
         isTargetToml = hasSuffix ".toml" targetPath;
         isTargetJson = hasSuffix ".json" targetPath;
