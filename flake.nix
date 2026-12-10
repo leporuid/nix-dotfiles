@@ -20,11 +20,10 @@
     red-tape.url = "github:leporuid/red-tape";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     determinate = {
-      # Share dev tooling and the main package set, not Nix's release build and regression package sets
+      # Share dev tooling without overriding nixpkgs so Determinate's prebuilt cache stays valid
       url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
       inputs = {
         nix.inputs.git-hooks-nix.follows = "git-hooks";
-        nixpkgs.follows = "nixpkgs";
       };
     };
     flake-schemas.url = "github:DeterminateSystems/flake-schemas";
@@ -48,15 +47,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # helix = {
-    #   url = "github:helix-editor/helix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
-
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs = {
-        nixpkgs.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt";
       };
     };

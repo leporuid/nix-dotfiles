@@ -41,7 +41,14 @@ let
   jsonFormat = pkgs.formats.json { };
   tomlFormat = pkgs.formats.toml { };
   sanitizeName =
-    name: lib.strings.sanitizeDerivationName (lib.strings.replaceStrings [ "/" " " ] [ "-" "-" ] name);
+    name:
+    let
+      hash = builtins.substring 0 8 (builtins.hashString "sha256" name);
+      sanitized = lib.strings.sanitizeDerivationName (
+        lib.strings.replaceStrings [ "/" " " ] [ "-" "-" ] name
+      );
+    in
+    lib.strings.sanitizeDerivationName "${hash}-${sanitized}";
 
   assertRelativePath =
     field: relPath:
