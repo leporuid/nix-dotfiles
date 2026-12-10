@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -165,7 +166,10 @@ let
     if builtins.isPath val || isDerivation val then
       { source = val; }
     else if builtins.isString val then
-      { source = mkConfigSymlink val; }
+      if trim val == "" then
+        throw "my.config.source: empty or whitespace-only source path for '${targetPath}'"
+      else
+        { source = mkConfigSymlink val; }
     else if builtins.isAttrs val then
       let
         hasBase = builtins.hasAttr "base" val;
@@ -215,12 +219,20 @@ let
           || hasPrefix ".config/ghostty/" targetPath
           || hasPrefix "ghostty/" targetPath;
       in
-      if isTargetToml then
+      if merged == { } then
+        throw "my.config.source: rendered configuration for '${targetPath}' is empty ({})"
+      else if isTargetToml then
         { source = tomlFormat.generate (sanitizeName targetPath) merged; }
       else if isTargetJson then
         { source = jsonFormat.generate (sanitizeName targetPath) merged; }
       else if isTargetKeyValue then
-        { text = renderConfigText merged; }
+        let
+          renderedKeyValue = renderConfigText merged;
+        in
+        if trim renderedKeyValue == "" then
+          throw "my.config.source: rendered key-value output for '${targetPath}' is empty or whitespace-only"
+        else
+          { text = renderedKeyValue; }
       else
         throw "my.config.source: unsupported target format for '${targetPath}' (structured attrsets require .toml, .json, .conf, .ini, .theme, or ghostty/*)"
     else
@@ -285,31 +297,57 @@ in
     };
   };
 
-  config = {
-    # Seamlessly map outputs to native Hjem file attributes
-    files =
-      let
-        nonNullSource = filterAttrs (_: v: v != null) cfg.source;
-        sourceFiles = mapAttrs (
-          targetPath: val:
-          if val == { } then
-            throw "my.config.source.${targetPath}: empty attrset `{}` is not allowed"
-          else
-            (renderConfigContent targetPath val) // { inherit (cfg) clobber; }
-        ) nonNullSource;
+  config =
+    let
+      nonNullSource = filterAttrs (_: v: v != null) cfg.source;
+      sourceFiles = mapAttrs (
+        targetPath: val:
+        if val == { } then
+          throw "my.config.source.${targetPath}: empty attrset `{}` is not allowed"
+        else
+          (renderConfigContent targetPath val) // { inherit (cfg) clobber; }
+      ) nonNullSource;
 
-        nonNullText = filterAttrs (_: v: v != null && v != "" && v != { }) cfg.text;
-        renderedTextFiles = mapAttrs (_: v: {
-          text = renderConfigText v;
-          inherit (cfg) clobber;
-        }) nonNullText;
-        textFiles = filterAttrs (_: v: lib.strings.trim v.text != "") renderedTextFiles;
+      nonNullText = filterAttrs (_: v: v != null && v != "" && v != { }) cfg.text;
+      renderedTextFiles = mapAttrs (
+        targetPath: v:
+        let
+          rendered = renderConfigText v;
+        in
+        if trim rendered == "" then
+          throw "my.config.text: whitespace-only text for '${targetPath}'"
+        else
+          {
+            text = rendered;
+            inherit (cfg) clobber;
+          }
+      ) nonNullText;
+      textFiles = renderedTextFiles;
 
-        collisions = builtins.filter (k: builtins.hasAttr k textFiles) (builtins.attrNames sourceFiles);
-      in
-      if collisions != [ ] then
-        throw "my.config: collision between my.config.source and my.config.text on target paths: ${builtins.toJSON collisions}"
-      else
-        sourceFiles // textFiles;
-  };
+      collisions = builtins.filter (k: builtins.hasAttr k textFiles) (builtins.attrNames sourceFiles);
+      generatedFiles =
+        if collisions != [ ] then
+          throw "my.config: collision between my.config.source and my.config.text on target paths: ${builtins.toJSON collisions}"
+        else
+          sourceFiles // textFiles;
+
+      # Detect targets defined in both my.config.{source,text} and raw files.*
+      # via options.files.definitions to avoid infinite recursion on config.files.
+      rawFileDefs = options.files.definitions;
+      crossFunnelDuplicates = builtins.filter (
+        target:
+        builtins.length (builtins.filter (def: builtins.isAttrs def && (def ? ${target})) rawFileDefs) > 1
+      ) (builtins.attrNames generatedFiles);
+    in
+    {
+      # Seamlessly map outputs to native Hjem file attributes
+      files = generatedFiles;
+
+      assertions = [
+        {
+          assertion = crossFunnelDuplicates == [ ];
+          message = "my.config: duplicate target(s) defined in both my.config.{source,text} and raw files.*: ${builtins.concatStringsSep ", " crossFunnelDuplicates}";
+        }
+      ];
+    };
 }

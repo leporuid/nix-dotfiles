@@ -92,16 +92,25 @@ let
           throw "checks.hjem-parity: unsupported platform '${pkgs.stdenv.hostPlatform.system}'";
     in
     s:
-    builtins.replaceStrings
-      [
-        "${toString ../config}/"
-        "${cfgDir}/"
-      ]
-      [
-        "config:/"
-        "config:/"
-      ]
-      s;
+    let
+      replaced =
+        builtins.replaceStrings
+          [
+            "${toString ../config}/"
+            "${cfgDir}/"
+          ]
+          [
+            "<config>/"
+            "<config>/"
+          ]
+          s;
+      # Strip the 32-char Nix base32 store hash while preserving the derivation name
+      # and leaving out-of-store paths intact to avoid false-positive parity churn.
+      parts = builtins.split "/nix/store/[0-9a-df-np-sv-z]{32}-" replaced;
+    in
+    builtins.concatStringsSep "" (
+      builtins.map (part: if builtins.isList part then "/nix/store/<normalized>-" else part) parts
+    );
 
   toKey = f: "${f.target}\t${toString f.clobber}\t${normalizeSource f.source}";
 
