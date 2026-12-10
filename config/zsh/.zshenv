@@ -13,3 +13,11 @@ if [[ ! -o interactive ]]; then
     setopt NO_NOMATCH
     unsetopt EQUALS
 fi
+
+# Load swiftly toolchain environment and PATH on macOS when present.
+if [[ -r "$HOME/.swiftly/env.sh" ]]; then
+    source "$HOME/.swiftly/env.sh"
+fi
+if [[ -d "$HOME/.swiftly/bin" ]]; then
+    export PATH="$HOME/.swiftly/bin:$PATH"
+fi
