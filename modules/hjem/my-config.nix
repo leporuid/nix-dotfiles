@@ -291,7 +291,11 @@ in
       let
         nonNullSource = filterAttrs (_: v: v != null) cfg.source;
         sourceFiles = mapAttrs (
-          targetPath: val: (renderConfigContent targetPath val) // { inherit (cfg) clobber; }
+          targetPath: val:
+          if val == { } then
+            throw "my.config.source.${targetPath}: empty attrset `{}` is not allowed"
+          else
+            (renderConfigContent targetPath val) // { inherit (cfg) clobber; }
         ) nonNullSource;
 
         nonNullText = filterAttrs (_: v: v != null && v != "" && v != { }) cfg.text;
@@ -299,7 +303,7 @@ in
           text = renderConfigText v;
           inherit (cfg) clobber;
         }) nonNullText;
-        textFiles = filterAttrs (_: v: v.text != "") renderedTextFiles;
+        textFiles = filterAttrs (_: v: lib.strings.trim v.text != "") renderedTextFiles;
 
         collisions = builtins.filter (k: builtins.hasAttr k textFiles) (builtins.attrNames sourceFiles);
       in

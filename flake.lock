@@ -773,11 +773,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796046398,
-        "narHash": "sha256-4Hr4Na+2up0cXY3FZRpYMfwx4p1OrQO7Bfu1auRdLz8=",
+        "lastModified": 1796882787,
+        "narHash": "sha256-HT1IuX/4LWyZOEopX8ykKar6ayjQTfDzPclWVg36n8U=",
         "owner": "leporuid",
         "repo": "red-tape",
-        "rev": "14e36969a2106756f3eb78cc29c410e7837dcf0d",
+        "rev": "7577123fec1b6dfb8b18e77e509ae2f41572e2e3",
         "type": "github"
       },
       "original": {
