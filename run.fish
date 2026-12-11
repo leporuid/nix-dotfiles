@@ -218,7 +218,18 @@ function deploy-vpnpack -d "Build and deploy vpn-pack to UniFi Cloud Gateway via
             if test $reauth = true
                 set needs_auth true
             else
-                if not ssh $target "/persistent/vpn-pack/bin/tailscale status >/dev/null 2>&1"
+                # tailscaled restarts during install, so `tailscale status`
+                # can fail briefly even when the node is already
+                # authenticated; retry before deciding re-auth is needed.
+                set -l status_ok false
+                for attempt in (seq 10)
+                    if ssh $target "/persistent/vpn-pack/bin/tailscale status >/dev/null 2>&1"
+                        set status_ok true
+                        break
+                    end
+                    sleep 1
+                end
+                if test $status_ok = false
                     set needs_auth true
                 end
             end
