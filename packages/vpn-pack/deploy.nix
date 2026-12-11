@@ -11,127 +11,14 @@
 }:
 
 let
-  tailscaledService = pkgs.writeText "tailscaled.service" ''
-    [Unit]
-    Description=Tailscale node agent (UniFi)
-    Documentation=https://tailscale.com/kb/
-    Wants=network-pre.target
-    After=network-pre.target ubios-udapi-server.service ubnt-dpkg-restore.service
-    RequiresMountsFor=/persistent/vpn-pack
-    # Disable systemd start rate limiting so boot retries survive slow mount/network init
-    StartLimitIntervalSec=0
-
-    [Service]
-    EnvironmentFile=/persistent/vpn-pack/tailscaled.defaults
-    ExecStart=/persistent/vpn-pack/bin/tailscaled \
-      --state=/persistent/vpn-pack/state/tailscaled.state \
-      --statedir=/persistent/vpn-pack/state \
-      --socket=/run/tailscale/tailscaled.sock \
-      --port=''${PORT} $FLAGS
-    ExecStopPost=/persistent/vpn-pack/bin/tailscaled --cleanup
-
-    Restart=on-failure
-    RestartSec=5
-
-    RuntimeDirectory=tailscale
-    RuntimeDirectoryMode=0755
-    Type=notify
-
-    [Install]
-    WantedBy=multi-user.target
-  '';
-
-  tailscaledDefaults = pkgs.writeText "tailscaled.defaults" ''
-    # Tailscale daemon configuration for UniFi devices
-    PORT="41641"
-    FLAGS=""
-    # Work around UniFi Cloud Gateway LAN TSO stalls on forwarded Tailscale TCP traffic.
-    # Set to "0" or remove if your gateway model is unaffected.
-    TS_TUN_DISABLE_TCP_GRO="1"
-  '';
-
-  managerService = pkgs.writeText "vpn-pack-manager.service" ''
-    [Unit]
-    Description=VPN Pack Manager (UniFi)
-    After=tailscaled.service ubios-udapi-server.service unifi-core.service ubnt-dpkg-restore.service vpn-pack-manager.socket
-    Wants=tailscaled.service
-    Requires=vpn-pack-manager.socket
-    RequiresMountsFor=/persistent/vpn-pack
-    StartLimitIntervalSec=0
-
-    [Service]
-    ExecStart=/persistent/vpn-pack/bin/vpn-pack-manager \
-        --socket=/run/tailscale/tailscaled.sock
-    Restart=on-failure
-    RestartSec=5
-    RestartPreventExitStatus=78
-
-    # Hardening (SEC-B2)
-    CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
-    AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW
-    NoNewPrivileges=yes
-    ProtectSystem=strict
-    ReadWritePaths=/persistent/vpn-pack /run/vpn-pack -/proc/nf_dpi -/data/unifi-core/config/http
-    ProtectHome=yes
-    PrivateTmp=yes
-    PrivateDevices=no
-    ProtectKernelTunables=yes
-    ProtectKernelModules=yes
-    ProtectControlGroups=yes
-    RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-    RestrictNamespaces=yes
-    RestrictSUIDSGID=yes
-    LockPersonality=yes
-    MemoryDenyWriteExecute=yes
-    SystemCallFilter=@system-service
-    SystemCallArchitectures=native
-
-    [Install]
-    WantedBy=multi-user.target
-  '';
-
-  managerSocket = pkgs.writeText "vpn-pack-manager.socket" ''
-    [Unit]
-    Description=VPN Pack Manager API socket
-
-    [Socket]
-    ListenStream=/run/vpn-pack/manager.sock
-    SocketUser=root
-    SocketGroup=nginx
-    SocketMode=0660
-    RuntimeDirectory=vpn-pack
-    RuntimeDirectoryMode=0755
-    RemoveOnStop=yes
-
-    [Install]
-    WantedBy=sockets.target
-  '';
-
-  nginxConf = pkgs.writeText "nginx-vpnpack.conf" ''
-    location /vpn-pack/api/ {
-        include /usr/share/unifi-core/http/cors.conf;
-        include /usr/share/unifi-core/http/security.conf;
-        include /usr/share/unifi-core/http/auth.conf;
-        include /usr/share/unifi-core/http/proxy.conf;
-
-        proxy_set_header X-VpnPack-Token __VPNPACK_NGINX_TOKEN__;
-
-        proxy_pass http://unix:/run/vpn-pack/manager.sock:/api/;
-    }
-
-    location /vpn-pack/ {
-        include /usr/share/unifi-core/http/cors.conf;
-        include /usr/share/unifi-core/http/security.conf;
-        include /usr/share/unifi-core/http/auth.conf;
-        include /usr/share/unifi-core/http/proxy.conf;
-
-        proxy_set_header X-VpnPack-Token __VPNPACK_NGINX_TOKEN__;
-
-        error_page 401 403 =302 /;
-
-        proxy_pass http://unix:/run/vpn-pack/manager.sock:/;
-    }
-  '';
+  units = import ./units.nix { inherit lib pkgs; };
+  inherit (units)
+    managerService
+    managerSocket
+    nginxConf
+    tailscaledDefaults
+    tailscaledService
+    ;
 in
 pkgs.stdenv.mkDerivation {
   pname = "vpn-pack-deploy";
