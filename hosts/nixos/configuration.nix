@@ -4,6 +4,7 @@
   config,
   lib,
   pkgs,
+  flake,
   vars,
   ...
 }:
@@ -19,7 +20,7 @@ in
     inputs.agenix.nixosModules.default
     inputs.disko.nixosModules.disko
     inputs.determinate.nixosModules.default
-    inputs.self.nixosModules.aggregate
+    flake.nixosModules.aggregate
     "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-image.nix"
   ];
 
@@ -410,9 +411,9 @@ in
 
   environment = {
     etc = {
-      nixos.source = inputs.self;
+      nixos.source = flake;
 
-      configuration-revision.text = inputs.self.rev or inputs.self.dirtyRev or "dirty";
+      configuration-revision.text = flake.rev or flake.dirtyRev or "dirty";
 
       "determinate/config.json".text = builtins.toJSON {
         garbageCollector.strategy = "automatic";
@@ -480,7 +481,7 @@ in
   determinate.enable = true;
 
   nix = {
-    settings = inputs.self.lib.nixSettings {
+    settings = flake.lib.nixSettings {
       inherit (vars) username;
     };
 
@@ -490,7 +491,7 @@ in
 
     registry = {
       nixpkgs.flake = inputs.nixpkgs;
-      self.flake = inputs.self;
+      self.flake = flake;
     };
   };
 
