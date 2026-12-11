@@ -44,16 +44,20 @@ let
     inherit version;
     src = managerSrc;
     proxyVendor = true;
+    # go-mod-tidy.patch updates go.mod and go.sum for current nixpkgs
+    # Go/Tailscale compatibility: vpn-pack 1.6.4's go.mod predates
+    # tailscale 1.106.3's module requirements, so it is regenerated with
+    # `go mod tidy` against the replaced tailscale source.
+    # The DERP region patch adapts the manager to Tailscale 1.106.3, where
+    # DERP region IDs are int64 and the NetMap watch bit was removed.
+    patches = [
+      ./patches/go-mod-tidy.patch
+      ./patches/derp-region-id.patch
+    ];
     # Re-derived for nixpkgs tailscale 1.106.3 (the go.mod replace points at
     # the patched nixpkgs tailscale, so this hash must be re-derived whenever
     # nixpkgs' tailscale version changes).
-    # NOTE (2026-12-11): the manager build is currently BLOCKED upstream of
-    # this hash — against tailscale 1.106.3 it fails with "go: updates to
-    # go.mod needed; to update it: go mod tidy", because vpn-pack 1.6.4's
-    # go.mod predates tailscale 1.106.3's module requirements. Fixing it
-    # needs a `go mod tidy` against the replaced tailscale (go.mod/go.sum
-    # update), which is out of scope for this audit; the v1.6.4 pin is kept.
-    vendorHash = "sha256-crPll/hkgus2ilEIKXhfwDHH/PS/oxrQuMG099I12to=";
+    vendorHash = "sha256-WRSDDR7n8Of6mSadBi++b0mx1ryLmJabqW8afrauxPc=";
     postPatch = ''
       mkdir -p ui/dist
       cp -r ${ui}/* ui/dist/

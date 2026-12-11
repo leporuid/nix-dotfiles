@@ -1,0 +1,185 @@
+diff --git a/service/diagnostics.go b/service/diagnostics.go
+index ee28a9d..cf3df45 100644
+--- a/service/diagnostics.go
++++ b/service/diagnostics.go
+@@ -301,18 +301,18 @@ func BuildDERPRegions(derpMap *tailcfg.DERPMap, derpErr error, regionLatencyNs m
+ 
+ 		var latMs float64
+ 		if regionLatencyNs != nil {
+-			ns := regionLatencyNs[strconv.Itoa(rid)]
++			ns := regionLatencyNs[strconv.Itoa(int(rid))]
+ 			if ns > 0 {
+ 				latMs = float64(ns) / 1e6
+ 			}
+ 		}
+ 
+ 		regions = append(regions, DERPRegionInfo{
+-			RegionID:   rid,
++			RegionID:   int(rid),
+ 			RegionCode: reg.RegionCode,
+ 			RegionName: reg.RegionName,
+ 			LatencyMs:  latMs,
+-			Preferred:  rid == preferredDERP,
++			Preferred:  int(rid) == preferredDERP,
+ 		})
+ 	}
+ 	sort.Slice(regions, func(i, j int) bool {
+diff --git a/service/diagnostics_test.go b/service/diagnostics_test.go
+index 3f75c5f..853d3e6 100644
+--- a/service/diagnostics_test.go
++++ b/service/diagnostics_test.go
+@@ -92,7 +92,7 @@ func TestGetDiagnostics_AllSuccess(t *testing.T) {
+ 		s.ts = &mockDiagnosticsTailscale{
+ 			currentDERPMapFn: func(ctx context.Context) (*tailcfg.DERPMap, error) {
+ 				return &tailcfg.DERPMap{
+-					Regions: map[int]*tailcfg.DERPRegion{
++					Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+ 						1: {RegionID: 1, RegionCode: "nyc", RegionName: "New York"},
+ 					},
+ 				}, nil
+@@ -209,7 +209,7 @@ func TestBugReport_Error(t *testing.T) {
+ 
+ func TestBuildDERPRegions_Sorting(t *testing.T) {
+ 	derpMap := &tailcfg.DERPMap{
+-		Regions: map[int]*tailcfg.DERPRegion{
++		Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+ 			1: {RegionID: 1, RegionCode: "nyc", RegionName: "New York"},
+ 			2: {RegionID: 2, RegionCode: "sfo", RegionName: "San Francisco"},
+ 			3: {RegionID: 3, RegionCode: "tok", RegionName: "Tokyo"},
+diff --git a/watcher.go b/watcher.go
+index 42b59c0..474b1ac 100644
+--- a/watcher.go
++++ b/watcher.go
+@@ -163,10 +163,12 @@ func (s *Server) applyRefreshState(ctx context.Context, enrichment *statusEnrich
+ }
+ 
+ func (s *Server) watchLoop(ctx context.Context) error {
+-	// NotifyInitialNetMap is what makes tailscaled put the current self node
+-	// into the first notify's SelfChange; the legacy NetMap field it also
+-	// sets is not read here.
+-	mask := ipn.NotifyInitialState | ipn.NotifyInitialPrefs | ipn.NotifyInitialNetMap | ipn.NotifyInitialHealthState
++	// NotifyInitialStatus seeds the first notify with the current status
++	// (self peer, backend state, Tailscale IPs). The removed
++	// NotifyInitialNetMap bit is rejected by Tailscale 1.106, and there
++	// is no initial SelfChange, so the self node arrives via runtime
++	// SelfChange events instead.
++	mask := ipn.NotifyInitialState | ipn.NotifyInitialPrefs | ipn.NotifyInitialStatus | ipn.NotifyInitialHealthState
+ 	watcher, err := s.ts.WatchIPNBus(ctx, mask)
+ 	if err != nil {
+ 		return err
+@@ -187,6 +189,11 @@ func (s *Server) processNotify(ctx context.Context, n *ipn.Notify) {
+ 	if n.SelfChange != nil {
+ 		s.ensureDERPMap(ctx, preferredDERPOf(n.SelfChange))
+ 	}
++	if n.InitialStatus != nil {
++		// No initial SelfChange is sent; seed the DERP region catalogue
++		// from the initial status instead.
++		s.ensureDERPMap(ctx, 0)
++	}
+ 	fetchStatus := s.updateStateFromNotify(n)
+ 	s.refreshExternalState(ctx, fetchStatus)
+ 	s.broadcastState()
+@@ -221,14 +228,20 @@ func preferredDERPOf(node *tailcfg.Node) int {
+ 		return 0
+ 	}
+ 	if ni := node.Hostinfo.NetInfo(); ni.Valid() {
+-		return ni.PreferredDERP()
++		return int(ni.PreferredDERP())
+ 	}
+ 	return 0
+ }
+ 
+ func (s *Server) derpRegions() map[int]*tailcfg.DERPRegion {
+ 	if dm := s.derpMap.Load(); dm != nil {
+-		return dm.Regions
++		// DERPMap.Regions is keyed by DERPRegionID (int64) since
++		// Tailscale 1.106; convert the keys back to int.
++		regions := make(map[int]*tailcfg.DERPRegion, len(dm.Regions))
++		for id, region := range dm.Regions {
++			regions[int(id)] = region
++		}
++		return regions
+ 	}
+ 	return nil
+ }
+@@ -262,6 +275,31 @@ func (s *Server) updateStateFromNotify(n *ipn.Notify) bool {
+ 			fetchStatus = true
+ 		}
+ 
++		if n.InitialStatus != nil {
++			st := n.InitialStatus
++			if st.Version != "" {
++				d.Version = st.Version
++			}
++			if st.BackendState != "" {
++				d.BackendState = st.BackendState
++			}
++			if len(st.TailscaleIPs) > 0 {
++				ips := make([]string, len(st.TailscaleIPs))
++				for i, addr := range st.TailscaleIPs {
++					ips[i] = addr.String()
++				}
++				d.TailscaleIPs = ips
++			}
++			if st.Self != nil && d.Self == nil {
++				d.Self = &SelfNode{
++					HostName: st.Self.HostName,
++					DNSName:  st.Self.DNSName,
++					Online:   st.Self.Online,
++				}
++			}
++			fetchStatus = true
++		}
++
+ 		if n.Prefs != nil || n.SelfChange != nil {
+ 			s.recomputeRoutes(d)
+ 			d.DPIFingerprinting = syncDPIFingerprint(d.ExitNode)
+@@ -354,7 +392,7 @@ func (s *Server) processSelfNode(d *stateData, selfNode tailcfg.NodeView, derpRe
+ 		if ni.Valid() && derpRegions != nil {
+ 			latMap := ni.DERPLatency()
+ 			if latMap.Len() > 0 {
+-				d.DERP = buildDERPInfo(latMap.AsMap(), derpRegions, ni.PreferredDERP())
++				d.DERP = buildDERPInfo(latMap.AsMap(), derpRegions, int(ni.PreferredDERP()))
+ 			}
+ 		}
+ 	}
+diff --git a/watcher_test.go b/watcher_test.go
+index 41bb61a..8fcefea 100644
+--- a/watcher_test.go
++++ b/watcher_test.go
+@@ -486,7 +486,7 @@ func TestUpdateStateFromNotify_SelfChangePopulatesDERPFromDaemonMap(t *testing.T
+ 	ts := &mockTailscaleControl{
+ 		currentDERPMapFn: func(ctx context.Context) (*tailcfg.DERPMap, error) {
+ 			derpCalls++
+-			return &tailcfg.DERPMap{Regions: map[int]*tailcfg.DERPRegion{
++			return &tailcfg.DERPMap{Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+ 				10: {RegionID: 10, RegionCode: "fra", RegionName: "Frankfurt"},
+ 			}}, nil
+ 		},
+@@ -551,7 +551,7 @@ func TestEnsureDERPMap_DoesNotCacheEmptyCatalogue(t *testing.T) {
+ 			if calls == 1 {
+ 				return &tailcfg.DERPMap{}, nil // daemon has no netmap yet
+ 			}
+-			return &tailcfg.DERPMap{Regions: map[int]*tailcfg.DERPRegion{
++			return &tailcfg.DERPMap{Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+ 				10: {RegionID: 10, RegionCode: "fra", RegionName: "Frankfurt"},
+ 			}}, nil
+ 		},
+@@ -588,7 +588,7 @@ func TestEnsureDERPMap_RefetchesWhenPreferredRegionIsUnknown(t *testing.T) {
+ 	ts := &mockTailscaleControl{
+ 		currentDERPMapFn: func(ctx context.Context) (*tailcfg.DERPMap, error) {
+ 			calls++
+-			regions := map[int]*tailcfg.DERPRegion{10: {RegionID: 10, RegionCode: "fra", RegionName: "Frankfurt"}}
++			regions := map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{10: {RegionID: 10, RegionCode: "fra", RegionName: "Frankfurt"}}
+ 			if calls > 1 {
+ 				regions[20] = &tailcfg.DERPRegion{RegionID: 20, RegionCode: "waw", RegionName: "Warsaw"}
+ 			}
+@@ -601,7 +601,7 @@ func TestEnsureDERPMap_RefetchesWhenPreferredRegionIsUnknown(t *testing.T) {
+ 		hi := &tailcfg.Hostinfo{
+ 			Hostname: "udm-se",
+ 			NetInfo: &tailcfg.NetInfo{
+-				PreferredDERP: region,
++				PreferredDERP: tailcfg.DERPRegionID(region),
+ 				DERPLatency:   map[string]float64{fmt.Sprintf("%d-v4", region): 0.0231},
+ 			},
+ 		}
