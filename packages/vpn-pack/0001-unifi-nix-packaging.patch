@@ -102,7 +102,7 @@
  # Colors (if terminal supports them)
  if [ -t 1 ]; then
      RED='\033[0;31m'
-@@ -91,221 +29,318 @@
+@@ -91,221 +29,344 @@
      RED='' GREEN='' YELLOW='' BOLD='' NC=''
  fi
  
@@ -412,7 +412,8 @@
 +cp -f "${SCRIPT_DIR}/bin/tailscale" "${BIN_DIR}/tailscale"
 +cp -f "${SCRIPT_DIR}/bin/tailscaled" "${BIN_DIR}/tailscaled"
 +cp -f "${SCRIPT_DIR}/bin/vpn-pack-manager" "${BIN_DIR}/vpn-pack-manager"
-+chmod 755 "${BIN_DIR}/tailscale" "${BIN_DIR}/tailscaled" "${BIN_DIR}/vpn-pack-manager"
++cp -f "${SCRIPT_DIR}/bin/vpn-pack-relink.sh" "${BIN_DIR}/vpn-pack-relink.sh"
++chmod 755 "${BIN_DIR}/tailscale" "${BIN_DIR}/tailscaled" "${BIN_DIR}/vpn-pack-manager" "${BIN_DIR}/vpn-pack-relink.sh"
  
 -    info "Verifying SHA256 checksum..."
 -    if ! (cd "$INSTALL_TMP" && sha256sum -c checksums.txt >/dev/null 2>&1); then
@@ -593,3 +594,28 @@
 +echo ""
 +echo -e "  4. Enter the API key and authenticate Tailscale"
 +echo ""
++
++# ── Stage 7: Stage persisted re-link recovery files ──────────────
++
++# Stage the re-link script, rendered units, nginx config, and resolved
++# binary paths under /persistent/vpn-pack so a firmware upgrade that
++# wipes /etc/systemd/system and /usr/local/bin can be recovered by
++# running /persistent/vpn-pack/bin/vpn-pack-relink.sh. Re-running
++# install.sh re-stages the current files (idempotent).
++install -d -m 0755 /persistent/vpn-pack/bin /persistent/vpn-pack/systemd /persistent/vpn-pack/http
++chmod 0755 /persistent/vpn-pack/bin/vpn-pack-relink.sh
++for unit in tailscaled.service vpn-pack-manager.service vpn-pack-manager.socket; do
++  if [ -f "/etc/systemd/system/${unit}" ]; then
++    install -m 0644 "/etc/systemd/system/${unit}" "/persistent/vpn-pack/systemd/${unit}"
++  fi
++done
++if [ -f /data/unifi-core/config/http/shared-runnable-vpnpack.conf ]; then
++  install -m 0644 /data/unifi-core/config/http/shared-runnable-vpnpack.conf /persistent/vpn-pack/http/shared-runnable-vpnpack.conf
++fi
++tailscale_target="$(readlink -f /usr/local/bin/tailscale 2>/dev/null || true)"
++tailscaled_target="$(readlink -f /usr/local/bin/tailscaled 2>/dev/null || true)"
++cat > /persistent/vpn-pack/relink.env <<EOF
++TAILSCALE_BIN='${tailscale_target}'
++TAILSCALED_BIN='${tailscaled_target}'
++EOF
++chmod 0644 /persistent/vpn-pack/relink.env

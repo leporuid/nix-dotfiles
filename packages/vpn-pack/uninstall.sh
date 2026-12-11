@@ -254,6 +254,23 @@ fi
 
 rmdir "${INSTALL_DIR}" 2>/dev/null || true
 
+# ── Remove persisted re-link artifacts ──────────────────────────
+# Only vpn-pack re-link files and empty directories are removed, so
+# unrelated state under /persistent is never deleted.
+rm -f \
+	/persistent/vpn-pack/bin/vpn-pack-relink.sh \
+	/persistent/vpn-pack/relink.env \
+	/persistent/vpn-pack/systemd/tailscaled.service \
+	/persistent/vpn-pack/systemd/vpn-pack-manager.service \
+	/persistent/vpn-pack/systemd/vpn-pack-manager.socket \
+	/persistent/vpn-pack/http/shared-runnable-vpnpack.conf
+
+rmdir \
+	/persistent/vpn-pack/bin \
+	/persistent/vpn-pack/systemd \
+	/persistent/vpn-pack/http \
+	/persistent/vpn-pack 2>/dev/null || true
+
 # ── Summary ───────────────────────────────────────────────────────
 
 echo ""

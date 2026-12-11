@@ -53,6 +53,10 @@ pkgs.stdenv.mkDerivation {
       fi
     done
 
+    # Stage the re-link script with the other binaries so install.sh
+    # can copy it to /persistent/vpn-pack/bin on the UDR.
+    install -Dm755 ${./relink.sh} $distDir/bin/vpn-pack-relink.sh
+
     # Copy systemd units and nginx config
     cp ${tailscaledService} $distDir/systemd/tailscaled.service
     cp ${tailscaledDefaults} $distDir/systemd/tailscaled.defaults
@@ -74,6 +78,7 @@ pkgs.stdenv.mkDerivation {
     cp $distDir/bin/tailscale $out/bin/
     cp $distDir/bin/tailscaled $out/bin/
     cp $distDir/bin/vpn-pack-manager $out/bin/
+    install -Dm755 ${./relink.sh} $out/bin/vpn-pack-relink.sh
 
     # Package tarball
     tar -czf $out/vpn-pack-${version}.tar.gz -C $out/dist vpn-pack
