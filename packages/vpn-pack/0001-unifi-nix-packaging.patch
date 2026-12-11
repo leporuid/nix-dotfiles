@@ -610,7 +610,7 @@
 +  fi
 +done
 +if [ -f /data/unifi-core/config/http/shared-runnable-vpnpack.conf ]; then
-+  install -m 0644 /data/unifi-core/config/http/shared-runnable-vpnpack.conf /persistent/vpn-pack/http/shared-runnable-vpnpack.conf
++  install -m 0640 /data/unifi-core/config/http/shared-runnable-vpnpack.conf /persistent/vpn-pack/http/shared-runnable-vpnpack.conf
 +fi
 +tailscale_target="$(readlink -f /usr/local/bin/tailscale 2>/dev/null || true)"
 +tailscaled_target="$(readlink -f /usr/local/bin/tailscaled 2>/dev/null || true)"

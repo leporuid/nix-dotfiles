@@ -51,9 +51,9 @@ resolve_bin() {
 		return 0
 	fi
 	for candidate in \
+		"${PERSIST_DIR}/bin/${name}" \
 		"/data/vpn-pack/bin/${name}" \
 		"/data/vpn-pack/${name}" \
-		"${PERSIST_DIR}/bin/${name}" \
 		"/data/tailscale/${name}"
 	do
 		if [ -x "${candidate}" ]; then
@@ -64,6 +64,14 @@ resolve_bin() {
 	return 1
 }
 
+for unit in ${UNITS}; do
+	src="${PERSIST_SYSTEMD_DIR}/${unit}"
+	if [ ! -f "${src}" ]; then
+		printf 'vpn-pack-relink: missing persisted unit: %s\n' "${src}" >&2
+		exit 1
+	fi
+done
+
 TAILSCALE_BIN="$(resolve_bin "${TAILSCALE_BIN:-}" tailscale)" || {
 	printf 'vpn-pack-relink: unable to locate executable tailscale binary\n' >&2
 	exit 1
@@ -73,14 +81,6 @@ TAILSCALED_BIN="$(resolve_bin "${TAILSCALED_BIN:-}" tailscaled)" || {
 	printf 'vpn-pack-relink: unable to locate executable tailscaled binary\n' >&2
 	exit 1
 }
-
-for unit in ${UNITS}; do
-	src="${PERSIST_SYSTEMD_DIR}/${unit}"
-	if [ ! -f "${src}" ]; then
-		printf 'vpn-pack-relink: missing persisted unit: %s\n' "${src}" >&2
-		exit 1
-	fi
-done
 
 mkdir -p "${SYSTEMD_DIR}" "${USR_LOCAL_BIN}"
 
@@ -104,7 +104,7 @@ fi
 if [ -f "${PERSIST_HTTP_CONF}" ] && [ ! -f "${HTTP_CONF_PATH}" ]; then
 	mkdir -p "${HTTP_CONF_DIR}"
 	cp -f "${PERSIST_HTTP_CONF}" "${HTTP_CONF_PATH}"
-	chmod 0644 "${HTTP_CONF_PATH}"
+	chmod 0640 "${HTTP_CONF_PATH}"
 fi
 
 "${SYSTEMCTL}" daemon-reload
