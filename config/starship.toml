@@ -1,6 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-command_timeout = 1000
+#command_timeout = 1000
 add_newline = false
 continuation_prompt = "[▸▹ ](dimmed white)"
 palette = "soft_violet_claude"
@@ -58,7 +58,7 @@ style = 'green italic'
 
 [sudo]
 format = "[$symbol]($style)"
-style = "bold italic pink"
+style = "bold italic bright-pink"
 symbol = "⋈┈"
 disabled = false
 
@@ -74,8 +74,8 @@ format = "[ $ssh_symbol]($style)"
 ssh_symbol = ""
 
 [directory]
-home_symbol = "⌂ "
-truncation_length = 3
+home_symbol = "⌂"
+truncation_length = 2
 fish_style_pwd_dir_length = 1                                                                                                                               # turn on fish directory truncation
 truncation_symbol = "□ "
 read_only = " ◈"
@@ -97,9 +97,9 @@ repo_root_format = '[$before_root_path]($before_repo_root_style)[$repo_root]($re
 
 [cmd_duration]
 format = "[◄ $duration ](italic flamingo)"
-min_time = 2000
-show_milliseconds = false
-disabled = false
+#min_time = 2000
+#show_milliseconds = false
+#disabled = false
 
 [jobs]
 format = "[$symbol$number]($style) "
@@ -293,17 +293,17 @@ ignore_names = ["main", "master"]
 
 [jj_metrics]
 format = '([▴$added]($added_style))([▿$deleted]($deleted_style))'
-added_style = 'italic green'
-deleted_style = 'italic red'
+added_style = 'italic dimmed green'
+deleted_style = 'italic dimmed red'
 
 [jj_status]
 format = "([⎪$all⎥]($style))"
 style = "bold italic lavender"
 conflicted = "[◪◦](italic pink)"
 description_empty = "[◌◦](italic pink)"
-description_present = "[◦](italic pink)"
-hidden = "[◦](italic pink)"
-immutable = "[◦](italic pink)"
+description_present = "[◦](italic pink)"
+hidden = "[󰘓◦](italic pink)"
+immutable = "[◦](italic pink)"
 added = "[▪](italic teal)"
 copied = "[◃◈](italic subtext0)"
 deleted = "[✕](italic red)"
