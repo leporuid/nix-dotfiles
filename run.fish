@@ -166,7 +166,9 @@ function deploy-vpnpack -d "Build and deploy vpn-pack to UniFi Cloud Gateway via
         return 1
     end
 
-    _run nix build .#vpn-pack $nix_build_args
+    # vpn-pack is only provided for aarch64-linux; build it explicitly so
+    # the stock invocation also works from a darwin host.
+    _run nix build .#vpn-pack --system aarch64-linux $nix_build_args
     or return 1
 
     set -l tarball (realpath result/vpn-pack.tar.gz 2>/dev/null; or realpath result/vpn-pack-*.tar.gz 2>/dev/null | head -n1)
@@ -179,7 +181,11 @@ function deploy-vpnpack -d "Build and deploy vpn-pack to UniFi Cloud Gateway via
     _run scp $tarball "$target:/root/"
     or return 1
 
-    _run ssh $target "cd /root && rm -rf vpn-pack && tar xzf $tarball_name && cd vpn-pack && systemd-run --unit=vpnpack-install --wait --collect bash install.sh"
+    # systemd-run starts the transient unit with cwd / (the ssh shell cwd
+    # does not carry over), so invoke install.sh by absolute path and set
+    # the working directory explicitly; install.sh resolves everything
+    # relative to its own location via SCRIPT_DIR.
+    _run ssh $target "cd /root && rm -rf vpn-pack && tar xzf $tarball_name && systemd-run --unit=vpnpack-install --wait --collect --working-directory=/root/vpn-pack bash /root/vpn-pack/install.sh"
     or return 1
 
     # Check for tailscale-unifi.age secret to auto-authenticate
