@@ -29,6 +29,7 @@ in
       jujutsu.enable = true;
       neovim.enable = true;
       nushell.enable = true;
+      rex.enable = true;
       starship.enable = true;
       tmux.enable = true;
       zellij.enable = true;

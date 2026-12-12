@@ -3,8 +3,8 @@
 # ==========================================
 
 # Background & Foreground
-background = #260D35
-foreground = #E8E6DC
+background = #E8E6DC
+foreground = #260D35
 
 # ANSI Normal (0-7)
 palette = 0=#141413

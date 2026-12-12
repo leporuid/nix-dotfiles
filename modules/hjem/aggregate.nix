@@ -10,6 +10,7 @@
     inputs.self.hjemModules.helix
     inputs.self.hjemModules.zellij
     inputs.self.hjemModules.tmux
+    inputs.self.hjemModules.rex
     inputs.self.hjemModules.starship
     inputs.self.hjemModules.nushell
     inputs.self.hjemModules.ghostty

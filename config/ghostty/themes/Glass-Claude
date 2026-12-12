@@ -1,0 +1,36 @@
+# ==========================================
+# Glass-Claude (Light Mode — Claude Palette)
+# ==========================================
+
+# Background & Foreground
+background = #FAF9F5
+foreground = #141413
+
+# ANSI Normal (0-7)
+palette = 0=#141413
+palette = 1=#C15F3C
+palette = 2=#4E6B3B
+palette = 3=#B35B24
+palette = 4=#2D5F8B
+palette = 5=#7A3E9D
+palette = 6=#2E6F73
+palette = 7=#6E6C66
+
+# ANSI Bright (8-15)
+palette = 8=#5C5A54
+palette = 9=#D97757
+palette = 10=#62824C
+palette = 11=#C96D33
+palette = 12=#4278A8
+palette = 13=#9352B8
+palette = 14=#3E888C
+palette = 15=#141413
+
+# Cursor
+cursor-color = #D97757
+cursor-text = #FAF9F5
+cursor-style = underline
+
+# Selection
+selection-background = #E8D5CB
+selection-foreground = #141413
