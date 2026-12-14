@@ -187,3 +187,16 @@ require("extensions.rex-sidecar")
 require("extensions.rex-crab-pond")
 require("extensions.rex-hub")
 
+-- rex-navigator.nvim (Ctrl-h/j/k/l bridge, placed after lines 46-49)
+local nav_ok, rex_navigator = pcall(require, "plugins.rex-navigator")
+if nav_ok and type(rex_navigator) == "table" and type(rex_navigator.setup) == "function" then
+  rex_navigator.setup()
+end
+
+-- agyscope (subagent tree/transcript floating panel)
+local agy_ok, agyscope = pcall(require, "plugins.agyscope")
+if agy_ok and type(agyscope) == "table" and type(agyscope.setup) == "function" then
+  agyscope.setup{}
+  rex.bind("alt+s", "agyscope")
+end
+

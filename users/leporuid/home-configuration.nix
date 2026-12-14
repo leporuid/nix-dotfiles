@@ -123,6 +123,7 @@ in
       pkgs.megabasterd
       perSystem.self.mole-cleaner
       perSystem.self.oci-import-image
+      perSystem.self.onemin-mcp
       perSystem.self.unxip
       perSystem.self.yt-dlp
     ];

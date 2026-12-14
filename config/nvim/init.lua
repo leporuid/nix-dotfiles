@@ -195,6 +195,7 @@ vim.keymap.set("n", "ge", vim.diagnostic.open_float)
 vim.keymap.set("t", "<esc><esc>", "<c-\\><c-n>")
 
 require("mini.surround").setup()
+require("rex-navigator").setup()
 
 require("telescope").setup({
 	defaults = {
