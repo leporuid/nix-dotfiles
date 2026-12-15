@@ -7,6 +7,7 @@
     inputs.self.modules.common.vars
     inputs.self.darwinModules.system-defaults
     inputs.self.darwinModules.applications
+    inputs.self.darwinModules.muse-ssh
   ];
   nixpkgs.overlays = [ inputs.self.overlays.default ];
 }

@@ -107,3 +107,9 @@ flowchart TD
 | **Fan-Out Dispatch** | When tasks split cleanly across independent files or review lenses, use `run_workflow` or scoped subagents. | Aggregate results into one verification pass before committing. |
 | **Verification Gate** | Apply repo precedence (`@nix-dotfiles-workflow` matrix for Nix; `swift test` + `xcodebuild` + `codesign` for Apple; `pytest` / `vitest` for `ktoolbox`). | Any non-zero exit routes directly back to `@hunt` instead of ad-hoc patches. |
 | **93% Quota Guard** | Stop starting new graph branches when session quota or context approaches 93%. | Checkpoint completed state and exact remaining specs into `TODO.md`. |
+
+## 3-Tier Offload Workflow
+
+- **Muse VM (3B tokens)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
+- **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss`) and multimedia (`draw`/`tts`/`lyria`) after research.
+- **Local `agy` / swarm**: Surgical edits, `nix flake check` / `darwin-rebuild`, and git commits.

@@ -117,6 +117,7 @@ in
       pkgs.qpdf
       pkgs.xcodegen
       perSystem.self.age-plugin-se
+      perSystem.self.agx
       perSystem.self.gallery-dl
       perSystem.self.geminidock
       perSystem.self.kumono
