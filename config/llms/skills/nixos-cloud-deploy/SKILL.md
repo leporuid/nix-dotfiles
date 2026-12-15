@@ -28,7 +28,7 @@ Before building or deploying to `aarch64-linux`, evaluate the derivation graph l
 cd ~/Developer/nix-dotfiles
 nix eval --raw .#nixosConfigurations.nixos.config.system.build.toplevel.drvPath
 nix eval --raw .#nixosConfigurations.nixos-vm.config.system.build.toplevel.drvPath
-nix eval .#hjemConfigurations.leporuid.manifest --json | head -n 30
+nix eval --raw .#hjemConfigurations.leporuid.build.drvPath
 ```
 
 3. Verify the `MacBook-Pro` -> `nixos` remote builder link over Tailscale:
@@ -41,7 +41,7 @@ sudo nix store info --store "ssh-ng://leporuid@nixos?ssh-key=/etc/ssh/ssh_host_e
 
 Before running `nixos-rebuild switch` or `nixos-anywhere` on `hosts/nixos`:
 
-- **Dual Remote Access**: Confirm `services.openssh.enable = true` (with `vars.sshKeyFiles` from `nix-secrets`), `services.tailscale.enable = true` (`trustedInterfaces = [ "tailscale0" ]`, Fail2ban `ignoreIP = [ "100.0.0.0/8" ]`), and `iroh-ssh` are active.
+- **Dual Remote Access**: Confirm `services.openssh.enable = true` (with `vars.sshKeyFiles` from `inputs.nix-secrets` / `vars` SSH keys), `services.tailscale.enable = true` (`trustedInterfaces = [ "tailscale0" ]`, Fail2ban `ignoreIP = [ "100.0.0.0/8" ]`), and `iroh-ssh` are active.
 - **Determinate Nix Best Practices**:
   - Let `determinate-nixd` handle GC (`garbageCollector.strategy = "automatic"` in `/etc/determinate/config.json`) — never add a duplicate `nix.gc` timer.
   - Keep `nodiscard` + `noatime` on ext4 `/` in `disk-config.nix` paired with weekly `services.fstrim` (prefer `--minimum 1M` to reduce block-device discard overhead).
