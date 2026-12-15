@@ -1,0 +1,245 @@
+diff --git a/gemini-app-run b/gemini-app-run
+index 5cf09f7..b905946 100755
+--- a/gemini-app-run
++++ b/gemini-app-run
+@@ -2229,10 +2229,10 @@ def cmd_prepare_pool(args) -> int:
+                     }
+                     save_pool(pool)
+                 created += 1
+-                suffix = "" if slot_idle_ready is not False else "（提示：初始化回复稍慢，建议稍等几秒再派活）"
+-                print(f"[gemini-app-run] 槽位 {idx + 1}/{count} 就绪：conv={cid or '(待发现)'} mount={mount_dir}{suffix}")
++                suffix = "" if slot_idle_ready is not False else " (note: initial reply is slow, wait a few seconds before dispatching)"
++                print(f"[gemini-app-run] Slot {idx + 1}/{count} ready: conv={cid or '(pending)'} mount={mount_dir}{suffix}")
+             else:
+-                eprint(f"预建槽位 {idx + 1}/{count} 失败（退出码 {code}）：{data.get('error', '未知错误')}")
++                eprint(f"Pre-warm slot {idx + 1}/{count} failed (exit {code}): {data.get('error', 'unknown error')}")
+                 return code if code != 0 else 13
+     return 0 if created == count else 13
+ 
+@@ -2253,7 +2253,7 @@ def cmd_status(args) -> int:
+         if status in ("queued", "dispatching", "running"):
+             if not pid_alive(int(st.get("pid", 0))):
+                 st["status"] = "exited"
+-                st["error"] = st.get("error") or "轮询进程已异常退出"
++                st["error"] = st.get("error") or "Polling process exited unexpectedly"
+                 try:
+                     save_state(f, st)
+                 except OSError:
+@@ -2269,33 +2269,33 @@ def cmd_status(args) -> int:
+     for position, st in enumerate(queued, start=1):
+         since = float(st.get("queued_at", st.get("started_ts", now)))
+         start_label = time.strftime("%H:%M:%S", time.localtime(since))
+-        print(f"排队第 {position} · 从 {start_label} 起 · [{st.get('task_id')}] {st.get('dir')}")
++        print(f"Queued #{position} · since {start_label} · [{st.get('task_id')}] {st.get('dir')}")
+     running = [st for st in running if st not in queued]
+     if running:
+-        print(f"正在运行的任务（{len(running)} 个）：")
++        print(f"Running tasks ({len(running)}):")
+         for st in running:
+             elapsed = fmt_duration(now - float(st.get("dispatched_at", st.get("started_ts", now))))
+             res_path = Path(st.get("result_path", ""))
+             done_flag, detail = check_result_done(res_path) if st.get("result_path") else (False, "")
+             print(
+-                f"  - [{st.get('task_id')}] PID={st.get('pid')} 状态={st.get('status')} "
+-                f"已跑={elapsed} 超时={st.get('timeout_min')}分钟"
++                f"  - [{st.get('task_id')}] PID={st.get('pid')} status={st.get('status')} "
++                f"elapsed={elapsed} timeout={st.get('timeout_min')}m"
+             )
+-            print(f"    目录: {st.get('dir')} (挂载={st.get('mount_dir') or st.get('dir')})")
+-            print(f"    结果: {st.get('result_path')} ({'已完成' if done_flag else detail})")
++            print(f"    dir: {st.get('dir')} (mount={st.get('mount_dir') or st.get('dir')})")
++            print(f"    result: {st.get('result_path')} ({'done' if done_flag else detail})")
+     else:
+-        print("当前没有正在运行的任务。")
++        print("No running tasks.")
+ 
+     show_recent = recent if args.all else recent[:5]
+     if show_recent:
+-        print(f"\n最近任务记录（显示 {len(show_recent)} / {len(recent)} 条）：")
++        print(f"\nRecent tasks (showing {len(show_recent)} / {len(recent)}):")
+         for st in show_recent:
+             elapsed = st.get("elapsed_sec")
+             dur = fmt_duration(elapsed) if elapsed is not None else "-"
+-            extra = f" 原因={st['error']}" if st.get("error") else ""
++            extra = f" reason={st['error']}" if st.get("error") else ""
+             print(
+-                f"  - [{st.get('task_id')}] 状态={st.get('status')} 耗时={dur} "
+-                f"目录={st.get('dir')}{extra}"
++                f"  - [{st.get('task_id')}] status={st.get('status')} duration={dur} "
++                f"dir={st.get('dir')}{extra}"
+             )
+     return 0
+ 
+@@ -2305,12 +2305,12 @@ def cmd_run(args) -> int:
+ 
+     project_dir = Path(args.dir).expanduser().resolve()
+     if not project_dir.exists() or not project_dir.is_dir():
+-        eprint(f"错误：项目文件夹不存在或不是目录：{project_dir}")
++        eprint(f"Error: project directory does not exist or is not a directory: {project_dir}")
+         return 2
+ 
+     brief_src = Path(args.brief).expanduser().resolve()
+     if not brief_src.exists() or not brief_src.is_file():
+-        eprint(f"错误：任务书文件不存在：{brief_src}")
++        eprint(f"Error: brief file does not exist: {brief_src}")
+         return 2
+ 
+     if args.timeout <= 0:
+diff --git a/mcp_server.py b/mcp_server.py
+index 3f8ebe2..c3006fa 100755
+--- a/mcp_server.py
++++ b/mcp_server.py
+@@ -82,32 +82,32 @@ TOOLS = [
+     {
+         "name": "dispatch",
+         "description": (
+-            "向本机 Gemini App 任务模式派发新任务。默认最多等待 145 秒，超时未完成则保留后台进程并优雅返回"
+-            " running 状态与 task_id/conv_id（不触发客户端 3 分钟报错）；传 background=true 可在 2.5 秒健康检查后立即后台返回。"
+-            "等待期间同一连接的 status 查询不会被阻塞。"
++            "Dispatch a new task to the local Gemini.app Task mode. Waits up to 145 seconds by default; if still running, keeps the background process alive and returns"
++            " running status with task_id/conv_id (avoiding 3-minute client timeouts). Pass background=true to return immediately after a 2.5s health check."
++            " Status queries on the same connection are not blocked while waiting."
+         ),
+         "inputSchema": {
+             "type": "object",
+             "properties": {
+-                "dir": {"type": "string", "description": "目标项目文件夹绝对路径"},
+-                "brief_text": {"type": "string", "description": "任务书正文内容"},
+-                "timeout": {"type": "number", "description": "后台任务自身总超时（分钟），默认 15", "default": 15},
++                "dir": {"type": "string", "description": "Absolute path to the target project directory"},
++                "brief_text": {"type": "string", "description": "Task brief content"},
++                "timeout": {"type": "number", "description": "Total background task timeout in minutes (default: 15)", "default": 15},
+                 "timeout_min": {
+                     "type": "number",
+-                    "description": "可选：显式指定分钟单位的后台总超时（优先于 timeout，规避部分客户端将 timeout 按毫秒解释）",
++                    "description": "Optional: explicitly specify background timeout in minutes (overrides timeout to avoid clients treating timeout as ms)",
+                 },
+                 "model": {
+                     "type": "string",
+-                    "description": "可选：指定 Gemini.app 使用的模型名称（如 Neon / Hydrogen）；不传则沿用 GEMINI_APP_DEFAULT_MODEL 或当前界面模型",
++                    "description": "Optional: Gemini.app model name (e.g., Neon / Hydrogen); defaults to GEMINI_APP_DEFAULT_MODEL or current UI model",
+                 },
+                 "background": {
+                     "type": "boolean",
+-                    "description": "是否异步后台派发（仅短检不阻塞），默认 false",
++                    "description": "Whether to dispatch asynchronously in the background (short health check only), default false",
+                     "default": False,
+                 },
+                 "wait_seconds": {
+                     "type": "number",
+-                    "description": "同步模式下 MCP 最多等待秒数（默认 145，上限 165；超时不杀任务，转为返回 running）",
++                    "description": "Max seconds to wait in synchronous mode (default 145, max 165; returns running on timeout without killing task)",
+                     "default": 145,
+                 },
+             },
+@@ -117,32 +117,32 @@ TOOLS = [
+     {
+         "name": "followup",
+         "description": (
+-            "在已有 Gemini App 对话（conv_id）中继续追问。默认最多等待 145 秒，超时不杀进程转为返回 running；"
+-            "传 background=true 可异步后台执行。"
++            "Send a follow-up in an existing Gemini.app conversation (conv_id). Waits up to 145 seconds by default; returns running on timeout without killing the process;"
++            " pass background=true to run asynchronously."
+         ),
+         "inputSchema": {
+             "type": "object",
+             "properties": {
+-                "conv_id": {"type": "string", "description": "要追问的会话 ID"},
+-                "dir": {"type": "string", "description": "目标项目文件夹绝对路径"},
+-                "text": {"type": "string", "description": "追问内容"},
+-                "timeout": {"type": "number", "description": "后台任务自身总超时（分钟），默认 15", "default": 15},
++                "conv_id": {"type": "string", "description": "Conversation ID to follow up on"},
++                "dir": {"type": "string", "description": "Absolute path to the target project directory"},
++                "text": {"type": "string", "description": "Follow-up message content"},
++                "timeout": {"type": "number", "description": "Total background task timeout in minutes (default: 15)", "default": 15},
+                 "timeout_min": {
+                     "type": "number",
+-                    "description": "可选：显式指定分钟单位的后台总超时（优先于 timeout）",
++                    "description": "Optional: explicitly specify background timeout in minutes (overrides timeout)",
+                 },
+                 "model": {
+                     "type": "string",
+-                    "description": "可选：指定 Gemini.app 使用的模型名称（如 Neon / Hydrogen）；不传则沿用 GEMINI_APP_DEFAULT_MODEL 或当前界面模型",
++                    "description": "Optional: Gemini.app model name (e.g., Neon / Hydrogen); defaults to GEMINI_APP_DEFAULT_MODEL or current UI model",
+                 },
+                 "background": {
+                     "type": "boolean",
+-                    "description": "是否异步后台派发（仅短检不阻塞），默认 false",
++                    "description": "Whether to dispatch asynchronously in the background (short health check only), default false",
+                     "default": False,
+                 },
+                 "wait_seconds": {
+                     "type": "number",
+-                    "description": "同步模式下 MCP 最多等待秒数（默认 145，上限 165；超时不杀任务，转为返回 running）",
++                    "description": "Max seconds to wait in synchronous mode (default 145, max 165; returns running on timeout without killing task)",
+                     "default": 145,
+                 },
+             },
+@@ -151,12 +151,12 @@ TOOLS = [
+     },
+     {
+         "name": "status",
+-        "description": "查看 gemini-app-run 任务状态；传入 task_id 时直接返回该任务结构化状态及已生成的 result.md 内容。",
++        "description": "Check gemini-app-run task status; when task_id is provided, returns structured status and generated result.md content.",
+         "inputSchema": {
+             "type": "object",
+             "properties": {
+-                "all": {"type": "boolean", "description": "是否包含全部历史任务（未传 task_id 时生效）", "default": False},
+-                "task_id": {"type": "string", "description": "可选，指定任务 ID（如 20261214-120416）或 PID 查询单任务详情与 result.md"},
++                "all": {"type": "boolean", "description": "Include all historical tasks (effective when task_id is omitted)", "default": False},
++                "task_id": {"type": "string", "description": "Optional task ID (e.g., 20261214-120416) or PID to query single task details and result.md"},
+             },
+         },
+     },
+@@ -310,9 +310,9 @@ def _run_dispatch(
+     if rc is None:
+         threading.Thread(target=_reap_detached_proc, args=(proc, out_path), daemon=True).start()
+         reason = (
+-            "任务已转入后台执行，请勿重派；稍后调用 status(task_id=...) 或读取 result_path 验收。"
++            "Task moved to background execution; do not re-dispatch. Call status(task_id=...) or read result_path later."
+             if background
+-            else f"已等待 {effective_wait:.0f}s 任务仍在后台运行（已避免触发 3 分钟 MCP 超时），请勿重派；稍后调用 status(task_id=...) 查看进度。"
++            else f"Waited {effective_wait:.0f}s and task is still running in the background (avoiding 3m MCP timeout); do not re-dispatch. Call status(task_id=...) to check progress."
+         )
+         payload = _build_running_payload(proc.pid, task_meta, conv_id, log_path, reason)
+         return {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}]}
+@@ -328,7 +328,7 @@ def _run_dispatch(
+ 
+     if rc != 0:
+         err = stderr_text or stdout_text or f"exit {rc}"
+-        return {"isError": True, "content": [{"type": "text", "text": f"执行失败 (exit {rc}): {err}"}]}
++        return {"isError": True, "content": [{"type": "text", "text": f"Execution failed (exit {rc}): {err}"}]}
+ 
+     # stdout 与 stderr 已分离，优先取 stdout 最后一行，再回退 task_meta.result_path，彻底不受 stderr 提示日志干扰
+     result_path = ""
+@@ -376,7 +376,7 @@ def _run_status(show_all: bool = False, task_id: str = "") -> dict:
+     if tid:
+         meta = _find_task_by_id(tid)
+         if not meta:
+-            return {"isError": True, "content": [{"type": "text", "text": f"未找到任务记录：{tid}"}]}
++            return {"isError": True, "content": [{"type": "text", "text": f"Task record not found: {tid}"}]}
+         result_path = str(meta.get("result_path") or "")
+         result_text = _read_text_safe(result_path)
+         payload = {
+diff --git a/run_status.py b/run_status.py
+index 99be7cc..402f166 100644
+--- a/run_status.py
++++ b/run_status.py
+@@ -12,8 +12,8 @@ import time
+ from pathlib import Path
+ 
+ 
+-STOP_MESSAGE = 'Gemini App 出问题,已停工;修好后再重派'
+-UNMOUNTED_MESSAGE = 'Gemini App 没连这个目录,请先在设置中关联父目录'
++STOP_MESSAGE = 'Gemini App encountered an error and stopped; fix before re-dispatching'
++UNMOUNTED_MESSAGE = 'Gemini App is not connected to this directory; link the parent directory in Settings first'
+ PAUSE_FILE = 'gemini-app-paused'
+ # 依据: 任务书规定同类问题半小时内不重复告警。
+ FAILURE_STREAK = 3  # 依据: 池内最近三件同类失败即停派。
+@@ -166,5 +166,5 @@ def register_outcome(run, failure, route, directory):
+                 write_json(pause, {'reason': failure, 'at': datetime.datetime.now().astimezone().isoformat()})
+             records['paused'] = True
+         if failure and failure != 'paused':
+-            print(f'Gemini App 异常记录 · {run} · 类型 {failure} · 目录 {directory}', file=sys.stderr)
++            print(f'Gemini App error log · {run} · type {failure} · dir {directory}', file=sys.stderr)
+         write_json(ledger, records)

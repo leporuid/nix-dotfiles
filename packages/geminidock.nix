@@ -11,6 +11,7 @@ pkgs.stdenv.mkDerivation {
   pname = "geminidock";
   version = "0-unstable-2026-12-14";
   inherit src;
+  patches = [ ./geminidock-english.patch ];
 
   nativeBuildInputs = [
     pkgs.makeWrapper
