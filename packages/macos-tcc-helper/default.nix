@@ -14,6 +14,7 @@ pkgs.stdenv.mkDerivation {
 
   nativeBuildInputs = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
     pkgs.darwin.sigtool
+    pkgs.swift
   ];
 
   dontUnpack = true;

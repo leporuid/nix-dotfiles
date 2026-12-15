@@ -6,6 +6,8 @@ import json
 import os
 import socket
 import socketserver
+import struct
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -73,10 +75,29 @@ def _dispatch(store: StateStore, request: dict[str, Any]) -> dict[str, Any]:
     return {"ok": False, "error": f"Unknown operation: {op}"}
 
 
+def _check_peer_uid(sock: socket.socket) -> bool:
+    """Verify the connecting peer has the same UID as the daemon."""
+    expected_uid = os.getuid()
+    if sys.platform == "darwin":
+        # SOL_LOCAL = 0, LOCAL_PEERCRED = 0x001 (struct xucred: cr_version u32, cr_uid u32, ...)
+        creds = sock.getsockopt(0, 0x001, 8)
+        _, peer_uid = struct.unpack("II", creds)
+        return peer_uid == expected_uid
+    if hasattr(socket, "SO_PEERCRED"):
+        creds = sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+        _, peer_uid, _ = struct.unpack("3i", creds)
+        return peer_uid == expected_uid
+    return False
+
+
 class _BridgeHandler(socketserver.StreamRequestHandler):
     store: StateStore
 
     def handle(self) -> None:
+        if not _check_peer_uid(self.request):
+            resp = {"ok": False, "error": "Unauthorized peer UID"}
+            self.wfile.write((json.dumps(resp) + "\n").encode("utf-8"))
+            return
         raw = self.rfile.readline()
         if not raw:
             return
@@ -100,7 +121,13 @@ def serve(socket_path: Path = DEFAULT_SOCKET_PATH, store: StateStore | None = No
     socket_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(socket_path.parent, 0o700)
     if socket_path.exists():
-        socket_path.unlink()
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+            try:
+                probe.connect(str(socket_path))
+            except (ConnectionRefusedError, FileNotFoundError):
+                socket_path.unlink(missing_ok=True)
+            else:
+                raise RuntimeError(f"Daemon already running on {socket_path}")
 
     owned_store = store is None
     active_store = store or StateStore()
