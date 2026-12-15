@@ -1,7 +1,3 @@
-if test -r /run/agenix/onemin-api-key
-    set -gx ONEMIN_API_KEY (string trim < /run/agenix/onemin-api-key)
-end
-
 if status is-interactive
     # Export environment marker so child shells know an ancestor is Fish
     set -gx IN_FISH_SHELL 1

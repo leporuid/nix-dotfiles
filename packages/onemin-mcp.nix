@@ -14,11 +14,20 @@ pkgs.stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [ pkgs.makeWrapper ];
 
+  doCheck = true;
+
+  checkPhase = ''
+    runHook preCheck
+    ${pkgs.python3}/bin/python3 -m unittest discover -s tests -v
+    runHook postCheck
+  '';
+
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/bin" "$out/share/onemin-mcp"
     cp onemin_mcp.py onemin_prices.json "$out/share/onemin-mcp/"
     makeWrapper "${pkgs.python3}/bin/python3" "$out/bin/onemin-mcp" \
+      --run 'umask 077; export ONEMIN_LOG="''${ONEMIN_LOG:-''${XDG_STATE_HOME:-$HOME/.local/state}/onemin-mcp/usage.jsonl}"; mkdir -p "$(dirname "$ONEMIN_LOG")" || echo "onemin-mcp: cannot create log dir" >&2; if [ -z "''${ONEMIN_API_KEY:-}" ] && [ -r /run/agenix/onemin-api-key ]; then ONEMIN_API_KEY="$(tr -d "\r\n" < /run/agenix/onemin-api-key)"; export ONEMIN_API_KEY; fi' \
       --add-flags "$out/share/onemin-mcp/onemin_mcp.py"
     runHook postInstall
   '';

@@ -118,12 +118,14 @@ in
       pkgs.xcodegen
       perSystem.self.age-plugin-se
       perSystem.self.gallery-dl
+      perSystem.self.geminidock
       perSystem.self.kumono
       # megabasterd is identical in nixpkgs (8.61, same src hash); use it directly.
       pkgs.megabasterd
       perSystem.self.mole-cleaner
       perSystem.self.oci-import-image
       perSystem.self.onemin-mcp
+      perSystem.self.studio-relay-mcp
       perSystem.self.unxip
       perSystem.self.yt-dlp
     ];
