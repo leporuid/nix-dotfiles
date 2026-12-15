@@ -8,12 +8,23 @@ import sys
 from typing import Any
 
 from .daemon import DEFAULT_SOCKET_PATH, _dispatch, send_request
+from .models import ExecutionContext
 from .state import StateStore
 
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="muse-bridge", description="Muse bridge CLI")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
+    parser.add_argument("--role", default="cli", help="ExecutionContext agent_role")
+    parser.add_argument("--runtime-id", default="local", help="ExecutionContext runtime_id")
+    parser.add_argument("--host", default=None, help="ExecutionContext host")
+    parser.add_argument(
+        "--capability",
+        action="append",
+        default=[],
+        dest="capabilities",
+        help="Allowed capability (repeatable)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="Check bridge daemon and adapter status")
@@ -74,6 +85,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         parser.error(f"Unknown command: {args.command}")
         return 2
+
+    ctx_kwargs: dict[str, Any] = {
+        "agent_role": args.role,
+        "runtime_id": args.runtime_id,
+        "capability_profile": args.capabilities,
+    }
+    if args.host is not None:
+        ctx_kwargs["host"] = args.host
+    req["execution_context"] = ExecutionContext(**ctx_kwargs).model_dump()
 
     resp = _execute(req)
     if args.as_json:

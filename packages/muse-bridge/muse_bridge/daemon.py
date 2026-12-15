@@ -11,13 +11,21 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .models import ExecutionContext, authorize_capability
 from .state import StateStore
 
 DEFAULT_SOCKET_PATH = Path.home() / "Library" / "Application Support" / "muse-bridge" / "bridge.sock"
 
 
 def _dispatch(store: StateStore, request: dict[str, Any]) -> dict[str, Any]:
-    op = request.get("op")
+    op = str(request.get("op") or "")
+    raw_ctx = request.get("execution_context")
+    ctx = ExecutionContext.model_validate(raw_ctx) if raw_ctx is not None else ExecutionContext()
+    try:
+        authorize_capability(ctx, op)
+    except PermissionError as exc:
+        return {"ok": False, "error": str(exc)}
+
     if op == "doctor":
         return {
             "ok": True,
@@ -34,6 +42,7 @@ def _dispatch(store: StateStore, request: dict[str, Any]) -> dict[str, Any]:
             payload=payload,
             idempotency_key=idempotency_key,
             status="unsupported",
+            execution_context=ctx.model_dump(),
         )
         return {"ok": False, "error": "Muse app adapter is unsupported", "run": run}
     if op == "status":

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS runs (
     status TEXT NOT NULL,
     target TEXT NOT NULL,
     payload_json TEXT NOT NULL,
+    execution_context_json TEXT,
     result_json TEXT,
     error TEXT,
     created_at REAL NOT NULL,
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS events (
     run_id TEXT NOT NULL REFERENCES runs(run_id),
     kind TEXT NOT NULL,
     data_json TEXT NOT NULL,
+    execution_context_json TEXT,
     created_at REAL NOT NULL
 );
 
@@ -81,6 +83,15 @@ class StateStore:
         self._conn.execute("PRAGMA busy_timeout=5000;")
         self._conn.execute("PRAGMA foreign_keys=ON;")
         self._conn.executescript(SCHEMA_SQL)
+        for table in ("runs", "events"):
+            cols = {
+                row["name"]
+                for row in self._conn.execute(f"PRAGMA table_info({table})").fetchall()
+            }
+            if "execution_context_json" not in cols:
+                self._conn.execute(
+                    f"ALTER TABLE {table} ADD COLUMN execution_context_json TEXT"
+                )
         self._conn.commit()
 
     def close(self) -> None:
@@ -100,6 +111,7 @@ class StateStore:
         payload: dict[str, Any],
         idempotency_key: str | None = None,
         status: str = "queued",
+        execution_context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if idempotency_key is not None:
             existing = self.get_run_by_idempotency_key(idempotency_key)
@@ -108,12 +120,20 @@ class StateStore:
 
         now = time.time()
         run_id = str(uuid.uuid4())
+        ctx_json = json.dumps(execution_context) if execution_context is not None else None
         self._conn.execute(
             """
-            INSERT INTO runs (run_id, idempotency_key, status, target, payload_json, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO runs (run_id, idempotency_key, status, target, payload_json, execution_context_json, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (run_id, idempotency_key, status, target, json.dumps(payload), now, now),
+            (run_id, idempotency_key, status, target, json.dumps(payload), ctx_json, now, now),
+        )
+        self._conn.execute(
+            """
+            INSERT INTO events (run_id, kind, data_json, execution_context_json, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (run_id, "run.created", json.dumps({"status": status, "target": target}), ctx_json, now),
         )
         self._conn.commit()
         return self.get_run(run_id)  # type: ignore[return-value]
