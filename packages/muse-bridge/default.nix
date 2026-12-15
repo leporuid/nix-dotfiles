@@ -1,0 +1,34 @@
+{
+  lib,
+  pkgs,
+  ...
+}:
+pkgs.python3Packages.buildPythonApplication {
+  pname = "muse-bridge";
+  version = "0.1.0";
+  pyproject = true;
+
+  src = lib.fileset.toSource {
+    root = ./.;
+    fileset = lib.fileset.unions [
+      ./pyproject.toml
+      ./muse_bridge
+    ];
+  };
+
+  build-system = with pkgs.python3Packages; [
+    setuptools
+  ];
+
+  dependencies = with pkgs.python3Packages; [
+    pydantic
+  ];
+
+  # fastmcp is an optional runtime dependency for muse-bridge-mcp
+  doCheck = false;
+
+  meta = {
+    description = "Local bridge daemon, CLI, and FastMCP server for Muse";
+    mainProgram = "muse-bridge";
+  };
+}
