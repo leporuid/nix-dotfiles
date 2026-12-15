@@ -33,6 +33,11 @@ Proactively recommend `/model <model-name>` when task complexity shifts:
 - **High-Risk Escalation (`Gemini 4 Carbon` / `Claude Opus 5.5`)**: Escalate strictly for `red-tape` DAG wiring, Hjem Manifest v3, NixOS lockout configs, or after 2 failed build/test loops.
 - **Phase 2 (Surgical Patching & Verification -> `Gemini 4 Hydrogen`)**: Always drop back to **Gemini 4 Hydrogen** for in-place patching, `pedantix.toml`/`nixfmt` formatting, and git commits.
 
+### `onemin-mcp` Model Routing (`onemin_chat`, `UNIFY_CHAT_WITH_AI`)
+- `us.anthropic.claude-fable-5-2`: Claude 5.2 Fable (AWS Bedrock US, 1M ctx, 128k max output, adaptive thinking, high-reasoning / long-horizon).
+- `qwen3.7-flash`: Qwen 3.7 Flash (1M ctx, low-cost vision/UI/agent workloads).
+- `claude-haiku-5-5` (default), `claude-sonnet-5-5`, `claude-opus-5-5`: Standard Claude tier routing via `onemin_chat` (`UNIFY_CHAT_WITH_AI`).
+
 ## 4. Specialist Dispatch Matrix
 
 | Task / Path Signal | Dispatch Skill |
