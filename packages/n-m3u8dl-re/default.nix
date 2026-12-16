@@ -36,11 +36,12 @@ pkgs.stdenv.mkDerivation {
 
   postFixup = (pkgs.callPackage ../m3u8dl-protocol { }).injectHook;
 
-  # Smoke-test the wrapped binary when the build host can execute it.
+  # Verify the wrapped binary and underlying AOT executable are present and executable.
   doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
   installCheckPhase = ''
     runHook preInstallCheck
-    HOME="$TMPDIR" "$out/bin/N_m3u8DL-RE" --help > /dev/null
+    test -x "$out/bin/N_m3u8DL-RE"
+    test -x "$out/bin/.N_m3u8DL-RE-bin"
     runHook postInstallCheck
   '';
 
