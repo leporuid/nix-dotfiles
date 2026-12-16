@@ -24,7 +24,8 @@ let
     buildPhase = ''
       runHook preBuild
       export HOME="$TMPDIR"
-      bun install --frozen-lockfile --no-progress --ignore-scripts
+      # No lockfile upstream; the FOD outputHash acts as the dependency lock.
+      bun install --no-progress --ignore-scripts
       runHook postBuild
     '';
 
@@ -58,6 +59,16 @@ pkgs.stdenvNoCC.mkDerivation {
       --set-default STUDIO_NO_FOCUS "1" \
       --add-flags "run $out/share/studio-relay-mcp/src/server.mjs"
     runHook postInstall
+  '';
+
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ pkgs.bun ];
+
+  installCheckPhase = ''
+    runHook preInstallCheck
+    export HOME="$TMPDIR"
+    bun -e 'import "node:sqlite"; import "'"$out/share/studio-relay-mcp/src/store.mjs"'"'
+    runHook postInstallCheck
   '';
 
   meta = {
