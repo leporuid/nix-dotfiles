@@ -36,6 +36,14 @@ pkgs.stdenv.mkDerivation {
 
   postFixup = (pkgs.callPackage ../m3u8dl-protocol { }).injectHook;
 
+  # Smoke-test the wrapped binary when the build host can execute it.
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    HOME="$TMPDIR" "$out/bin/N_m3u8DL-RE" --help > /dev/null
+    runHook postInstallCheck
+  '';
+
   meta = with pkgs.lib; {
     description = "CLI stream downloader for DASH and HLS with auto-muxing";
     homepage = "https://github.com/nilaoda/N_m3u8DL-RE";

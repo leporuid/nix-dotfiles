@@ -10,6 +10,14 @@ pkgs.buildGoModule {
   };
   vendorHash = "sha256-f7Q4+Bd22xnxkOWjgv4TzPmgZTNHhYvMtoVyl9anGzc=";
 
+  # Smoke-test the compiled binary when the build host can execute it.
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    "$out/bin/comview" --help > /dev/null
+    runHook postInstallCheck
+  '';
+
   meta = {
     description = "The best diff viewer ever made";
     homepage = "https://github.com/rockorager/comview";

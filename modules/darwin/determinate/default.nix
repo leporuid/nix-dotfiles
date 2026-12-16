@@ -153,7 +153,11 @@ let
         nixBin
         "daemon"
       ];
+      KeepAlive = {
+        SuccessfulExit = false;
+      };
       RunAtLoad = true;
+      ThrottleInterval = 10;
       StandardErrorPath = "/var/log/determinate-nix-daemon.log";
       StandardOutPath = "/var/log/determinate-nix-daemon.log";
       SoftResourceLimits = limits;
@@ -622,14 +626,16 @@ in
 
       system.activationScripts = {
         checks.text = lib.getExe verifyEnabledScript;
-        postActivation.text = lib.getExe activateEnabledScript;
+        # Run Determinate daemon activation first before other postActivation hooks.
+        postActivation.text = lib.mkBefore (lib.getExe activateEnabledScript);
       };
     })
 
     (lib.mkIf (!cfg.enable) {
       system.activationScripts = {
         checks.text = lib.getExe verifyHandbackScript;
-        postActivation.text = lib.getExe handbackScript;
+        # Restore installer daemon before other postActivation hooks.
+        postActivation.text = lib.mkBefore (lib.getExe handbackScript);
       };
     })
   ];

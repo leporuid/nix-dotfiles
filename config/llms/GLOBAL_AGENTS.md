@@ -24,6 +24,8 @@ Cross-repository baseline for local coding agents (`agy`, `copilot-cli`, `gcli`,
 - **Herdr 2-Pane & Harness Boundaries (`HERDR_ENV=1`)**: In the `agy` <-> `copilot-cli` workflow, `agy` owns local edits, verification, and commits; `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is reserved for coarse doc reading only.
 - **Quota & Context Guard (93%)**: At 93% context/quota, halt new stages, verify completed edits, and record remaining specs into `TODO.md`.
 - **Swarm Worker MCP Boundary**: `/swarm` workers do not inherit main-session MCP servers (such as `onemin-mcp`); execute `onemin-mcp` calls directly from the coordinator (main session) rather than delegating them to workers.
+- **Swarm Brief & Resolver Rule**: Every `/swarm` worker `brief` must explicitly instruct the worker to follow `~/.agents/skills/RESOLVER.md` and the relevant domain skill (along with target files and verification command), since workers start without conversation history.
+- **Model Fallback Approval (`onemin-mcp` / External Models)**: Never silently switch to an unagreed model (e.g., `gpt-4o-mini`) when a preferred model hits a credit/quota guard; always ask the user first before falling back or changing model families.
 
 ## Claude-Specific Behavior
 

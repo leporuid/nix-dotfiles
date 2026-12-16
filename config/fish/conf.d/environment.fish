@@ -37,7 +37,10 @@ if not set -q __DOTFILES_ENV_INITIALIZED
         set -gx HOMEBREW_PREFIX /opt/homebrew
         set -gx HOMEBREW_CELLAR /opt/homebrew/Cellar
         set -gx HOMEBREW_REPOSITORY /opt/homebrew/Library/.homebrew-is-managed-by-nix
-        test -n "$MANPATH[1]"; and set -gx MANPATH "" $MANPATH
+        # Prepend empty entry idempotently so man retains system default search paths.
+        if set -q MANPATH; and test -n "$MANPATH[1]"; and not contains -- "" $MANPATH
+            set -gx MANPATH "" $MANPATH
+        end
         contains /opt/homebrew/share/info $INFOPATH; or set -gx INFOPATH /opt/homebrew/share/info $INFOPATH
         contains /opt/homebrew/share/fish/vendor_completions.d $fish_complete_path; or set -ga fish_complete_path /opt/homebrew/share/fish/vendor_completions.d
         if test -d /opt/homebrew/bin; and not contains -- /opt/homebrew/bin $PATH
@@ -60,7 +63,8 @@ if not set -q __DOTFILES_ENV_INITIALIZED
         set --prepend PATH $HOME/.local/share/mise/shims
     end
 
-    set -gx __DOTFILES_ENV_INITIALIZED 1
+    # Keep init marker shell-local (non-exported) so child shells initialize cleanly.
+    set -g __DOTFILES_ENV_INITIALIZED 1
 end
 
 # Fish comes with some builtin aliases for ls, which we don't want.

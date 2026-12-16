@@ -8,7 +8,7 @@
 }:
 let
   inherit (lib.lists) optionals;
-  inherit (lib.modules) mkForce mkIf;
+  inherit (lib.modules) mkAfter mkForce mkIf;
   inherit (lib.options) mkEnableOption;
 
   cfg = config.my.darwin.system;
@@ -148,8 +148,8 @@ in
       configurationRevision = inputs.self.sourceInfo.shortRev or inputs.self.dirtyShortRev or null;
 
       activationScripts = {
-        # Session-aware settings activation without requiring user logout
-        postActivation.text = ''
+        # Session-aware settings activation after Determinate and application sync.
+        postActivation.text = mkAfter ''
           _uid=$(id -u ${lib.escapeShellArg config.system.primaryUser})
           if [ -n "$_uid" ]; then
             # Tolerate failure: activateSettings is best-effort post-activation.

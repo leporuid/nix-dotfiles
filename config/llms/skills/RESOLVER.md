@@ -111,5 +111,16 @@ flowchart TD
 ## 3-Tier Offload Workflow
 
 - **Muse VM (3B tokens)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
-- **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss`) and multimedia (`draw`/`tts`/`lyria`) after research.
-- **Local `agy` / swarm**: Surgical edits, `nix flake check` / `darwin-rebuild`, and git commits.
+- **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss` with `system_instructions`) and multimedia (`draw`/`tts`/`lyria`) over Helium CDP (port `9223`) after research, saving `agy` and `dapp` quota.
+- **Local `agy` / `/swarm`**: Surgical edits, `nix flake check` / `darwin-rebuild`, and git commits.
+
+## Model Routing & MCP Boundaries (Swarm & Main Session)
+
+- **3-Phase Model Policy**:
+  - **Phase 0 (Scout & Compaction)**: `Gemini 4 Hydrogen` (with `rg`, `fd`, `git diff`, `gemini_search_docs`).
+  - **Phase 1 (Deep Reasoning & Planning)**: `Gemini 4 Neon (Low)` or `Claude Sonnet 5.5 (Medium)`.
+  - **High-Risk Escalation**: `Gemini 4 Carbon` or `Claude Opus 5.5` (`red-tape` DAG, Hjem Manifest v3, NixOS lockout configs, or after 2 failed build/test loops).
+  - **Phase 2 (Surgical Patching & Verification)**: Drop back to `Gemini 4 Hydrogen` for edits, `nixfmt`/`pedantix.toml`, and git commits.
+- **`onemin-mcp` Boundary**: `/swarm` workers do **not** inherit main-session MCP servers. All `onemin-mcp` calls (`onemin_chat`, `onemin_compare`, `onemin_batch`) must be executed by the main-session coordinator, never delegated to workers. Never silently fall back to an unagreed model (e.g., `gpt-4o-mini`) on quota/credit limits—ask the user first.
+- **Other MCPs**: `gemini-api-docs` (`gemini_search_docs` with `language` + `scope: "sdk"`, never `Previous SDK`), `gemini-app` (local Gemini desktop Task mode), `context7` (library docs), `agx` (local conversation/task management).
+- **Swarm Brief Rule**: Because `/swarm` workers start fresh without conversation history, every worker `brief` must explicitly state its target files, verification command, and `RESOLVER.md` / domain skill to follow.

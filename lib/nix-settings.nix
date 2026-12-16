@@ -7,6 +7,10 @@ in
 {
   inherit (caches) extra-substituters extra-trusted-public-keys;
 
+  allowed-users = [
+    "root"
+    username
+  ];
   trusted-users = [
     "root"
     username
@@ -16,6 +20,9 @@ in
   fallback = true;
   keep-going = true;
   log-lines = 25;
+  # Trigger automatic GC below 10 GiB free and collect until 20 GiB free.
+  min-free = 10 * 1024 * 1024 * 1024;
+  max-free = 20 * 1024 * 1024 * 1024;
   stalled-download-timeout = 20;
   warn-dirty = false;
 }

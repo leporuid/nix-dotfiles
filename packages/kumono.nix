@@ -19,6 +19,14 @@ pkgs.rustPlatform.buildRustPackage {
   nativeBuildInputs = [ pkgs.pkg-config ];
   buildInputs = [ pkgs.aws-lc ];
 
+  # Smoke-test the compiled binary when the build host can execute it.
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    "$out/bin/kumono" --help > /dev/null
+    runHook postInstallCheck
+  '';
+
   meta = {
     description = "Media ripper for coomer.su and kemono.su";
     homepage = "https://github.com/APT37/kumono";

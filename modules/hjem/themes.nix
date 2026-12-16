@@ -39,7 +39,6 @@ in
         name = "bat";
         runtimeInputs = [ pkgs.bat ];
         text = ''
-          export BAT_THEME="Catppuccin Mocha"
           export BAT_CACHE_PATH="${batCache}"
           exec ${getExe pkgs.bat} "$@"
         '';

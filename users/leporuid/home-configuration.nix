@@ -87,8 +87,9 @@ in
       gum
       tealdeer
 
-      # Nix & formatting tools
+      # Nix & formatting tools (nil + nixd run side by side in helix)
       nil
+      nixd
       nixfmt
       nix-output-monitor
       taplo
@@ -96,6 +97,16 @@ in
       # Scheme formatter used by helix (config/helix/languages.toml); the
       # redundant custom packages/schemat.nix was removed in favor of nixpkgs.
       schemat
+
+      # Lightweight language servers & formatters wired in config/helix/languages.toml
+      # (heavy JVM ltex-ls is intentionally not provisioned)
+      ty
+      ruff
+      vtsls
+      marksman
+      gopls
+      # gotools provides goimports, the helix Go formatter
+      gotools
 
       # Fonts
       nerd-fonts.roboto-mono

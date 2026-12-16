@@ -1,19 +1,22 @@
 $env.config = {
   show_banner: false
   hooks: {
-    pre_prompt: [{ ||
-      if (which direnv | is-empty) {
-        return
-      }
+    # Trigger direnv only on PWD changes instead of every prompt render.
+    env_change: {
+      PWD: [{ |before, after|
+        if (which direnv | is-empty) {
+          return
+        }
 
-      let direnv_raw = (direnv export json | str trim)
-      if ($direnv_raw | is-not-empty) {
-        $direnv_raw | from json | default {} | load-env
-      }
-      if 'ENV_CONVERSIONS' in $env and 'PATH' in $env.ENV_CONVERSIONS {
-        $env.PATH = do $env.ENV_CONVERSIONS.PATH.from_string $env.PATH
-      }
-    }]
+        let direnv_raw = (direnv export json | str trim)
+        if ($direnv_raw | is-not-empty) {
+          $direnv_raw | from json | default {} | load-env
+        }
+        if ('ENV_CONVERSIONS' in $env) and ('PATH' in $env.ENV_CONVERSIONS) and (($env.PATH | describe) == 'string') {
+          $env.PATH = do $env.ENV_CONVERSIONS.PATH.from_string $env.PATH
+        }
+      }]
+    }
   }
 }
 

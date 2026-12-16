@@ -10,4 +10,12 @@ pkgs.unxip.overrideAttrs (_: {
     rev = "3182d078f302399700d0d4941dd555bbb3c6af04";
     hash = "sha256-jFChmKUA7+obHkZnd7ZpqeejZfeA+gTUELo1iYeFMFo=";
   };
+
+  # Smoke-test the compiled binary when the build host can execute it.
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    "$out/bin/unxip" --help > /dev/null
+    runHook postInstallCheck
+  '';
 })

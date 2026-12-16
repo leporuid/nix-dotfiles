@@ -6,7 +6,14 @@
   ...
 }:
 let
-  inherit (lib.modules) mkBefore mkForce mkIf;
+  inherit (lib.modules)
+    mkAfter
+    mkBefore
+    mkForce
+    mkIf
+    mkMerge
+    mkOrder
+    ;
   inherit (lib.options) mkEnableOption;
 
   cfg = config.my.darwin.applications;
@@ -19,6 +26,8 @@ let
       home != null && home != ""
     ) "modules/darwin/applications: config.users.users.${primaryUser}.home must not be null or empty";
     home;
+  caskNames = map (c: if builtins.isString c then c else c.name) config.homebrew.casks;
+  brewNames = map (b: if builtins.isString b then b else b.name) config.homebrew.brews;
 in
 {
   imports = [
@@ -89,7 +98,8 @@ in
       activationScripts = {
         applications.text = mkForce "";
 
-        postActivation.text = ''
+        # Run app sync after Determinate (mkBefore) and before muse-bridge/system-defaults (mkAfter).
+        postActivation.text = mkOrder 1000 ''
           rm -rf "/Applications/Nix Apps"
 
           ${inputs.self.lib.darwin.mkAppSyncScript {
@@ -111,13 +121,59 @@ in
             chown -h "${config.system.primaryUser}" "$userHome/Library/Application Support/Vencord" || echo "vencord chown: failed" >&2
           fi
         '';
+
+        # =======================================================================
+        # 5. Homebrew & Casks Declarative Management
+        # =======================================================================
+        # Keep set +e / per-cask tolerance and summarize any failed casks/brews at the end.
+        homebrew.text = mkMerge [
+          (mkBefore ''
+            set +e
+            _hb_failures=0
+            trap '_hb_failures=$((_hb_failures + 1))' ERR
+          '')
+          (mkAfter ''
+            trap - ERR
+            if [ "$_hb_failures" -gt 0 ]; then
+              _hb_missing_casks=()
+              _hb_missing_brews=()
+              _brew_bin=""
+              for _cand in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+                if [ -x "$_cand" ]; then
+                  _brew_bin="$_cand"
+                  break
+                fi
+              done
+              if [ -z "$_brew_bin" ] && command -v brew >/dev/null 2>&1; then
+                _brew_bin="$(command -v brew)"
+              fi
+              if [ -n "$_brew_bin" ]; then
+                _hb_installed_casks="$("$_brew_bin" list --cask 2>/dev/null || true)"
+                for _cask in ${lib.escapeShellArgs caskNames}; do
+                  _token="''${_cask##*/}"
+                  if ! printf '%s\n' "$_hb_installed_casks" | grep -Fxq "$_token"; then
+                    _hb_missing_casks+=("$_cask")
+                  fi
+                done
+                _hb_installed_brews="$("$_brew_bin" list --formula 2>/dev/null || true)"
+                for _brew in ${lib.escapeShellArgs brewNames}; do
+                  _token="''${_brew##*/}"
+                  if ! printf '%s\n' "$_hb_installed_brews" | grep -Fxq "$_token"; then
+                    _hb_missing_brews+=("$_brew")
+                  fi
+                done
+              fi
+              echo "homebrew activation warning: $_hb_failures command(s) failed (tolerated)" >&2
+              if [ "''${#_hb_missing_casks[@]}" -gt 0 ]; then
+                echo "homebrew failed/missing casks: ''${_hb_missing_casks[*]}" >&2
+              fi
+              if [ "''${#_hb_missing_brews[@]}" -gt 0 ]; then
+                echo "homebrew failed/missing brews: ''${_hb_missing_brews[*]}" >&2
+              fi
+            fi
+          '')
+        ];
       };
-      # =========================================================================
-      # 5. Homebrew & Casks Declarative Management
-      # =========================================================================
-      activationScripts.homebrew.text = mkBefore ''
-        set +e
-      '';
     };
     homebrew = {
       enable = true;

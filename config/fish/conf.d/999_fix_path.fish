@@ -31,5 +31,6 @@ if test (uname -s) = Darwin; and not set -q __NIX_PROFILES_HAVE_BEEN_MOVED
     end
     set -gx PATH $new_path
 
-    set -gx __NIX_PROFILES_HAVE_BEEN_MOVED 1
+    # Keep init marker shell-local (non-exported) so child shells reorder PATH cleanly.
+    set -g __NIX_PROFILES_HAVE_BEEN_MOVED 1
 end

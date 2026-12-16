@@ -48,6 +48,9 @@ pkgs.swift.stdenv.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
+  nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+
   meta = {
     description = "Age plugin for Apple's Secure Enclave";
     homepage = "https://github.com/remko/age-plugin-se";

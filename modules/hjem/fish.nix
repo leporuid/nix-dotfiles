@@ -6,24 +6,33 @@
   ...
 }:
 let
+  inherit (lib.asserts) assertMsg;
   inherit (lib.attrsets) filterAttrs mapAttrs' nameValuePair;
+  inherit (lib.lists) all;
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
   inherit (lib.strings) hasSuffix;
   inherit (lib.trivial) pipe;
 
   cfg = config.my.programs.fish;
+  confDDir = ../../config/fish/conf.d;
 
   # Link individual conf.d files so rum-environment-variables.fish is not clobbered
-  rawConfDFiles = pipe (builtins.readDir ../../config/fish/conf.d) [
-    (filterAttrs (name: type: type == "regular" && hasSuffix ".fish" name))
-    (mapAttrs' (name: _: nameValuePair ".config/fish/conf.d/${name}" "fish/conf.d/${name}"))
-  ];
+  rawConfDFiles =
+    assert assertMsg (builtins.pathExists confDDir)
+      "modules/hjem/fish: config/fish/conf.d directory must exist";
+    pipe (builtins.readDir confDDir) [
+      (filterAttrs (name: type: type == "regular" && hasSuffix ".fish" name))
+      (mapAttrs' (name: _: nameValuePair ".config/fish/conf.d/${name}" "fish/conf.d/${name}"))
+    ];
 
   confDFiles =
     assert
       !(builtins.hasAttr ".config/fish/conf.d/rum-environment-variables.fish" rawConfDFiles)
       || throw "modules/hjem/fish: config/fish/conf.d cannot contain 'rum-environment-variables.fish' (reserved for hjem-rum)";
+    assert assertMsg (all (relPath: builtins.pathExists (../../config + "/${relPath}")) (
+      builtins.attrValues rawConfDFiles
+    )) "modules/hjem/fish: auto-discovered conf.d/*.fish source missing under config/";
     rawConfDFiles;
 in
 {

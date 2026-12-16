@@ -47,22 +47,7 @@ def os-info [] {
     }
 }
 
-let autoload_dir = $nu.data-dir | path join 'vendor/autoload'
-mkdir $autoload_dir
-
-let atuin_autoload = $autoload_dir | path join 'atuin.nu'
-if not ($atuin_autoload | path exists) {
-    if not (which atuin | is-empty) {
-        atuin init nu | save -f $atuin_autoload
-    }
-}
-
-let zoxide_autoload = $autoload_dir | path join '.zoxide.nu'
-if not ($zoxide_autoload | path exists) {
-    if not (which zoxide | is-empty) {
-        zoxide init nushell | save -f $zoxide_autoload
-    }
-}
+# Atuin and zoxide vendor/autoload scripts are generated at build time in modules/hjem/nushell.nix.
 
 # Carapace multi-shell completer integration
 let carapace_completer = {|spans|

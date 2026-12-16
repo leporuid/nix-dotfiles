@@ -6,8 +6,8 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "iazrael";
     repo = "studio-relay-mcp";
-    rev = "6c516b8644a2c219f8f86bebed47b18aaeb62e9e";
-    hash = "sha256-hDtpCa6uXrDQmWA/hVuM0nxhcK0836L4tDtuZySqOT4=";
+    rev = "31b9d8a9342582c626f38523282671604fdfdd5c";
+    hash = "sha256-8yFv89ITfoLrwQJtLuhoaUDkTvOIymxFa7/JxhnJpv0=";
   };
 
   node_modules = pkgs.stdenvNoCC.mkDerivation {

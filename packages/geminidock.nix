@@ -3,13 +3,13 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "hejingzhouai";
     repo = "geminidock";
-    rev = "ec3aa7c02becaa5241f075a9e12d2f41b79720bc";
-    hash = "sha256-MvlQvwEYfQuI7jtCuX9GCY94qku+uO+tqTfyr7FYTFw=";
+    rev = "342a39b283346dc7b3e0b01d87bf59774fc50580";
+    hash = "sha256-zE1v+XZ+m4lqpbwz2tdASYueVXcWnh2q1hTv+AW9uyE=";
   };
 in
 pkgs.stdenv.mkDerivation {
   pname = "geminidock";
-  version = "0-unstable-2026-12-14";
+  version = "0-unstable-2026-12-16";
   inherit src;
   patches = [ ./geminidock-english.patch ];
 
@@ -52,6 +52,14 @@ pkgs.stdenv.mkDerivation {
       --add-flags "$out/share/geminidock/colab_mcp_bridge.py"
 
     runHook postInstall
+  '';
+
+  # Smoke-test the wrapped CLI when the build host can execute it.
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    HOME="$TMPDIR" "$out/bin/gemini-app-run" --help > /dev/null
+    runHook postInstallCheck
   '';
 
   meta = {

@@ -27,6 +27,14 @@ pkgs.stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
+  # Smoke-test the wrapped CLI when the build host can execute it.
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    HOME="$TMPDIR" "$out/bin/agx" --help > /dev/null
+    runHook postInstallCheck
+  '';
+
   meta = {
     description = "Bridge Gemini Web Agent into Antigravity Subagents, Tailscale HTTPS MCP, Vertex AI SDK & Terminal TUI";
     homepage = "https://github.com/xsser/agx";

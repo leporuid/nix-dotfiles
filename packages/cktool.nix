@@ -18,6 +18,9 @@ pkgs.rustPlatform.buildRustPackage {
   nativeBuildInputs = optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.pkg-config ];
   buildInputs = optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.openssl ];
 
+  nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+
   meta = {
     description = "Command-line interface for Apple CloudKit (cktool)";
     homepage = "https://github.com/HermesMaker/cktool";

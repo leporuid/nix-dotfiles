@@ -14,7 +14,7 @@ When you need to delegate a standalone task (such as implementing features, writ
   - The task requires network access (`curl`, package installation, `git push`) or local keychain/authenticated commands (`gh`, `ssh`, etc.) and `desktop-commander` MCP has not been configured per `MAIN-USE.md`.
 
 ## Writing a Task Brief (`brief.md`)
-Write the full requirements into a temporary `.md` file (e.g., `/tmp/gemini-brief.md`), including:
+Write the full requirements into a temporary `.md` file (e.g., `/tmp/gemini-brief.md`) strictly in clean English (or `zh-Hant-TW` if Chinese is required—never Simplified Chinese `zh-CN`), including:
 1. **Goal & Context**: What to change and what problem to solve.
 2. **Explicit Scope & Constraints**: Which files/directories may be modified and what is forbidden.
 3. **Acceptance Criteria**: Which tests or checks to run, requiring actual test results in the deliverable.

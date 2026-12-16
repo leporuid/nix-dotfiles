@@ -1,7 +1,28 @@
 [[language]]
 name = "go"
 auto-format = true
+language-servers = ["gopls"]
 formatter.command = "goimports"
+
+[language-server.gopls]
+command = "gopls"
+
+
+[[language]]
+name = "python"
+auto-format = true
+# ty provides type checking; ruff provides linting and code actions
+language-servers = ["ty", "ruff"]
+formatter.command = "ruff"
+formatter.args = ["format", "-"]
+
+[language-server.ty]
+command = "ty"
+args = ["server"]
+
+[language-server.ruff]
+command = "ruff"
+args = ["server"]
 
 
 [[language]]
@@ -24,6 +45,18 @@ args = ["lsp", "stdio"]
 name = "typescript"
 language-servers = ["vtsls"]
 
+[[language]]
+name = "tsx"
+language-servers = ["vtsls"]
+
+[[language]]
+name = "javascript"
+language-servers = ["vtsls"]
+
+[[language]]
+name = "jsx"
+language-servers = ["vtsls"]
+
 [language-server.vtsls]
 command = "vtsls"
 args = ["--stdio"]
@@ -32,9 +65,16 @@ args = ["--stdio"]
 [[language]]
 name = "nix"
 auto-format = true
-language-servers = ["nil"]
+# nil for fast diagnostics, nixd for option and nixpkgs completion
+language-servers = ["nil", "nixd"]
 formatter.command = "nixfmt"
 formatter.args = ["-"]
+
+[language-server.nil]
+command = "nil"
+
+[language-server.nixd]
+command = "nixd"
 
 
 [[language]]
@@ -54,7 +94,7 @@ environment = { "fish_lsp_show_client_popups" = "false" }
 [[language]]
 name = "markdown"
 auto-format = false
-language-servers = ["ltex-ls"]
+language-servers = ["marksman"]
 formatter.command = "deno"
 formatter.args = ["fmt", "--ext=md", "-"]
 

@@ -26,6 +26,14 @@ pkgs.python3Packages.buildPythonApplication {
 
   # fastmcp is an optional runtime dependency for muse-bridge-mcp (and fastmcp-slim is marked broken in nixpkgs)
   pythonRemoveDeps = [ "fastmcp" ];
+  # Verify core modules import cleanly (mcp_server is excluded because fastmcp is omitted).
+  pythonImportsCheck = [
+    "muse_bridge"
+    "muse_bridge.cli"
+    "muse_bridge.daemon"
+    "muse_bridge.models"
+    "muse_bridge.state"
+  ];
   # Tests are not run: they need network access and optional dependencies removed above.
   doCheck = false;
 
