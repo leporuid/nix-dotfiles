@@ -12,6 +12,13 @@ let
   } (builtins.readFile ./oci-import-image.py);
 in
 bin.overrideAttrs (_: {
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    "$out/bin/oci-import-image" --help >/dev/null
+    runHook postInstallCheck
+  '';
+
   meta = {
     description = "CLI helper to import disk images into Oracle Cloud Infrastructure (OCI)";
     # Local tool; the repo has no LICENSE file, so no license is claimed here.

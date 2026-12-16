@@ -154,7 +154,7 @@ fi
 # Tailscaled network cleanup (ts-* iptables chains, ip rules, TUN)
 if [ -x "${BIN_DIR}/tailscaled" ]; then
 	info "Cleaning up Tailscale network rules..."
-	"${BIN_DIR}/tailscaled" --cleanup 2>/dev/null || true
+	"${BIN_DIR}/tailscaled" --cleanup 2>&1 || warn "Tailscaled cleanup had errors (continuing)"
 fi
 
 # ── Remove nginx config ──────────────────────────────────────────
@@ -162,7 +162,7 @@ fi
 if [ -f "${NGINX_DEST}" ]; then
 	info "Removing nginx config..."
 	rm -f "${NGINX_DEST}"
-	nginx -s reload 2>/dev/null || true
+	nginx -s reload 2>&1 || warn "Nginx reload had errors (continuing)"
 fi
 
 # ── Remove systemd units ──────────────────────────────────────────

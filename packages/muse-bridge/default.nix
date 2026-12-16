@@ -3,7 +3,14 @@
   pkgs,
   ...
 }:
-pkgs.python3Packages.buildPythonApplication {
+let
+  inherit (pkgs.python3Packages)
+    buildPythonApplication
+    pydantic
+    setuptools
+    ;
+in
+buildPythonApplication {
   pname = "muse-bridge";
   version = "0.1.0";
   pyproject = true;
@@ -12,17 +19,13 @@ pkgs.python3Packages.buildPythonApplication {
     root = ./.;
     fileset = lib.fileset.unions [
       ./pyproject.toml
-      ./muse_bridge
+      (lib.fileset.fileFilter (file: file.hasExt "py") ./muse_bridge)
     ];
   };
 
-  build-system = with pkgs.python3Packages; [
-    setuptools
-  ];
+  build-system = [ setuptools ];
 
-  dependencies = with pkgs.python3Packages; [
-    pydantic
-  ];
+  dependencies = [ pydantic ];
 
   # fastmcp is an optional runtime dependency for muse-bridge-mcp (and fastmcp-slim is marked broken in nixpkgs)
   pythonRemoveDeps = [ "fastmcp" ];
@@ -40,5 +43,6 @@ pkgs.python3Packages.buildPythonApplication {
   meta = {
     description = "Local bridge daemon, CLI, and FastMCP server for Muse";
     mainProgram = "muse-bridge";
+    platforms = lib.platforms.unix;
   };
 }

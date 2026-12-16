@@ -61,7 +61,7 @@ pkgs.stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  doInstallCheck = true;
+  doInstallCheck = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
   nativeInstallCheckInputs = [ pkgs.bun ];
 
   installCheckPhase = ''
@@ -76,5 +76,6 @@ pkgs.stdenvNoCC.mkDerivation {
     homepage = "https://github.com/iazrael/studio-relay-mcp";
     license = pkgs.lib.licenses.mit;
     mainProgram = "studio-relay-mcp";
+    platforms = pkgs.bun.meta.platforms;
   };
 }
