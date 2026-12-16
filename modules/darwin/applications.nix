@@ -48,6 +48,8 @@ in
       # =========================================================================
       systemPackages = [
         inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.n-m3u8dl-re
+        pkgs.iina
+        pkgs.keka
         # inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.zed-nightly  # Decoupled from systemPackages
       ];
       variables = {
@@ -56,6 +58,13 @@ in
         HOMEBREW_NO_ANALYTICS = "1";
       };
     };
+
+    fonts.packages = [
+      pkgs.maple-mono.NF
+      pkgs.maple-mono.NF-CN
+      pkgs.maple-mono.Normal-NF-CN
+      pkgs.sketchybar-app-font
+    ];
     # =========================================================================
     # 3. Discord & Vencord Configuration (nixcord)
     # =========================================================================
@@ -109,6 +118,8 @@ in
                 inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.n-m3u8dl-re
               }/Applications/M3U8DLProtocol.app"
               "${config.programs.nixcord.finalPackage.discord}/Applications/Discord.app"
+              "${pkgs.iina}/Applications/IINA.app"
+              "${pkgs.keka}/Applications/Keka.app"
               # Zed Nightly omitted
             ];
           }}
@@ -189,7 +200,7 @@ in
       };
 
       taps = map (name: {
-        inherit name;
+        name = lib.replaceStrings [ "/homebrew-" ] [ "/" ] name;
         trusted = true;
       }) (builtins.attrNames config.nix-homebrew.taps);
 
@@ -198,15 +209,10 @@ in
         "aninsomniacy/rayburst/rayburst"
         "appcleaner"
         "bettertouchtool"
-        "font-maple-mono-nf"
-        "font-maple-mono-nf-cn"
-        "font-maple-mono-normal-nf-cn"
         "font-sf-mono"
         "font-sf-pro"
-        "font-sketchybar-app-font"
         "ghostty"
-        "iina"
-        "keka"
+        "google-gemini"
         "raycast"
         "tailscale-app"
         "zen"

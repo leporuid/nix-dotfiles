@@ -122,6 +122,9 @@ _: {
             stamp_tmp="$(mktemp --tmpdir="$stamp_dir" .stamp.XXXXXXXX)"
             printf '%s\n' "$source_path" > "$stamp_tmp"
             mv --force -- "$stamp_tmp" "$stamp_file"
+
+            /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$target_app"
+            /usr/bin/mdimport "$target_app"
           done < "$work_dir/names"
         '';
       };

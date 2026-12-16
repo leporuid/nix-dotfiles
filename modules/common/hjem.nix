@@ -7,6 +7,7 @@
 }:
 {
   hjem = {
+    # Intentionally retained as a policy decision (H7) to prevent collisions with existing unmanaged files.
     clobberByDefault = true;
     specialArgs = inputs.red-tape.lib.mkHjemSpecialArgs {
       inherit inputs;

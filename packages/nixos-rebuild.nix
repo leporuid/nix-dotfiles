@@ -7,7 +7,7 @@ in
 bin.overrideAttrs (_: {
   # Smoke-test the wrapper script when the build host can execute it.
   checkPhase = lib.optionalString (pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) ''
-    HOME="$TMPDIR" "$out/bin/nixos-rebuild" --help > /dev/null
+    PATH="${lib.makeBinPath [ pkgs.man ]}:$PATH" HOME="$TMPDIR" "$out/bin/nixos-rebuild" --help > /dev/null
   '';
 
   meta = {
