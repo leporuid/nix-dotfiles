@@ -40,7 +40,8 @@ Proactively recommend `/model <model-name>` when task complexity shifts:
 - **Execution & Verification**: `onemin_chat`, `onemin_compare`, and `onemin_batch` are verified working (Phase 2–5 benchmarked: `onemin_chat` 66 credits, `onemin_compare` 213+218 credits, `onemin_batch` 2 items 126 credits actual vs 4,953 estimated); always invoke `onemin-mcp` from the main session (swarm workers lack `onemin-mcp` access).
 - **Cost Tiers (Input / Output per 500 words)**:
   - Ultra-light: `qwen3.7-flash` (60/260), `Hy4 Flash` (140/562), `GPT-6 Luna` (200/1,001), `claude-haiku-5-5` (220/1,101).
-  - Flagship / Long-reasoning: `GPT-5.5 Pro` (60,030/360,180), `Claude 5.1 / 5 Fable` (22,011/110,055), `GPT-6 Astra` (20,010/100,050).
+  - Balanced / Mid: `claude-sonnet-5-5` (4,402/22,011), `Gemini 4 Neon` (6,003/30,015), `Gemini 4 Carbon` (8,004/40,020), `claude-opus-5-5` (8,804/44,022).
+  - Flagship / Long-reasoning: `Claude 5.2 Fable` (17,609/88,044), `GPT-6.2/6.3 Astra` (16,008/80,040), `GPT-6 Astra` (20,010/100,050), `Claude 5.1 / 5 Fable` (22,011/110,055), `GPT-5.5 Pro` (60,030/360,180).
 
 ## 4. Specialist Dispatch Matrix
 
