@@ -90,6 +90,7 @@ in
     '';
 
     env.CGO_ENABLED = 0;
+    # Skip tests: upstream suites are not sandbox-friendly (network / TUN access) and cross-built.
     doCheck = false;
   };
 }

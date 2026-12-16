@@ -12,7 +12,7 @@ let
 
   node_modules = pkgs.stdenvNoCC.mkDerivation {
     pname = "${pname}-node_modules";
-    inherit version src;
+    inherit src version;
 
     nativeBuildInputs = [ pkgs.bun ];
 
@@ -40,7 +40,7 @@ let
   };
 in
 pkgs.stdenvNoCC.mkDerivation {
-  inherit pname version src;
+  inherit pname src version;
 
   nativeBuildInputs = [ pkgs.makeWrapper ];
 

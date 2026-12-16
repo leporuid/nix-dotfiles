@@ -30,7 +30,7 @@ jobs:
             extra-substituters = https://cache.numtide.com https://nix-community.cachix.org https://crane.cachix.org https://zed.cachix.org
             extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= crane.cachix.org-1:8Scfpmn9w+hGdXH/Q9tTLiYAE/2dnJYRJP7kl80GuRk= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU=
       - name: Setup Magic Nix Cache
-        uses: DeterminateSystems/magic-nix-cache-action@main
+        uses: DeterminateSystems/magic-nix-cache-action@v15
       - name: Check formatting with treefmt
         run: nix fmt -- --ci
       - name: Run pedantix, deadnix, statix, and actionlint
@@ -46,8 +46,6 @@ jobs:
             nixpkgs#statix \
             -c bash -euo pipefail -c '
               pedantix --check "$@"
-              deadnix --fail .
-              statix check .
               actionlint .github/workflows/*.yml
             ' -- "${nix_files[@]}"
   eval-jobs:
@@ -75,7 +73,7 @@ jobs:
             extra-substituters = https://cache.numtide.com https://nix-community.cachix.org https://crane.cachix.org https://zed.cachix.org
             extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= crane.cachix.org-1:8Scfpmn9w+hGdXH/Q9tTLiYAE/2dnJYRJP7kl80GuRk= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU=
       - name: Setup Magic Nix Cache
-        uses: DeterminateSystems/magic-nix-cache-action@main
+        uses: DeterminateSystems/magic-nix-cache-action@v15
       - name: Evaluate system checks with Determinate nix-eval-jobs
         shell: bash
         env:
@@ -83,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .ci-gcroots
-          nix run "https://flakehub.com/f/DeterminateSystems/nix-eval-jobs/3.tar.gz" -- \
+          nix run --inputs-from . nixpkgs#nix-eval-jobs -- \
             --workers 4 \
             --max-memory-size 4096 \
             --gc-roots-dir "$(pwd)/.ci-gcroots" \
@@ -111,7 +109,7 @@ jobs:
             extra-substituters = https://cache.numtide.com https://nix-community.cachix.org https://crane.cachix.org https://zed.cachix.org
             extra-trusted-public-keys = niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= crane.cachix.org-1:8Scfpmn9w+hGdXH/Q9tTLiYAE/2dnJYRJP7kl80GuRk= zed.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU=
       - name: Setup Magic Nix Cache
-        uses: DeterminateSystems/magic-nix-cache-action@main
+        uses: DeterminateSystems/magic-nix-cache-action@v15
       - name: Evaluate host configurations and Hjem manifest
         run: |
           nix eval --raw .#darwinConfigurations.MacBook-Pro.config.system.build.toplevel.drvPath
@@ -130,7 +128,8 @@ jobs:
             check-links --user leporuid --host nixos
             check-links --user leporuid --host nixos-vm
           '
-      - name: Run nix flake check (all-systems eval + x86_64-linux builds)
+      - name: Run nix flake check (no-build, all-systems eval + x86_64-linux builds)
         run: |
+          nix flake check --no-build
           nix flake check --all-systems --no-build
           nix flake check

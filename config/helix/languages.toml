@@ -56,7 +56,7 @@ name = "markdown"
 auto-format = false
 language-servers = ["ltex-ls"]
 formatter.command = "deno"
-formatter.args = ["--ext=md", "-"]
+formatter.args = ["fmt", "--ext=md", "-"]
 
 
 [[language]]
@@ -92,13 +92,3 @@ command = "rust-analyzer"
 
 [language-server.rust-analyzer.config.check]
 command = "clippy"
-
-
-[language-server.svelteserver]
-command = "svelteserver"
-
-
-[language-server.tailwindcss]
-command = "tailwindcss-language-server"
-args = ["--stdio"]
-language-id = "tailwindcss"

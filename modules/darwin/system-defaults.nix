@@ -95,7 +95,6 @@ in
       };
     };
     documentation.doc.enable = false;
-    nix.enable = false;
     determinateNix = {
       enable = true;
 

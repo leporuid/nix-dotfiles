@@ -33,6 +33,10 @@ assert lib.assertMsg (inputs ? nix-secrets) "hosts/MacBook-Pro: inputs.nix-secre
     # Use zsh as the login shell by design; interactive sessions hand off to fish via .zshrc.
     shell = pkgs.zsh;
   };
+  my.darwin = {
+    muse-bridge.enable = true;
+    muse-ssh.enable = true;
+  };
   services.openssh.enable = true;
   # Use a dedicated builder SSH key instead of the host SSH key.
   determinateNix.customSettings.builders = "ssh-ng://${vars.username}@nixos aarch64-linux /etc/nix/builder_ed25519 4 1 big-parallel,benchmark -";

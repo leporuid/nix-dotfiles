@@ -1,5 +1,11 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  cfg = config.my.darwin.muse-ssh;
   museReadonlyWrapper = pkgs.writeShellApplication {
     name = "muse-readonly-wrapper";
     runtimeInputs = with pkgs; [
@@ -103,19 +109,24 @@ let
   };
 in
 {
-  environment.systemPackages = [ museReadonlyWrapper ];
+  options.my.darwin.muse-ssh.enable = lib.mkEnableOption "Muse read-only SSH wrapper";
 
-  environment.etc."ssh/sshd_config.d/100-muse-readonly.conf".text = ''
-    # Read-only ForceCommand configuration for the cloud Meta Muse VM.
-    # Uncomment and replace <muse-vm-tailscale-ip> with the VM's Tailscale IP,
-    # or enforce per-key in ~/.ssh/authorized_keys using:
-    # command="${museReadonlyWrapper}/bin/muse-readonly-wrapper",no-port-forwarding,no-X11-forwarding,no-agent-forwarding,no-pty <pubkey>
-    #
-    # Match Address <muse-vm-tailscale-ip>
-    #   ForceCommand ${museReadonlyWrapper}/bin/muse-readonly-wrapper
-    #   AllowTcpForwarding no
-    #   X11Forwarding no
-    #   AllowAgentForwarding no
-    #   PermitTTY no
-  '';
+  config = lib.mkIf cfg.enable {
+    environment = {
+      systemPackages = [ museReadonlyWrapper ];
+      etc."ssh/sshd_config.d/100-muse-readonly.conf".text = ''
+        # Read-only ForceCommand configuration for the cloud Meta Muse VM.
+        # Uncomment and replace <muse-vm-tailscale-ip> with the VM's Tailscale IP,
+        # or enforce per-key in ~/.ssh/authorized_keys using:
+        # command="${museReadonlyWrapper}/bin/muse-readonly-wrapper",no-port-forwarding,no-X11-forwarding,no-agent-forwarding,no-pty <pubkey>
+        #
+        # Match Address <muse-vm-tailscale-ip>
+        #   ForceCommand ${museReadonlyWrapper}/bin/muse-readonly-wrapper
+        #   AllowTcpForwarding no
+        #   X11Forwarding no
+        #   AllowAgentForwarding no
+        #   PermitTTY no
+      '';
+    };
+  };
 }

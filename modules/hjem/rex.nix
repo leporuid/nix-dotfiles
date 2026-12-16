@@ -58,19 +58,18 @@ in
 
   config = mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
     packages = [ agyscope ];
-
-    my.config.source = {
-      ".config/rex" = "rex";
+    my = {
+      config.source = {
+        ".config/rex" = "rex";
+      };
+      programs.neovim.packages.rex = [
+        {
+          name = "rex-navigator.nvim";
+          src = rexNavigatorNvim;
+          start = true;
+        }
+      ];
     };
-
-    my.programs.neovim.packages.rex = [
-      {
-        name = "rex-navigator.nvim";
-        src = rexNavigatorNvim;
-        start = true;
-      }
-    ];
-
     xdg.config.files = {
       "rex/types".source = "${rexTypes}/types";
       "rex/plugins/agyscope".source = agyscopeSrc;

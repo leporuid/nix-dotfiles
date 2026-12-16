@@ -96,6 +96,7 @@ let
         exit 1
       fi
     '';
+    # Skip tests: upstream suites are not sandbox-friendly (network / TUN access) and cross-built.
     doCheck = false;
   };
 in

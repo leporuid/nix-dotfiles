@@ -32,5 +32,6 @@ pkgs.stdenvNoCC.mkDerivation {
     homepage = "https://github.com/xsser/agx";
     license = lib.licenses.mit;
     mainProgram = "agx";
+    platforms = lib.platforms.unix;
   };
 }

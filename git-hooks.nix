@@ -6,7 +6,13 @@ in
   src = inputs.self;
   hooks = {
     nil.enable = true;
-    statix.enable = true;
+    pedantix = {
+      enable = true;
+      name = "pedantix";
+      entry = "${pkgs.pedantix}/bin/pedantix --check";
+      files = "\\.nix$";
+      excludes = [ "^hosts/nixos/hardware-configuration\\.nix$" ];
+    };
     treefmt = {
       enable = true;
       package = treefmtEval.config.build.wrapper;

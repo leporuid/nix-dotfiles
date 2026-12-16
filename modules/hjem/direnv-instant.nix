@@ -14,9 +14,7 @@ let
 in
 {
   options.my.programs.direnv-instant = {
-    enable = mkEnableOption "direnv-instant non-blocking shell integration" // {
-      default = true;
-    };
+    enable = mkEnableOption "direnv-instant non-blocking shell integration";
     package = mkOption {
       type = package;
       default = perSystem.direnv-instant.default;

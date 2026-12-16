@@ -139,7 +139,7 @@ This repository collects project-specific expectations, tool contracts, and arch
 
 ## 6. Skills & Progressive-Disclosure Docs
 
-Modular skills live under `config/llms/skills/` (symlinked from `.agents/skills/` and `~/.agents/skills/`), with domain precedence and the **Unified Graph Workflow** governed by `config/llms/skills/RESOLVER.md`. Reference guides (`nix-architecture.md`, `credential-guard.md`) live in `docs/ai/`. Load the matching `SKILL.md` before cross-repo analyses or structural edits rather than duplicating domain rules here.
+Modular skills live under `config/llms/skills/` (reachable via the `.agents` -> `config/llms` symlink as `.agents/skills/`, and via `~/.agents/skills/`), with domain precedence and the **Unified Graph Workflow** governed by `config/llms/skills/RESOLVER.md`. Reference guides (`nix-architecture.md`, `credential-guard.md`) live in `docs/ai/`. Load the matching `SKILL.md` before cross-repo analyses or structural edits rather than duplicating domain rules here.
 
 ## 7. Architecture Invariants & Hard Guardrails
 
