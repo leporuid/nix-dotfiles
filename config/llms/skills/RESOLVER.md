@@ -112,7 +112,8 @@ flowchart TD
 
 - **Muse VM (3B tokens)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
 - **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss` with `system_instructions`) and multimedia (`draw`/`tts`/`lyria`) over Helium CDP (port `9223`) after research, saving `agy` and `dapp` quota.
-- **Local `agy` / `/swarm`**: Surgical edits, `nix flake check` / `darwin-rebuild`, and git commits.
+- **Local `agy` / `/swarm`**: Coordinator defaults to `Gemini 4 Neon (Low)`; handles surgical edits, `nix flake check` / `darwin-rebuild`, and git commits.
+- **`gemini-app` (`dapp`)**: Standalone queries/lookup, research, or fallback implementation when Claude quota is exhausted.
 
 ## Model Routing & MCP Boundaries (Swarm & Main Session)
 
