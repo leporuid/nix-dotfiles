@@ -85,12 +85,26 @@ let
       )
     );
 
+  renderIncludes = lib.concatMapStrings (path: "!include ${path}\n") cfg.secretIncludes;
+
   daemonConfig = json.generate "determinate-config.json" cfg.determinateNixd;
   customConfig = pkgs.writeTextFile {
     name = "nix.custom.conf";
-    text = renderSettings false + renderSettings true;
+    text = renderSettings false + renderSettings true + renderIncludes;
     checkPhase = ''
       ln -s "$out" nix.conf
+      ${lib.concatMapStrings (
+        path:
+        let
+          stubPath = lib.escapeShellArg path;
+        in
+        ''
+          if [[ ${stubPath} != /* ]]; then
+            mkdir -p "$(dirname ${stubPath})"
+            printf 'access-tokens = github.com=dummy\n' > ${stubPath}
+          fi
+        ''
+      ) cfg.secretIncludes}
       if ! diagnostics=$(HOME="$TMPDIR" NIX_STATE_DIR="$TMPDIR/state" \
         NIX_CONF_DIR="$PWD" NIX_USER_CONF_FILES=/dev/null NIX_CONFIG="" \
         ${lib.getExe cfg.package} --extra-experimental-features nix-command \
@@ -579,6 +593,12 @@ in
       type = t.attrsOf (t.nullOr (t.either atom (t.listOf atom)));
       default = { };
       description = "Settings written to /etc/nix/nix.custom.conf and validated at build time.";
+    };
+
+    secretIncludes = lib.mkOption {
+      type = t.listOf singleLine;
+      default = [ ];
+      description = "Relative or absolute paths appended as !include directives in /etc/nix/nix.custom.conf.";
     };
 
     determinateNixd = lib.mkOption {

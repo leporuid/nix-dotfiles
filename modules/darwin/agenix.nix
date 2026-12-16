@@ -14,9 +14,18 @@ assert lib.assertMsg (inputs ? nix-secrets) "modules/darwin/agenix.nix requires 
     identityPaths = [
       "/etc/ssh/ssh_host_ed25519_key"
     ];
-    secrets.onemin-api-key = {
-      file = "${inputs.nix-secrets}/secrets/onemin-api-key.age";
-      owner = "leporuid";
+    secrets = {
+      github = {
+        file = "${inputs.nix-secrets}/secrets/github.age";
+        owner = "leporuid";
+        path = "/etc/nix/nix.secrets.conf";
+      };
+      onemin-api-key = {
+        file = "${inputs.nix-secrets}/secrets/onemin-api-key.age";
+        owner = "leporuid";
+      };
     };
   };
+
+  determinateNix.secretIncludes = [ "nix.secrets.conf" ];
 }
