@@ -24,7 +24,8 @@ pkgs.python3Packages.buildPythonApplication {
     pydantic
   ];
 
-  # fastmcp is an optional runtime dependency for muse-bridge-mcp
+  # fastmcp is an optional runtime dependency for muse-bridge-mcp (and fastmcp-slim is marked broken in nixpkgs)
+  pythonRemoveDeps = [ "fastmcp" ];
   doCheck = false;
 
   meta = {
