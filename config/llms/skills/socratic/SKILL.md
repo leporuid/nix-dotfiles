@@ -37,6 +37,10 @@ Proactively recommend `/model <model-name>` when task complexity shifts:
 - `us.anthropic.claude-fable-5-2`: Claude 5.2 Fable (AWS Bedrock US, 1M ctx, 128k max output, adaptive thinking, high-reasoning / long-horizon).
 - `qwen3.7-flash`: Qwen 3.7 Flash (1M ctx, low-cost vision/UI/agent workloads).
 - `claude-haiku-5-5` (default), `claude-sonnet-5-5`, `claude-opus-5-5`: Standard Claude tier routing via `onemin_chat` (`UNIFY_CHAT_WITH_AI`).
+- **Execution & Verification**: `onemin_chat`, `onemin_compare`, and `onemin_batch` are verified working (Phase 2–5 benchmarked: `onemin_chat` 66 credits, `onemin_compare` 213+218 credits, `onemin_batch` 2 items 126 credits actual vs 4,953 estimated); always invoke `onemin-mcp` from the main session (swarm workers lack `onemin-mcp` access).
+- **Cost Tiers (Input / Output per 500 words)**:
+  - Ultra-light: `qwen3.7-flash` (60/260), `Hy4 Flash` (140/562), `GPT-6 Luna` (200/1,001), `claude-haiku-5-5` (220/1,101).
+  - Flagship / Long-reasoning: `GPT-5.5 Pro` (60,030/360,180), `Claude 5.1 / 5 Fable` (22,011/110,055), `GPT-6 Astra` (20,010/100,050).
 
 ## 4. Specialist Dispatch Matrix
 
