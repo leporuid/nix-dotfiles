@@ -20,7 +20,7 @@ let
         nativeBuildInputs = [ atuinPackage ];
       }
       ''
-        HOME="$TMPDIR" atuin init nu > "$out"
+        HOME="$TMPDIR" atuin init nu --disable-up-arrow > "$out"
       '';
 
   zoxideAutoload =
