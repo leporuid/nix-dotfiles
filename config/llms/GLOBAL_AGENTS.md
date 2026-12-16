@@ -25,6 +25,7 @@ Cross-repository baseline for local coding agents (`agy`, `copilot-cli`, `gcli`,
 - **Quota & Context Guard (93%)**: At 93% context/quota, halt new stages, verify completed edits, and record remaining specs into `TODO.md`.
 - **Swarm Worker MCP Boundary**: `/swarm` workers do not inherit main-session MCP servers (such as `onemin-mcp`); execute `onemin-mcp` calls directly from the coordinator (main session) rather than delegating them to workers.
 - **Swarm Brief & Resolver Rule**: Every `/swarm` worker `brief` must explicitly instruct the worker to follow `~/.agents/skills/RESOLVER.md` and the relevant domain skill (along with target files and verification command), since workers start without conversation history.
+- **Swarm No-Build Rule**: Do not run `nix build` (or full host/package builds) inside `/swarm` workers unless explicitly requested by the user; restrict swarm verification to pure evaluation, linting, and fast checks (`nix eval --raw`, `nix flake check --no-build`, `pedantix`, `nix fmt`, `ruff`, `tsc --noEmit`), since the user runs builds via `run switch-host`.
 - **Model Fallback Approval (`onemin-mcp` / External Models)**: Never silently switch to an unagreed model (e.g., `gpt-4o-mini`) when a preferred model hits a credit/quota guard; always ask the user first before falling back or changing model families.
 
 ## Claude-Specific Behavior
