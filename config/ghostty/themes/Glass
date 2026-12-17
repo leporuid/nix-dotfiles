@@ -7,32 +7,32 @@ background = #170032
 foreground = #EAD7FF
 
 # ANSI Normal (0-7)
-palette = 0=#170D20
-palette = 1=#B96F91
-palette = 2=#91AE9A
-palette = 3=#C8AB86
-palette = 4=#8176B8
-palette = 5=#C026D3
-palette = 6=#8FA5B9
+palette = 0=#231433
+palette = 1=#E07A9A
+palette = 2=#86C5A3
+palette = 3=#E0BC80
+palette = 4=#8C8AE6
+palette = 5=#D946EF
+palette = 6=#7CC4D8
 palette = 7=#DCCBEA
 
 # ANSI Bright (8-15)
-palette = 8=#62536E
-palette = 9=#D58AAA
-palette = 10=#AAC5B0
-palette = 11=#E0C39E
-palette = 12=#A99AE0
-palette = 13=#D65CDE
-palette = 14=#B4C6D8
+palette = 8=#7A688A
+palette = 9=#F29CB8
+palette = 10=#A6DEC0
+palette = 11=#F2D49B
+palette = 12=#B0AEFF
+palette = 13=#EC79FF
+palette = 14=#A2DDF0
 palette = 15=#F8EEFF
 
 # Cursor
-cursor-color = #C026D3
+cursor-color = #E879F9
 cursor-text = #170032
 cursor-style = underline
 
 # Selection
-selection-background = #3F0474
+selection-background = #4C1085
 selection-foreground = #F8EEFF
 
 # Appearance

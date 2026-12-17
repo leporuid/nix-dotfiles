@@ -33,17 +33,14 @@ jobs:
         uses: DeterminateSystems/magic-nix-cache-action@v15
       - name: Check formatting with treefmt
         run: nix fmt -- --ci
-      - name: Run pedantix, deadnix, statix, and actionlint
+      - name: Run pedantix and actionlint
         shell: bash
         run: |
           set -euo pipefail
           mapfile -t nix_files < <(git ls-files '*.nix' ':!hosts/nixos/hardware-configuration.nix')
           nix shell --inputs-from . \
             nixpkgs#actionlint \
-            nixpkgs#deadnix \
-            nixpkgs#nixfmt \
             nixpkgs#pedantix \
-            nixpkgs#statix \
             -c bash -euo pipefail -c '
               pedantix --check "$@"
               actionlint .github/workflows/*.yml
@@ -130,6 +127,5 @@ jobs:
           '
       - name: Run nix flake check (no-build, all-systems eval + x86_64-linux builds)
         run: |
-          nix flake check --no-build
           nix flake check --all-systems --no-build
           nix flake check

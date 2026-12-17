@@ -1,5 +1,3 @@
-vim.cmd.colorscheme("gruvbox-material")
-
 vim.g.mapleader = " "
 
 -- Uses ripgrep for grep

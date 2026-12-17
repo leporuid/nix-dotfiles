@@ -7,7 +7,7 @@ window-height = 30
 window-width = 80
 window-theme = auto
 link-url = true
-auto-update-channel = stable
+auto-update-channel = tip
 shell-integration-features = no-cursor
 
 # Adaptive dark/light themes (themes/Glass and themes/Glass-Day)
@@ -17,7 +17,7 @@ theme = dark:Glass,light:Glass-Day
 # This file will be linked to the appropriate os-config file depending on the current platform
 config-file = os-config
 
-window-padding-x = 14
+window-padding-x = 4
 window-padding-y = 10
 window-padding-balance = true
 

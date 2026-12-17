@@ -97,7 +97,7 @@ For input method, character rendering, or text encoding bugs (IME state, cursor 
 ## Hard Rules
 
 - **Same symptom after a fix is a hard stop; so is "let me just try this."** Both mean the hypothesis is unfinished. Re-read the execution path from scratch before touching code again.
-- **After three failed hypotheses, stop.** Use the Handoff format below to surface what was checked, what was ruled out, and what is unknown. Ask how to proceed.
+- **After three failed hypotheses/attempts, stop.** Follow the unified Hydrogen-First Failure Escalation & Stop State Machine in `RESOLVER.md` (initial diagnosis defaults to `Gemini 4 Hydrogen (Low)`). Distinguish **Failure Target** (same root problem), **Failure Event** (build/test failure), **Hypothesis Rejection** (evidence falsifies RCA), **Repair Attempt**, and **Scope Change**. A single shared counter per **Failure Target** tracks both Failure Events and Hypothesis Rejections; changing hypotheses, repair strategies, build->test phases, related tests for the same root cause, skills, or models **never** resets the counter (reset only on **Pass** or explicit **Scope Change**). **1st fail**: gather evidence and revise hypothesis/patch. **2nd fail**: escalate to `Gemini 4 Carbon` / `Claude Opus 5.5`, re-read the full execution path and trace from scratch, and form the final hypothesis. **3rd fail**: Hard Stop (no 4th attempt) and emit the Handoff format below. Ask how to proceed.
 - **External tool failure: diagnose before switching.** When an MCP tool or API fails, determine why first (server running? API key valid? Config correct?) before trying an alternative.
 - **System/tooling symptoms need a lower-layer baseline.** Before blaming the visible app, generated file, or top-level feature, measure the raw lower layer first: OS capture versus post-processing, runtime service versus UI, compiler/toolchain versus test assertion, network/API versus client handling. Retire hypotheses that the baseline disproves instead of circling them.
 - **Visual/rendering bugs: static analysis first.** Trace paint layers, stacking contexts, and layer order in DevTools before adding console.log or visual debug overlays. Logs cannot capture what the compositor does. Only add instrumentation after static analysis fails.
@@ -145,6 +145,12 @@ Status: **resolved**, **resolved with caveats** (state them), or **blocked** (st
 3. The commit message states why the bug recurred and why this fix prevents it.
 4. Red-green was **run**, not assumed: run the new test against the unfixed code in an isolated temporary checkout or fixture, then against the fix. Do not revert or stash the shared worktree for this comparison. A regression test that has only ever been observed passing pins nothing. State the red run in the output. Two shapes make this fail silently: a framework or syntax where a failing assertion mid-test does not fail the test, so only the last one gates (in shell suites this can hinge on the bracket form alone, with one keyword swallowed and the other caught, so confirm which by running a two-line minimal repro rather than reasoning about it); and an assertion that the wrong string is absent, which passes forever because that string was never emitted under any code version. Any negative assertion ("output must not contain X") also needs a paired positive case in the same test proving the assertion can fail at all.
 
-### Handoff Format (after 3 failed hypotheses)
+### Handoff Format (after 3rd failure)
 
-Status **blocked**, then: the symptom in one sentence; each hypothesis with its test method and why it was ruled out; evidence collected (log or stack excerpts, repro steps, versions, config, runtime); what is still unknown or missing; and next steps, naming any tool, permission, or context the user must supply.
+Status **blocked**, then include all six required fields:
+1. **Confirmed evidence**: log/stack excerpts, repro steps, versions, config, and runtime state.
+2. **Ruled-out hypotheses**: each hypothesis with its test method and why evidence eliminated it.
+3. **Latest failure**: exact command, exit code, and most recent error output.
+4. **Attempted fixes**: files/lines changed or reverted so far.
+5. **Current blocker**: what is still unknown, missing, or preventing progress.
+6. **Recommended next steps**: concrete next actions, naming any tool, permission, or context the user must supply.

@@ -2,6 +2,7 @@
   inputs,
   lib,
   pkgs,
+  vars,
   ...
 }:
 assert lib.assertMsg (inputs ? nix-secrets) "modules/darwin/agenix.nix requires inputs.nix-secrets";
@@ -17,12 +18,12 @@ assert lib.assertMsg (inputs ? nix-secrets) "modules/darwin/agenix.nix requires 
     secrets = {
       github = {
         file = "${inputs.nix-secrets}/secrets/github.age";
-        owner = "leporuid";
+        owner = vars.username;
         path = "/etc/nix/nix.secrets.conf";
       };
       onemin-api-key = {
         file = "${inputs.nix-secrets}/secrets/onemin-api-key.age";
-        owner = "leporuid";
+        owner = vars.username;
       };
     };
   };

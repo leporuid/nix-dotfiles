@@ -3,13 +3,13 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "hejingzhouai";
     repo = "geminidock";
-    rev = "342a39b283346dc7b3e0b01d87bf59774fc50580";
-    hash = "sha256-zE1v+XZ+m4lqpbwz2tdASYueVXcWnh2q1hTv+AW9uyE=";
+    rev = "81cc6e13d215dcbcd4b0bbf6c276a70d528607bb";
+    hash = "sha256-zPhDxlgotgBU1dSu5RTooKLMMW7TNE9M26tUq+qy2/M=";
   };
 in
 pkgs.stdenv.mkDerivation {
   pname = "geminidock";
-  version = "0-unstable-2026-12-16";
+  version = "1.4.1";
   inherit src;
   patches = [ ./geminidock-english.patch ];
 

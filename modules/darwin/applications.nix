@@ -60,9 +60,10 @@ in
     };
 
     fonts.packages = [
-      pkgs.maple-mono.NF
-      pkgs.maple-mono.NF-CN
-      pkgs.maple-mono.Normal-NF-CN
+      pkgs.maple-mono.NF-unhinted
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.maple-mono-nf-tc
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.maple-mono-nf-cn
+      pkgs.maple-mono.truetype
       pkgs.sketchybar-app-font
     ];
     # =========================================================================
@@ -211,7 +212,7 @@ in
         "bettertouchtool"
         "font-sf-mono"
         "font-sf-pro"
-        "ghostty"
+        "ghostty@tip"
         "google-gemini"
         "raycast"
         "tailscale-app"

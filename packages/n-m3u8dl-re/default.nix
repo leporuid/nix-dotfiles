@@ -45,10 +45,10 @@ pkgs.stdenv.mkDerivation {
     runHook postInstallCheck
   '';
 
-  meta = with pkgs.lib; {
+  meta = {
     description = "CLI stream downloader for DASH and HLS with auto-muxing";
     homepage = "https://github.com/nilaoda/N_m3u8DL-RE";
-    license = licenses.mit;
+    license = pkgs.lib.licenses.mit;
     mainProgram = "N_m3u8DL-RE";
     platforms = [ "aarch64-darwin" ];
   };

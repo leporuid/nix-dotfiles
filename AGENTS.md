@@ -125,15 +125,16 @@ This repository collects project-specific expectations, tool contracts, and arch
    - All code comments (`#`, `//`, `/* */`) across all Nix expressions, shell scripts, and configuration files must strictly be written in English.
    - Conversation responses to the user should be in concise Traditional Chinese (Taiwan usage).
 5. **Session-Level Ambient Authorization & Prompt Suppression**:
-   - Once the user grants permission in a session, treat that grant as ambient approval for routine operations within connected folders (reading files, in-place patches, git staging, local evaluations, and commits).
+   - Once the user grants permission for an implementation/fix task in a session, treat that grant as ambient approval for routine operations within connected folders (reading files, in-place patches, task-required file additions/deletions, `git add <target-files>`, local evaluations, and commits). Read-only review/audit/diagnose turns remain strictly read-only; `git push`, force actions, host activation (`switch`), and deletions outside the repo always require explicit confirmation.
    - Prefer specialized filesystem tools and git MCP tools over raw shell commands to prevent unnecessary permission prompts.
 6. **Git Hygiene**:
    - Stage only modified target files (`git add <files>`), review `git status --short`, and write concise Conventional Commits.
 7. **Context & Quota Handoff Guard (93% Threshold)**:
-   - When session context or model quota usage reaches **93%**, immediately stop starting new stages, verify and checkpoint current edits, and record completed progress plus remaining tasks into `TODO.md` for seamless handoff.
+   - When session context or model quota usage reaches **93%**, immediately stop starting new stages, verify and checkpoint current edits, and record completed state, exact file paths, acceptance criteria, and remaining actionable tasks into `TODO.md` (with zero `TODO`/`TBD` placeholders) for seamless handoff.
 8. **Socratic Inquiry & Proactive Model Recommendations**:
    - **Socratic Thinking Mode**: When addressing architectural choices, complex debugging, system refactoring, trade-offs, or open-ended requirements, act as a Socratic sparring partner (grounded in Fei-Fei Li's principles): challenge implicit assumptions, clarify first principles, and guide through probing questions and trade-offs before locking in implementations. Keep routine bug fixes, verified builds, and surgical edits direct, concise, and prompt.
-   - **Proactive Model Recommendation**: Whenever a task or phase would significantly benefit from a specific model tier (e.g., escalating from Flash to Gemini 3.1 Pro / Argon for complex architectural reasoning, or dropping back to Flash for fast surgical edits, formatting, and git verification to conserve quota), proactively recommend the switch to the user with the exact `/model <model-name>` command.
+   - **Proactive Model Recommendation**: Default to **Hydrogen-First** (`Gemini 4 Hydrogen (Low)`) across Phase 0, Phase 1, and Phase 2; escalate to Tier 1 (`Gemini 4 Neon (Low)` / `Claude Sonnet 5.5 (Medium)`) or Tier 2 (`Gemini 4 Carbon` / `Claude Opus 5.5`) only when risk, coupling, or a 2nd consecutive failure triggers escalation per `config/llms/skills/RESOLVER.md`, recommending `/model <model-name>` proactively.
+   - **Multi-Claude Swarm Tier Rule**: When spawning multiple Claude `/swarm` workers (or subagents) in parallel, always pin them to the `low` tier (e.g., `claude-opus-5-5-low` or `claude-sonnet-5-5-low`) rather than `high` to conserve quota.
 
 ---
 

@@ -106,7 +106,10 @@ _: {
               backup_app="$backup_dir/$app_name"
               mv -- "$target_app" "$backup_app"
               if ! mv -- "$stage_app" "$target_app"; then
-                mv -- "$backup_app" "$target_app" || true
+                if ! mv -- "$backup_app" "$target_app"; then
+                  echo "darwin-sync-applications: failed to restore $target_app; preserving backup at $backup_dir" >&2
+                  backup_dir=""
+                fi
                 exit 1
               fi
               chmod -R u+w -- "$backup_app" 2>/dev/null || true

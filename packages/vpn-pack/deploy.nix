@@ -87,10 +87,10 @@ pkgs.stdenv.mkDerivation {
     ln -s $out/vpn-pack-${version}.tar.gz $out/vpn-pack.tar.gz
   '';
 
-  meta = with lib; {
+  meta = {
     description = "Tailscale and web management pack for Ubiquiti Cloud Gateways";
     homepage = "https://github.com/eds-ch/vpn-pack";
-    license = licenses.bsd3;
+    license = lib.licenses.bsd3;
     mainProgram = "vpn-pack-manager";
     platforms = [ "aarch64-linux" ];
   };

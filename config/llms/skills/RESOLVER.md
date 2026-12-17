@@ -4,13 +4,13 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 
 ## Master Boundaries & Precedence
 
-- **Orchestration & Model Routing**: `@socratic` governs `~/Developer` grounding, multimodal checks, pre-build zero-TODO planning, and date-routed Phase 0/1/2 model switching.
+- **Orchestration & Model Routing**: `@socratic` governs `~/Developer` grounding, multimodal checks, pre-build zero-TODO planning, and Hydrogen-First tiered model routing.
 - **Advisory Evaluation & Triage**: `@get-more-perspectives` handles multi-role trade-off reviews, value/viability evaluations, and batch request triage.
 - **Verification & Repo Guardrails**: `@nix-dotfiles-workflow` (`nix fmt`, `nix flake check`, `pedantix`, `flake.lock` ban, Hjem invariants) takes strict precedence over `@check` and `@health`.
 - **Teaching vs. Engineering**: English pedagogy, student cohort isolation, and Miller exam crafting go to `@plato`; forensic student language diagnostics, 4-quadrant error tracking, and portfolio alignment go to `@ludus`; universal junior high CAP error tracking and student-neutral remediation matrices go to `@cap-error-pattern-tracker`; Campbell Biology mechanisms and ST transfer exam coaching go to `@campbell-bio-st-coach`; sound-to-form and syllable decoding go to `@phoneme-syllable-decoder`.
 - **Language & Localization**: Prose de-AI polishing and style editing go to `@write`; Taiwan Traditional Chinese (zh-Hant-TW) terminology standardization and localization QA go to `@zh-hant-tw-localisation-master`.
 - **Source & Repo Extraction**: `@fast-repo-reader` handles both external GitHub Nix/repo analysis and general URL/PDF summarization.
-- **System Utilities**: `@mole` governs read-only-first macOS disk cleanup; `@herdr` governs multi-pane terminal orchestration (`HERDR_ENV=1`).
+- **System Utilities**: `@mole` governs read-only-first macOS disk cleanup; `@herdr` governs Herdr dual-CLI / agent-aware multi-pane orchestration (only when explicitly requested AND `HERDR_ENV=1`); `@rex` governs Rex terminal sessions, windows/tabs, blocks/panes, remote Rex hosts, and Lua/API control (no built-in agent-lifecycle or dual-CLI role enforcement).
 
 > **Read the skill file before acting.** When two skills match a chained workflow (e.g., `@socratic` -> implement -> `@check`), read both.
 
@@ -30,7 +30,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 
 | Trigger | Skill |
 | :--- | :--- |
-| Any `~/Developer` task start, system architecture, zero-placeholder pre-build plan (`TODO`/`TBD` ban), Simplicity Gate, or Pro/Argon/Carbon vs. Flash routing | `skills/socratic/SKILL.md` |
+| Any `~/Developer` task start, system architecture, zero-placeholder pre-build plan (`TODO`/`TBD` ban), Simplicity Gate, or Neon/Carbon vs. Hydrogen routing | `skills/socratic/SKILL.md` |
 | "Is this worth doing?", product/feature viability verdict, batch request triage table, or 5+2 expert panel stress-test | `skills/get-more-perspectives/SKILL.md` |
 
 ### Domain Implementation (Dispatched via `@socratic`)
@@ -39,7 +39,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 | :--- | :--- |
 | `*.nix` core rules, `packages/` & `overlays/`, `modules/darwin/` & `vpn-pack`, `modules/hjem/` scaffolding, `config/` & `check-links`, Oracle NixOS deploy | `@nix-dotfiles-workflow`, `@nix-packaging-and-overlays`, `@darwin-host-and-unifi-dev`, `@hjem-module-scaffolder`, `@dotfiles-and-hjem-config`, `@nixos-cloud-deploy` |
 | `~/Developer/red-tape`, `~/Developer/ktoolbox` (incl. WebUI craft), `~/Developer/nix-secrets`, `MyLibrary`/Xcode/SwiftPM (incl. Cocoa UI), Gemini API SDK | `@red-tape-framework-dev`, `@ktoolbox-fullstack-dev`, `@nix-secrets-and-enclave`, `@apple-swift-cocoa-dev`, `@gemini-api-dev-bridge` |
-| External GitHub repos, URLs, PDFs / macOS `mo` disk cleanup / `herdr` multi-pane orchestration / Google AI Studio Web UI relay (`studio-relay`) | `@fast-repo-reader`, `@mole`, `@herdr`, `@studio-relay` |
+| External GitHub repos, URLs, PDFs / macOS `mo` disk cleanup / `herdr` agent-aware panes (`HERDR_ENV=1`) / `rex` terminal sessions & panes / Google AI Studio Web UI relay (`studio-relay`) | `@fast-repo-reader`, `@mole`, `@herdr`, `@rex`, `@studio-relay` |
 
 ### Verification, Debugging, Prose & Config Health
 
@@ -58,6 +58,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 3. **Review vs. Debug vs. Config Audit**: Reviewing a clean diff or PR -> `@check`; diagnosing broken code or regression -> `@hunt`; diagnosing agent misbehavior or instruction drift -> `@health`.
 4. **Release Action vs. Release Prose**: Writing changelog/announcement copy -> `@write`; tagging, verifying artifacts, pushing, or closing issues -> `@check`.
 5. **Pedagogy vs. Diagnostics**: Designing sprints, scopes, or exam items -> `@plato`; dissecting student output, working-memory load, or 4-quadrant errors -> `@ludus`.
+6. **Multiplexer Boundaries (`@herdr` vs. `@rex`)**: Both overlap on raw terminal tabs/panes/output, but remain independent tools with no cross-dependency. Use `@herdr` only when the user explicitly requests Herdr AND `HERDR_ENV=1` (agent-aware pane lifecycle + `agy`/`copilot-cli` dual-CLI review). Use `@rex` when the user explicitly requests Rex or Rex session/window/block/host (`-S` / `rex cp` / `rex api`) control.
 
 ## Unified Graph Workflow
 
@@ -68,9 +69,11 @@ flowchart TD
     Start(["User Request"]) --> P0["Phase 0: Ground and Route (@socratic)"]
 
     P0 -->|"Visual / Icon / UI Craft"| V1["Draft Prompt and Material Constraints"]
-    P0 -->|"Multi-file Arch or Spec"| A1["Phase 1: Deep Spec (@socratic)"]
+    P0 -->|"Multi-file Arch or Spec"| A1["Phase 1: Deep Spec (@socratic, Hydrogen Default)"]
     P0 -->|"Bug / Regression / Crash"| H1["@hunt: 5-Step Evidence Ladder"]
-    P0 -->|"Isolated Single-file Edit"| B2["Direct Implement (Flash / gcli)"]
+    P0 -->|"Isolated Single-file Edit"| B2["Direct Implement (Gemini 4 Hydrogen)"]
+    P0 -->|"Explicit Rex (Session/Pane/Host)"| Rex["@rex: Manage Rex Session, Tabs, and Panes"]
+    P0 -->|"Explicit Herdr and HERDR_ENV=1"| Herdr["@herdr: Coordinate Read-Only Review Pane (copilot-cli)"]
     P0 -->|"Pedagogy / Student Review"| T1["@plato: Lock Cohort and Scope"] --> T2["@ludus: Diagnose Output"]
 
     V1 --> V2["Generate Asset (image-generator or Web Ref)"]
@@ -81,17 +84,26 @@ flowchart TD
     V4 -->|"Approved"| V5["Install Assets and Update Color Docs"] --> Gate
 
     A1 -->|"Design Fork?"| Persp["@get-more-perspectives (5+2 Panel)"] --> A2
-    A1 -->|"Clear Scope"| A2["Simplicity Gate + Freeze Spec in TODO.md"]
+    A1 -->|"Clear Scope"| A2["Simplicity Gate + Freeze Spec in TODO.md (No TODO/TBD Placeholders)"]
     A2 -->|"Dual-CLI Lock: Pause Planner Edits"| Handoff{"Builder Dispatch"}
-    Handoff -->|"User asks for herdr and HERDR_ENV=1"| Herdr["@herdr: Start or Inspect gcli Pane"] --> B2
+    Handoff -->|"User asks for herdr and HERDR_ENV=1"| Herdr
+    Handoff -->|"User asks for rex (Session/Pane/Host)"| Rex
     Handoff -->|"Manual Terminal or Subagent"| B2
+    Herdr -->|"Implementation Subtask"| B2
+    Herdr -->|"Standalone Terminal Ops"| DoneTerm(["Done"])
+    Rex -->|"Implementation Subtask"| B2
+    Rex -->|"Standalone Terminal Ops"| DoneTerm
     B2 --> Gate
 
-    H1 --> H2["Single-Sentence Root Cause + Regression Test"] --> B2
+    H1 -->|"Hypothesis Confirmed"| H2["Single-Sentence Root Cause + Regression Test"] --> B2
+    H1 -->|"Hypothesis Rejected"| FailGate
 
     Gate{"Repo Verification Gate"}
-    Gate -->|"Fail / Regression"| H1
-    Gate -->|"Pass"| Check["@check: Diff Audit and Conventional Commit"]
+    Gate -->|"Build/Test Fail"| FailGate{"Failure Counter (Same Failure Target)"}
+    FailGate -->|"1st Fail"| H1
+    FailGate -->|"2nd Consecutive Fail"| Escalate["Escalate: Carbon / Opus 5.5 + Re-read Trace"] --> H1
+    FailGate -->|"3rd Fail (Hard Stop)"| StopHandoff["Hard Stop: Emit Structured Handoff"]
+    Gate -->|"Pass (Reset Counter)"| Check["@check: Diff Audit (Commit Only if Authorized)"]
 
     Guard["Cross-Cutting: Quota or Context >= 93%"] -.->|"Freeze from Any Node"| Handover["Checkpoint TODO.md and Hand Off"]
     Drift["Cross-Cutting: Agent Instruction Drift"] -.->|"Detour"| Health["@health: Prune AGENTS.md or Skills"] -.-> P0
@@ -102,26 +114,29 @@ flowchart TD
 | Edge / Gate | Condition & Required Evidence | Fallback / Handoff Rule |
 | :--- | :--- | :--- |
 | **Visual Asset Loop** | Always inspect generated images visually and verify pixel bounds/alpha before copying or bundling. | Never overwrite final project assets on an unverified draft; loop prompt deltas first. |
-| **Dual-CLI & Herdr 2-Pane Handoff** | Freeze unambiguous values (paths, signatures, hex tokens) in `TODO.md` before handoffs. Under `HERDR_ENV=1` (`agy` <-> `copilot-cli`), `agy` owns local edits, verification, and commits; `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is for coarse doc reading only. | Never mutate the same files concurrently across `agy`, `copilot-cli`, or `gcli`. |
+| **Dual-CLI & Herdr 2-Pane Handoff** | Freeze unambiguous, executable specs (paths, signatures, acceptance criteria; never `TODO`/`TBD` placeholders) in `TODO.md` before handoffs. Under `HERDR_ENV=1` (`agy` <-> `copilot-cli`), `agy` owns local edits, verification, and commits; `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is for coarse doc reading only. | Never mutate the same files concurrently across `agy`, `copilot-cli`, or `dgemini`. |
 | **`@herdr` Pane Orchestration** | Engage only when the user explicitly asks to use Herdr AND `test "${HERDR_ENV:-}" = 1` succeeds. | Outside `HERDR_ENV=1`, report unavailability cleanly and fall back to manual terminal handoff or native subagents. |
+| **`@rex` Terminal Control** | Engage when the user explicitly asks to use Rex or manage Rex sessions, windows, blocks, or `-S` remote hosts (`rex __internal skill` is CLI authority). | Never merge `@rex` with `@herdr` or relax `@herdr`'s `HERDR_ENV=1` gate. |
+| **Authorization Hierarchy** | Precedence: (1) explicit current-turn user instruction > (2) repo-local `AGENTS.md` > (3) skill mode (`@check` review/audit/triage and `@hunt` diagnose are strictly read-only) > (4) `GLOBAL_AGENTS.md` ambient baseline. **Skill-switching cannot escalate privileges**: a read-only turn stays strictly read-only across transitions to `@socratic`, other skills, or `git add` until the user explicitly authorizes a fix/write in the current turn. Task-execution approval covers in-repo reads, scoped edits/file adds/deletes, `git add <target-files>`, and local checks; `git commit` requires explicit task/turn authorization or explicit repo-local `AGENTS.md` policy. | `git push`, force actions, public releases, host `switch`, and deletions outside the repo ALWAYS require explicit user confirmation. |
 | **Fan-Out Dispatch** | When tasks split cleanly across independent files or review lenses, use `run_workflow` or scoped subagents. | Aggregate results into one verification pass before committing. |
-| **Verification Gate** | Apply repo precedence (`@nix-dotfiles-workflow` matrix for Nix; `swift test` + `xcodebuild` + `codesign` for Apple; `pytest` / `vitest` for `ktoolbox`). | Any non-zero exit routes directly back to `@hunt` instead of ad-hoc patches. |
-| **93% Quota Guard** | Stop starting new graph branches when session quota or context approaches 93%. | Checkpoint completed state and exact remaining specs into `TODO.md`. |
+| **Verification Gate** | Apply repo precedence (`@nix-dotfiles-workflow` matrix for Nix; `swift test` + `xcodebuild` + `codesign` for Apple; `pytest` / `vitest` for `ktoolbox`). | Any non-zero exit routes into `Failure Counter` below; unrun checks must be marked `NOT TESTED`. |
+| **Failure Escalation & Stop** | Distinguish **Failure Target** (same root problem), **Failure Event** (build/test failure), **Hypothesis Rejection** (evidence falsifies RCA), **Repair Attempt**, and **Scope Change** (explicit user switch to an independent problem). Single shared counter per **Failure Target**: both Failure Events and Hypothesis Rejections increment it. Changing hypotheses, repair strategies, build->test phases, related tests for the same root cause, skills, or models **never** resets the counter; reset only on **Pass** or explicit **Scope Change**. **1st fail**: `@hunt` evidence & revise. **2nd fail**: escalate to `Gemini 4 Carbon` / `Claude Opus 5.5` and re-read full trace. **3rd fail**: Hard Stop (no 4th attempt) + structured Handoff. | Never patch past a 3rd failure; Handoff must list confirmed evidence, ruled-out hypotheses, latest failure, attempted fixes, current blocker, and next steps. |
+| **93% Quota Guard** | Stop starting new graph branches when session quota or context approaches 93%. | Verify completed edits and write actionable, self-contained state + remaining specs into `TODO.md` (zero `TODO`/`TBD` placeholders) so the next agent resumes without re-exploring. |
 
 ## 3-Tier Offload Workflow
 
 - **Muse VM (3B tokens)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
 - **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss` with `system_instructions`) and multimedia (`draw`/`tts`/`lyria`) over Helium CDP (port `9223`) after research, saving `agy` and `dapp` quota.
-- **Local `agy` / `/swarm`**: Coordinator defaults to `Gemini 4 Neon (Low)`; handles surgical edits, `nix flake check` / `darwin-rebuild`, and git commits.
+- **Local `agy` / `/swarm`**: Single-agent `agy` defaults to **Hydrogen-First** (`Gemini 4 Hydrogen (Low)`) across Phase 0, Phase 1, Phase 2, `@hunt`, and `@check`, escalating to Tier 1/Tier 2 only on risk, coupling, or failure thresholds below. For `/swarm`, workers run on the coordinator's model (pinned to `low` tier for multi-Claude).
 - **`gemini-app` (`dapp`)**: Standalone queries/lookup, research, or fallback implementation when Claude quota is exhausted.
 
-## Model Routing & MCP Boundaries (Swarm & Main Session)
+## Model Routing & MCP Boundaries (Hydrogen-First Single-Agent & Swarm)
 
-- **3-Phase Model Policy**:
-  - **Phase 0 (Scout & Compaction)**: `Gemini 4 Hydrogen` (with `rg`, `fd`, `git diff`, `gemini_search_docs`).
-  - **Phase 1 (Deep Reasoning & Planning)**: `Gemini 4 Neon (Low)` or `Claude Sonnet 5.5 (Medium)`.
-  - **High-Risk Escalation**: `Gemini 4 Carbon` or `Claude Opus 5.5` (`red-tape` DAG, Hjem Manifest v3, NixOS lockout configs, or after 2 failed build/test loops).
-  - **Phase 2 (Surgical Patching & Verification)**: Drop back to `Gemini 4 Hydrogen` for edits, `nixfmt`/`pedantix.toml`, and git commits.
+- **Tiered Model Policy** (escalate by risk/coupling/failure, never unconditionally by Phase or file count alone):
+  - **Tier 0 — Default (`Gemini 4 Hydrogen (Low)`)**: Default for **Phase 0** (reconnaissance, Context Pack, routing), **Phase 1** (bounded architecture, cross-file consistency, Mermaid/state machine, interface/contract, local spec freeze, Simplicity Gate), **Phase 2** (single-file & bounded multi-file implementation, small-step verification), general **`@hunt`** (initial RCA & evidence), and general **`@check`** (Diff Audit, Scope Drift, norm checks).
+  - **Tier 1 — Intermediate Escalation (`Gemini 4 Neon (Low)` / `Claude Sonnet 5.5 (Medium)`)**: Trigger only when (1) 3+ mutually exclusive architectural trade-offs cannot be resolved by local splitting/verification, (2) cross-module/platform/layer dependencies exceed Hydrogen Low reliability, (3) complex schemas/type contracts/eval order/error propagation chains, (4) `>8` tightly coupled files requiring simultaneous cross-file invariants (`>8 files` is a warning, not an automatic trigger if splittable; `<8 files` can still escalate if high-risk), or (5) Hydrogen Low explicitly identifies inability to complete reliably.
+  - **Tier 2 — High-Risk / Failure Escalation (`Gemini 4 Carbon` / `Claude Opus 5.5`)**: Mandatory for (1) high-risk/irreversible architectures, (2) `red-tape` DAG / Manifest v3 / high-coupling dependency graphs, (3) NixOS remote host lockout surfaces (SSH, Tailscale, firewall, Fail2ban, disk), (4) complex multi-platform Nix eval/lazy merge/error chains, or (5) **2nd consecutive failure** on the same Failure Target.
+- **External Tool Limits (`TOOL LIMITED`)**: Report missing tools/permissions as `TOOL LIMITED` instead of escalating models: `@herdr` (`HERDR_ENV != 1`), `@rex` (Rex server/session unavailable), `@studio-relay` (Helium CDP `:9223` unavailable), `@gemini-app` (folder/Accessibility permissions), Muse VM (SSH/wrapper unavailable), `onemin-mcp` (connection/credits unavailable), or missing build/signing/deploy environments.
 - **`onemin-mcp` Boundary**: `/swarm` workers do **not** inherit main-session MCP servers. All `onemin-mcp` calls (`onemin_chat`, `onemin_compare`, `onemin_batch`) must be executed by the main-session coordinator, never delegated to workers. Never silently fall back to an unagreed model (e.g., `gpt-4o-mini`) on quota/credit limits—ask the user first.
 - **Other MCPs**: `gemini-api-docs` (`gemini_search_docs` with `language` + `scope: "sdk"`, never `Previous SDK`), `gemini-app` (local Gemini desktop Task mode), `context7` (library docs), `agx` (local conversation/task management).
 - **Swarm Brief Rule**: Because `/swarm` workers start fresh without conversation history, every worker `brief` must explicitly state its target files, verification command, and `RESOLVER.md` / domain skill to follow.

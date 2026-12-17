@@ -99,7 +99,8 @@ in
       schemat
 
       # Lightweight language servers & formatters wired in config/helix/languages.toml
-      # (heavy JVM ltex-ls is intentionally not provisioned)
+      # (heavy JVM ltex-ls, deno, steel-language-server, and rust-analyzer
+      # are intentionally not provisioned globally; use project-local devshells)
       ty
       ruff
       vtsls
@@ -148,7 +149,6 @@ in
     NIX_CONFIG_LAST_MODIFIED = builtins.toString (inputs.self.lastModified or 0);
   }
   // lib.optionalAttrs isDarwin {
-    IS_DARWIN = "";
     FISH_GREETING_CHECK_SUDO_TOUCHID = "1";
     SWIFTLY_HOME_DIR = "${config.directory}/.swiftly";
     SWIFTLY_BIN_DIR = "${config.directory}/.swiftly/bin";

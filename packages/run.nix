@@ -28,11 +28,11 @@ pkgs.stdenvNoCC.mkDerivation {
     cp $src/config/fish/functions/run.fish $out/share/fish/vendor_functions.d/
   '';
 
-  meta = with pkgs.lib; {
+  meta = {
     description = "Wrapper script and fish completions for running commands";
     homepage = "https://github.com/leporuid/nix-dotfiles";
-    license = licenses.mit;
-    platforms = platforms.unix;
+    license = pkgs.lib.licenses.mit;
+    platforms = pkgs.lib.platforms.unix;
     mainProgram = "run";
   };
 }

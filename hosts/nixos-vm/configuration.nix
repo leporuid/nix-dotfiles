@@ -3,8 +3,8 @@
 # Hjem user modules are still wired via nixosModules.aggregate → common/hjem.nix.
 # See hosts/nixos/configuration.nix for the production-equivalent host.
 {
-  inputs,
   pkgs,
+  flake,
   modulesPath,
   vars,
   ...
@@ -13,7 +13,7 @@
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
     (modulesPath + "/virtualisation/qemu-vm.nix")
-    inputs.self.nixosModules.aggregate
+    flake.nixosModules.aggregate
   ];
   nixpkgs.hostPlatform = "aarch64-linux";
   networking = {

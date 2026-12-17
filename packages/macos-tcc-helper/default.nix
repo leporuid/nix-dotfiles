@@ -50,6 +50,14 @@ pkgs.stdenv.mkDerivation {
     runHook postInstall
   '';
 
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    test -x "$out/bin/macos-tcc-helper"
+    test -f "$out/Applications/macos-tcc-helper.app/Contents/Info.plist"
+    runHook postInstallCheck
+  '';
+
   meta = {
     description = "Minimal Swift stdio NDJSON JSON-RPC helper for macOS TCC permissions";
     mainProgram = "macos-tcc-helper";

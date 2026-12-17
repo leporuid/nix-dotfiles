@@ -1,3 +1,64 @@
+diff --git a/ax_helper.swift b/ax_helper.swift
+index 2b3d341..9210c21 100644
+--- a/ax_helper.swift
++++ b/ax_helper.swift
+@@ -779,7 +779,9 @@ func conversationMatchesMountDir(_ mw: AXUIElement, mountCanonical: String, allC
+-    // 严禁借用用户自己的普通聊天：仅允许复用带有 gemini-app-run 特征的自动化任务会话
++    // Never borrow the user's normal chats: only allow reusing automated task conversations created by gemini-app-run
+     let isAutomatedTaskConv = joined.contains(".gemini-task/") ||
++        joined.contains("The project working directory is ") ||
+         joined.contains("项目工作目录是 ") ||
+         joined.contains("[gapp-pool]") ||
++        joined.contains("absolute path: ") ||
+         joined.contains("绝对路径 ")
+     if !isAutomatedTaskConv {
+         return false
+@@ -2153,7 +2155,14 @@ if cmd == "self-test-rename-fixture" {
+     ))
+ }
+ 
+-let trusted = AXIsProcessTrusted()
++let trusted: Bool
++if #available(macOS 27.3, *) {
++    trusted = AXIsProcessTrustedWithOptions(
++        ["AXTrustedCheckOptionTargetBundleIdentifier": kGeminiBundleID] as CFDictionary
++    )
++} else {
++    trusted = AXIsProcessTrusted()
++}
+ 
+ if cmd == "check" {
+     let installed = FileManager.default.fileExists(atPath: kGeminiAppPath)
+@@ -2370,16 +2379,16 @@ if cmd == "prepare-pool-slot" {
+     guard startNewTask(axApp, mw) else {
+         let r = ensureRestored()
+-        emitAndExit(JSONResult(ok: false, code: 12, error: "未能新建对话或切换到任务模式", prev_app: snapshot.prevAppName, desktop_restored: r.restored, gemini_prev_state: snapshot.geminiPrevState, restore_steps: r.steps, restore_sec: r.elapsedSec))
++        emitAndExit(JSONResult(ok: false, code: 12, error: "Failed to create a new conversation or switch to Task mode", prev_app: snapshot.prevAppName, desktop_restored: r.restored, gemini_prev_state: snapshot.geminiPrevState, restore_steps: r.steps, restore_sec: r.elapsedSec))
+     }
+     let conn = connectFolderViaMenu(axApp, targetDir: bestRoot, preferredMountDir: bestRoot)
+     let r = ensureRestored()
+     if !conn.ok {
+-        emitAndExit(JSONResult(ok: false, code: 13, error: conn.error ?? "挂载父目录失败", target_dir: absDir, prev_app: snapshot.prevAppName, desktop_restored: r.restored, gemini_prev_state: snapshot.geminiPrevState, restore_steps: r.steps, restore_sec: r.elapsedSec))
++        emitAndExit(JSONResult(ok: false, code: 13, error: conn.error ?? "Failed to mount parent directory", target_dir: absDir, prev_app: snapshot.prevAppName, desktop_restored: r.restored, gemini_prev_state: snapshot.geminiPrevState, restore_steps: r.steps, restore_sec: r.elapsedSec))
+     }
+-    let initPrompt = "[gapp-pool] 初始化后台复用会话槽位（mount=\(bestRoot)），请只回复 OK，不要修改任何文件。"
++    let initPrompt = "[gapp-pool] Initialize background reusable conversation slot (mount=\(bestRoot)). Please reply OK only and do not modify any files."
+     let sent = inputAndSendPromptBackground(axApp, prompt: initPrompt)
+     if !sent.ok {
+-        emitAndExit(JSONResult(ok: false, code: 14, error: sent.error ?? "初始化槽位发送失败", mount_dir: bestRoot, prev_app: snapshot.prevAppName, desktop_restored: r.restored, gemini_prev_state: snapshot.geminiPrevState, restore_steps: r.steps, restore_sec: r.elapsedSec))
++        emitAndExit(JSONResult(ok: false, code: 14, error: sent.error ?? "Failed to send slot initialization prompt", mount_dir: bestRoot, prev_app: snapshot.prevAppName, desktop_restored: r.restored, gemini_prev_state: snapshot.geminiPrevState, restore_steps: r.steps, restore_sec: r.elapsedSec))
+     }
+     var newConvId = ""
+     _ = waitUntil(timeoutSec: 5.0, intervalMs: 120) {
+@@ -2424,7 +2433,7 @@ if cmd == "prepare-pool-slot" {
+     emitAndExit(JSONResult(
+         ok: true,
+         code: 0,
+-        message: slotIdleReady ? "已预建挂载 \(bestRoot) 的空闲复用会话槽位" : "已预建挂载 \(bestRoot) 的复用会话槽位（仍在等待初始化回复结束）",
++        message: slotIdleReady ? "Pre-warmed idle reusable conversation slot for mount \(bestRoot)" : "Pre-warmed reusable conversation slot for mount \(bestRoot) (still waiting for initialization reply to finish)",
+         folder_mode: conn.mode,
+         mount_dir: bestRoot,
+         target_dir: absDir,
 diff --git a/colab_mcp_bridge.py b/colab_mcp_bridge.py
 index f3b0d10..7205524 100755
 --- a/colab_mcp_bridge.py
@@ -703,7 +764,7 @@ index f3b0d10..7205524 100755
                      }
                  ],
 diff --git a/gemini-app-run b/gemini-app-run
-index 9ab44c1..31f1b2c 100755
+index 4e5e859..6910e71 100755
 --- a/gemini-app-run
 +++ b/gemini-app-run
 @@ -1,15 +1,15 @@
@@ -1830,7 +1891,7 @@ index 9ab44c1..31f1b2c 100755
      ensure_state_dirs()
      new_cid = ""
      with fair_lock("dispatch-new", LOCK_PRIORITY_LOW):
-@@ -1809,20 +1809,20 @@ def fmt_duration(sec: float) -> str:
+@@ -1809,24 +1809,24 @@ def fmt_duration(sec: float) -> str:
  def cmd_check(_args) -> int:
      code, data = run_helper_json(["check"])
      if data.get("ok"):
@@ -1847,6 +1908,12 @@ index 9ab44c1..31f1b2c 100755
          connected = data.get("connected_folders") or []
 -        print(f"  已连接目录数: {len(connected)}")
 +        print(f"  Connected folders: {len(connected)}")
+         if data.get("screen_locked"):
+-            print("  屏幕状态: 已锁屏（锁屏状态下 WindowServer 不暴露主窗口，派发将返回退出码 11）")
++            print("  Screen state: locked (WindowServer does not expose the main window while locked; dispatch will exit with code 11)")
+         elif data.get("display_asleep"):
+-            print("  屏幕状态: 显示器息屏（派发前将尝试自动唤醒）")
++            print("  Screen state: display asleep (will attempt automatic wake before dispatch)")
          rec = data.get("recommended_roots") or {}
          if rec:
 -            parts = [f"{k}({'已连' if v else '未连'})" for k, v in sorted(rec.items())]
@@ -1859,7 +1926,7 @@ index 9ab44c1..31f1b2c 100755
      return code if code != 0 else 1
  
  
-@@ -1867,7 +1867,7 @@ def get_needs_attention_fail_sec() -> float:
+@@ -1871,7 +1871,7 @@ def get_needs_attention_fail_sec() -> float:
  
  
  def touch_alive_file(task_dir: Path, ts: float | None = None) -> Path:
@@ -1868,7 +1935,7 @@ index 9ab44c1..31f1b2c 100755
      now_ts = time.time() if ts is None else float(ts)
      alive_path = task_dir / ALIVE_FILENAME
      try:
-@@ -1878,7 +1878,7 @@ def touch_alive_file(task_dir: Path, ts: float | None = None) -> Path:
+@@ -1882,7 +1882,7 @@ def touch_alive_file(task_dir: Path, ts: float | None = None) -> Path:
  
  
  def latest_task_dir_mtime(task_dir: Path) -> float:
@@ -1877,7 +1944,7 @@ index 9ab44c1..31f1b2c 100755
      latest = 0.0
      try:
          latest = max(latest, task_dir.stat().st_mtime)
-@@ -1894,11 +1894,11 @@ def latest_task_dir_mtime(task_dir: Path) -> float:
+@@ -1898,11 +1898,11 @@ def latest_task_dir_mtime(task_dir: Path) -> float:
      return latest
  
  
@@ -1892,7 +1959,7 @@ index 9ab44c1..31f1b2c 100755
  MIN_LOCK_WAIT_TEST_SEC = 0.05
  
  
-@@ -1931,11 +1931,11 @@ def _flock_with_wait(lf, wait_sec: float) -> bool:
+@@ -1935,11 +1935,11 @@ def _flock_with_wait(lf, wait_sec: float) -> bool:
          except BlockingIOError:
              if time.time() >= deadline:
                  return False
@@ -1906,7 +1973,7 @@ index 9ab44c1..31f1b2c 100755
      ensure_state_dirs()
      with fair_lock("conv-status", LOCK_PRIORITY_HIGH, wait_sec=get_status_lock_wait_sec()) as locked:
          if not locked:
-@@ -1952,14 +1952,14 @@ def stop_active_conversation(conv_id: str) -> bool:
+@@ -1956,14 +1956,14 @@ def stop_active_conversation(conv_id: str) -> bool:
          return False
      with fair_lock("stop-conv", LOCK_PRIORITY_HIGH, wait_sec=get_stop_lock_wait_sec()) as locked:
          if not locked:
@@ -1923,7 +1990,7 @@ index 9ab44c1..31f1b2c 100755
      return stopped
  
  
-@@ -1984,26 +1984,26 @@ def get_extend_step_sec() -> float:
+@@ -1988,26 +1988,26 @@ def get_extend_step_sec() -> float:
  
  
  def check_conv_health_locked(conv_id: str, pool: dict) -> tuple[bool, int, str, dict]:
@@ -1957,7 +2024,7 @@ index 9ab44c1..31f1b2c 100755
          return 2
      ensure_state_dirs()
      with fair_lock("conv-health", LOCK_PRIORITY_LOW):
-@@ -2014,21 +2014,21 @@ def cmd_conv_health(args) -> int:
+@@ -2018,21 +2018,21 @@ def cmd_conv_health(args) -> int:
      if getattr(args, "json", False):
          print(json.dumps({"ok": healthy, "code": code, "conv_id": args.conv_id, "message": msg, "status": data}, ensure_ascii=False))
      elif not healthy:
@@ -1983,7 +2050,7 @@ index 9ab44c1..31f1b2c 100755
          c_code, c_data = run_helper_json([
              "continue-conv",
              "--conv-id", conv_id,
-@@ -2037,11 +2037,11 @@ def steer_conv_locked(conv_id: str, mount_dir: str, prompt: str) -> tuple[bool,
+@@ -2041,11 +2041,11 @@ def steer_conv_locked(conv_id: str, mount_dir: str, prompt: str) -> tuple[bool,
          ])
          if c_code == 0 and c_data.get("ok") and c_data.get("continued"):
              return (True, "ok", c_data)
@@ -1997,7 +2064,7 @@ index 9ab44c1..31f1b2c 100755
      ensure_state_dirs()
      with fair_lock("continue-conv", LOCK_PRIORITY_LOW):
          return run_helper_json([
-@@ -2053,8 +2053,8 @@ def continue_conv_locked(conv_id: str, mount_dir: str, prompt: str) -> tuple[int
+@@ -2057,8 +2057,8 @@ def continue_conv_locked(conv_id: str, mount_dir: str, prompt: str) -> tuple[int
  
  
  def try_dismiss_backup_prompt_nonblocking() -> tuple[bool, dict]:
@@ -2008,7 +2075,7 @@ index 9ab44c1..31f1b2c 100755
      """
      ensure_state_dirs()
      with fair_lock("dismiss-backup", LOCK_PRIORITY_HIGH, wait_sec=0.0) as locked:
-@@ -2080,7 +2080,7 @@ def cmd_dump(_args) -> int:
+@@ -2084,7 +2084,7 @@ def cmd_dump(_args) -> int:
  
  def cmd_resolve_mount(args) -> int:
      if not args.dir:
@@ -2017,7 +2084,7 @@ index 9ab44c1..31f1b2c 100755
          return 2
      target = Path(args.dir).expanduser().resolve()
      code, data = run_helper_json(["resolve-mount", "--dir", str(target)])
-@@ -2088,37 +2088,37 @@ def cmd_resolve_mount(args) -> int:
+@@ -2092,37 +2092,37 @@ def cmd_resolve_mount(args) -> int:
          print(json.dumps(data, ensure_ascii=False))
          return code
      if not data.get("ok"):
@@ -2065,7 +2132,7 @@ index 9ab44c1..31f1b2c 100755
      return code if code != 0 else 13
  
  
-@@ -2129,17 +2129,17 @@ def cmd_setup_roots(args) -> int:
+@@ -2133,17 +2133,17 @@ def cmd_setup_roots(args) -> int:
      for raw in roots:
          target = Path(raw).expanduser().resolve()
          if not target.exists() or not target.is_dir():
@@ -2087,7 +2154,7 @@ index 9ab44c1..31f1b2c 100755
              failed += 1
      return 0 if failed == 0 else 13
  
-@@ -2152,23 +2152,23 @@ def cmd_pool_status(_args) -> int:
+@@ -2156,23 +2156,23 @@ def cmd_pool_status(_args) -> int:
              save_pool(pool)
      convs = pool.get("conversations", {})
      if not convs:
@@ -2118,7 +2185,7 @@ index 9ab44c1..31f1b2c 100755
          return 2
      target = Path(args.dir).expanduser().resolve()
      res_code, res_mount = run_helper_json(["resolve-mount", "--dir", str(target)])
-@@ -2190,7 +2190,7 @@ def cmd_pool_free(args) -> int:
+@@ -2194,7 +2194,7 @@ def cmd_pool_free(args) -> int:
          if args.json:
              print(json.dumps(payload, ensure_ascii=False))
          else:
@@ -2127,7 +2194,7 @@ index 9ab44c1..31f1b2c 100755
          return 1
  
      pool = load_pool()
-@@ -2226,7 +2226,7 @@ def cmd_pool_free(args) -> int:
+@@ -2230,7 +2230,7 @@ def cmd_pool_free(args) -> int:
  
  
  def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
@@ -2136,7 +2203,7 @@ index 9ab44c1..31f1b2c 100755
      if not cid or max_wait_sec <= 0:
          return True
      deadline = time.time() + max_wait_sec
-@@ -2236,7 +2236,7 @@ def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
+@@ -2240,7 +2240,7 @@ def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
              if not chk_data.get("in_progress") and not chk_data.get("needs_attention"):
                  return True
          else:
@@ -2145,7 +2212,7 @@ index 9ab44c1..31f1b2c 100755
              return True
          time.sleep(0.5)
      return False
-@@ -2244,11 +2244,11 @@ def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
+@@ -2248,11 +2248,11 @@ def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
  
  def cmd_prepare_pool(args) -> int:
      if not args.dir:
@@ -2159,7 +2226,7 @@ index 9ab44c1..31f1b2c 100755
          return 2
      count = max(1, int(args.count or 1))
      ensure_state_dirs()
-@@ -2275,10 +2275,10 @@ def cmd_prepare_pool(args) -> int:
+@@ -2279,10 +2279,10 @@ def cmd_prepare_pool(args) -> int:
                      }
                      save_pool(pool)
                  created += 1
@@ -2173,7 +2240,7 @@ index 9ab44c1..31f1b2c 100755
                  return code if code != 0 else 13
      return 0 if created == count else 13
  
-@@ -2299,7 +2299,7 @@ def cmd_status(args) -> int:
+@@ -2303,7 +2303,7 @@ def cmd_status(args) -> int:
          if status in ("queued", "dispatching", "running"):
              if not pid_alive(int(st.get("pid", 0))):
                  st["status"] = "exited"
@@ -2182,7 +2249,7 @@ index 9ab44c1..31f1b2c 100755
                  try:
                      save_state(f, st)
                  except OSError:
-@@ -2315,33 +2315,33 @@ def cmd_status(args) -> int:
+@@ -2319,33 +2319,33 @@ def cmd_status(args) -> int:
      for position, st in enumerate(queued, start=1):
          since = float(st.get("queued_at", st.get("started_ts", now)))
          start_label = time.strftime("%H:%M:%S", time.localtime(since))
@@ -2227,7 +2294,7 @@ index 9ab44c1..31f1b2c 100755
              )
      return 0
  
-@@ -2351,16 +2351,16 @@ def cmd_run(args) -> int:
+@@ -2355,16 +2355,16 @@ def cmd_run(args) -> int:
  
      project_dir = Path(args.dir).expanduser().resolve()
      if not project_dir.exists() or not project_dir.is_dir():
@@ -2247,7 +2314,7 @@ index 9ab44c1..31f1b2c 100755
          return 2
  
      allow_open_panel = bool(
-@@ -2370,7 +2370,7 @@ def cmd_run(args) -> int:
+@@ -2374,7 +2374,7 @@ def cmd_run(args) -> int:
          args.allow_folder_menu or os.environ.get("GEMINI_APP_RUN_ALLOW_FOLDER_MENU") == "1"
      )
  
@@ -2256,7 +2323,7 @@ index 9ab44c1..31f1b2c 100755
      queued_ts = time.time()
      dispatch_timeout_sec = get_dispatch_timeout_sec()
      dispatch_deadline_ts = queued_ts + dispatch_timeout_sec
-@@ -2387,7 +2387,7 @@ def cmd_run(args) -> int:
+@@ -2391,7 +2391,7 @@ def cmd_run(args) -> int:
          result_path = task_dir / "result.md"
          shutil.copy2(brief_src, brief_dst)
      except OSError as exc:
@@ -2265,7 +2332,7 @@ index 9ab44c1..31f1b2c 100755
          return 2
  
      target_conv_id = (getattr(args, "conv_id", None) or "").strip()
-@@ -2396,11 +2396,11 @@ def cmd_run(args) -> int:
+@@ -2400,11 +2400,11 @@ def cmd_run(args) -> int:
      requested_model_tier = effective_model or detect_brief_model_tier(brief_dst)
      model_probe = probe_model_tier() if (requested_model_tier == "strongest" or os.environ.get("GEMINI_APP_PROBE_MODEL") == "1") else {"model_readable": False, "model_tier": "", "message": "default_tier_no_probe"}
      if requested_model_tier == "strongest" and not model_probe.get("model_readable"):
@@ -2279,7 +2346,7 @@ index 9ab44c1..31f1b2c 100755
      base_timeout_sec = args.timeout * 60.0
      line_name = (getattr(args, "line", None) or "").strip()
      app_tag = (getattr(args, "app_tag", None) or "").strip()
-@@ -2418,10 +2418,10 @@ def cmd_run(args) -> int:
+@@ -2422,10 +2422,10 @@ def cmd_run(args) -> int:
          "pid": os.getpid(),
          "status": "queued",
          "app_state": "queued",
@@ -2294,7 +2361,7 @@ index 9ab44c1..31f1b2c 100755
          "requested_model_tier": requested_model_tier,
          "model_readable": bool(model_probe.get("model_readable", False)),
          "model_tier": str(model_probe.get("model_tier") or ""),
-@@ -2440,15 +2440,15 @@ def cmd_run(args) -> int:
+@@ -2444,15 +2444,15 @@ def cmd_run(args) -> int:
      }
      save_state(state_file, state)
  
@@ -2316,7 +2383,7 @@ index 9ab44c1..31f1b2c 100755
          )
          state["status"] = "failed"
          state["app_state"] = "failed"
-@@ -2457,7 +2457,7 @@ def cmd_run(args) -> int:
+@@ -2461,7 +2461,7 @@ def cmd_run(args) -> int:
          state["exit_code"] = 13
          state["elapsed_sec"] = round(time.time() - started_ts, 2)
          save_state(state_file, state)
@@ -2325,7 +2392,7 @@ index 9ab44c1..31f1b2c 100755
          return 13
  
      leased_conv_id: str | None = None
-@@ -2471,18 +2471,18 @@ def cmd_run(args) -> int:
+@@ -2475,18 +2475,18 @@ def cmd_run(args) -> int:
              state["app_state"] = "failed"
              state["app_checked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
              state["exit_code"] = 13
@@ -2347,7 +2414,7 @@ index 9ab44c1..31f1b2c 100755
          state["exit_code"] = 130
          elapsed_now = round(time.time() - started_ts, 2)
          state["elapsed_sec"] = elapsed_now
-@@ -2491,7 +2491,7 @@ def cmd_run(args) -> int:
+@@ -2495,7 +2495,7 @@ def cmd_run(args) -> int:
              save_state(state_file, state)
          except OSError:
              pass
@@ -2356,7 +2423,7 @@ index 9ab44c1..31f1b2c 100755
          sys.exit(130)
  
      signal.signal(signal.SIGINT, handle_signal)
-@@ -2499,7 +2499,7 @@ def cmd_run(args) -> int:
+@@ -2503,7 +2503,7 @@ def cmd_run(args) -> int:
  
      poll_sec = max(MIN_POLL_SEC, float(args.poll))
  
@@ -2365,7 +2432,7 @@ index 9ab44c1..31f1b2c 100755
      code = 13
      resp: dict = {}
      redispatch_count = 0
-@@ -2510,7 +2510,7 @@ def cmd_run(args) -> int:
+@@ -2514,7 +2514,7 @@ def cmd_run(args) -> int:
          with fair_lock("followup-dispatch", LOCK_PRIORITY_LOW, deadline_ts=dispatch_deadline_ts) as locked:
              if not locked:
                  code = 13
@@ -2374,7 +2441,7 @@ index 9ab44c1..31f1b2c 100755
              else:
                  if dispatch_enter_ts is None:
                      dispatch_enter_ts = time.time()
-@@ -2530,7 +2530,7 @@ def cmd_run(args) -> int:
+@@ -2534,7 +2534,7 @@ def cmd_run(args) -> int:
                      rem_dispatch = dispatch_deadline_ts - time.time()
                      if rem_dispatch <= 0:
                          code = 13
@@ -2383,7 +2450,7 @@ index 9ab44c1..31f1b2c 100755
                      else:
                          target_mount = mount_dir or str(project_dir)
                          continue_args = [
-@@ -2550,7 +2550,7 @@ def cmd_run(args) -> int:
+@@ -2554,7 +2554,7 @@ def cmd_run(args) -> int:
                                  state["model_tier"] = str(c_resp.get("model_tier"))
                                  state["model_readable"] = bool(c_resp.get("model_readable", True))
                                  if c_resp.get("model_changed"):
@@ -2392,7 +2459,7 @@ index 9ab44c1..31f1b2c 100755
                              code = 0
                              resp = dict(c_resp)
                              resp["dispatch_mode"] = "followup"
-@@ -2583,23 +2583,24 @@ def cmd_run(args) -> int:
+@@ -2587,23 +2587,24 @@ def cmd_run(args) -> int:
                          else:
                              if c_resp.get("timeout"):
                                  code = 13
@@ -2423,7 +2490,7 @@ index 9ab44c1..31f1b2c 100755
                              resp = {"ok": False, "code": code, "error": err_f, "conv_id": target_conv_id}
      else:
          pool_busy_retries = 0
-@@ -2609,20 +2610,20 @@ def cmd_run(args) -> int:
+@@ -2613,20 +2614,20 @@ def cmd_run(args) -> int:
          while True:
              if (pool_busy_retries > 0 or redispatch_count > 0) and gemini_was_running and not get_gemini_app_pids():
                  code = 13
@@ -2448,7 +2515,7 @@ index 9ab44c1..31f1b2c 100755
                      break
                  if dispatch_enter_ts is None:
                      dispatch_enter_ts = time.time()
-@@ -2639,7 +2640,7 @@ def cmd_run(args) -> int:
+@@ -2643,7 +2644,7 @@ def cmd_run(args) -> int:
                      pref_candidates = []
                      excl_candidates = sorted(set(excl_candidates) | set(pool.get("conversations", {}).keys()) | local_excluded_convs)
  
@@ -2457,7 +2524,7 @@ index 9ab44c1..31f1b2c 100755
              prechecked_bad: set[str] = set()
              if not force_new_conv and pref_candidates:
                  checks_done = 0
-@@ -2658,16 +2659,16 @@ def cmd_run(args) -> int:
+@@ -2662,16 +2663,16 @@ def cmd_run(args) -> int:
                          chk_code, chk_data = run_helper_json(["conv-status", "--conv-id", cid], timeout_sec=chk_timeout)
                          if chk_data.get("timeout"):
                              prechecked_bad.add(cid)
@@ -2477,7 +2544,7 @@ index 9ab44c1..31f1b2c 100755
                          elif chk_code == 0 and chk_data.get("ok") and chk_data.get("conv_found"):
                              if chk_data.get("needs_attention"):
                                  prechecked_bad.add(cid)
-@@ -2677,10 +2678,10 @@ def cmd_run(args) -> int:
+@@ -2681,10 +2682,10 @@ def cmd_run(args) -> int:
                                      entry["last_done"] = False
                                      entry["last_outcome"] = "needs_attention"
                                      save_pool(p_now)
@@ -2490,7 +2557,7 @@ index 9ab44c1..31f1b2c 100755
                              else:
                                  found_healthy = True
                          else:
-@@ -2688,14 +2689,14 @@ def cmd_run(args) -> int:
+@@ -2692,14 +2693,14 @@ def cmd_run(args) -> int:
  
              if time.time() >= dispatch_deadline_ts:
                  code = 13
@@ -2508,7 +2575,7 @@ index 9ab44c1..31f1b2c 100755
                      break
                  pool = load_pool()
                  if reap_dead_pool_leases(pool):
-@@ -2717,7 +2718,7 @@ def cmd_run(args) -> int:
+@@ -2721,7 +2722,7 @@ def cmd_run(args) -> int:
                  rem_dispatch = dispatch_deadline_ts - time.time()
                  if rem_dispatch <= 0:
                      code = 13
@@ -2517,7 +2584,7 @@ index 9ab44c1..31f1b2c 100755
                  else:
                      helper_args = ["dispatch", "--dir", str(project_dir), "--prompt", prompt, "--skip-post-wait"]
                      if mount_dir:
-@@ -2742,7 +2743,7 @@ def cmd_run(args) -> int:
+@@ -2746,7 +2747,7 @@ def cmd_run(args) -> int:
                              state["model_tier"] = str(resp.get("model_tier"))
                              state["model_readable"] = bool(resp.get("model_readable", True))
                              if resp.get("model_changed"):
@@ -2526,7 +2593,7 @@ index 9ab44c1..31f1b2c 100755
                          cid = resp.get("conv_id") or ""
                          actual_mount_now = os.path.realpath(resp.get("mount_dir") or mount_dir or str(project_dir))
                          if cid:
-@@ -2788,21 +2789,21 @@ def cmd_run(args) -> int:
+@@ -2792,21 +2793,21 @@ def cmd_run(args) -> int:
                                      dirty_pool = True
                              if dirty_pool:
                                  save_pool(pool)
@@ -2552,7 +2619,7 @@ index 9ab44c1..31f1b2c 100755
                  )
                  continue
              if code == 13 and resp.get("pool_all_busy") and time.time() < dispatch_deadline_ts:
-@@ -2815,16 +2816,16 @@ def cmd_run(args) -> int:
+@@ -2819,16 +2820,16 @@ def cmd_run(args) -> int:
                          "code": 13,
                          "pool_all_busy": True,
                          "error": (
@@ -2574,7 +2641,7 @@ index 9ab44c1..31f1b2c 100755
                  )
                  wait_until = time.monotonic() + wait_sec
                  app_closed_during_wait = False
-@@ -2834,17 +2835,17 @@ def cmd_run(args) -> int:
+@@ -2838,17 +2839,17 @@ def cmd_run(args) -> int:
                          break
                      time.sleep(min(0.5, max(0.0, wait_until - time.monotonic())))
                  if app_closed_during_wait or (gemini_was_running and not get_gemini_app_pids()):
@@ -2595,7 +2662,7 @@ index 9ab44c1..31f1b2c 100755
          state["status"] = "failed"
          state["app_state"] = "failed"
          state["app_checked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
-@@ -2853,7 +2854,7 @@ def cmd_run(args) -> int:
+@@ -2857,7 +2858,7 @@ def cmd_run(args) -> int:
          state["redispatch_count"] = redispatch_count
          state["elapsed_sec"] = round(time.time() - started_ts, 2)
          save_state(state_file, state)
@@ -2604,7 +2671,7 @@ index 9ab44c1..31f1b2c 100755
          return state["exit_code"]
  
      fg_sec = float(resp.get("foreground_sec", 0.0) or 0.0)
-@@ -2903,16 +2904,16 @@ def cmd_run(args) -> int:
+@@ -2907,16 +2908,16 @@ def cmd_run(args) -> int:
          state["restore_sec"] = restore_sec
      save_state(state_file, state)
  
@@ -2626,7 +2693,7 @@ index 9ab44c1..31f1b2c 100755
      )
  
      backup_check_sec = get_backup_check_interval_sec()
-@@ -2928,12 +2929,12 @@ def cmd_run(args) -> int:
+@@ -2932,12 +2933,12 @@ def cmd_run(args) -> int:
      lock_busy_alert_sec = get_lock_busy_alert_sec()
      continue_count = 0
      no_progress_continue_count = 0
@@ -2643,7 +2710,7 @@ index 9ab44c1..31f1b2c 100755
      active_conv_id = leased_conv_id or resp.get("conv_id") or ""
      steer_file_raw = (getattr(args, "steer_file", None) or os.environ.get("GEMINI_APP_STEER_FILE", "")).strip()
      steer_file = Path(steer_file_raw) if steer_file_raw else None
-@@ -2982,13 +2983,13 @@ def cmd_run(args) -> int:
+@@ -2986,13 +2987,13 @@ def cmd_run(args) -> int:
                                      touch_alive_file(task_dir)
                                      state["app_state"] = "working"
                                      save_state(state_file, state)
@@ -2660,7 +2727,7 @@ index 9ab44c1..31f1b2c 100755
                      lease_last_done = True
                      lease_last_outcome = "done"
                      elapsed = round(time.time() - started_ts, 2)
-@@ -3005,7 +3006,7 @@ def cmd_run(args) -> int:
+@@ -3009,7 +3010,7 @@ def cmd_run(args) -> int:
                      state["extended"] = extended_count
                      state["quality_followups"] = quality_followup_count
                      save_state(state_file, state)
@@ -2669,7 +2736,7 @@ index 9ab44c1..31f1b2c 100755
                      print(str(result_path))
                      return 0
  
-@@ -3032,9 +3033,9 @@ def cmd_run(args) -> int:
+@@ -3036,9 +3037,9 @@ def cmd_run(args) -> int:
                          state["app_checked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
                          touch_alive_file(task_dir)
                          save_state(state_file, state)
@@ -2681,7 +2748,7 @@ index 9ab44c1..31f1b2c 100755
  
              now = time.time()
              if now >= deadline_ts:
-@@ -3048,7 +3049,7 @@ def cmd_run(args) -> int:
+@@ -3052,7 +3053,7 @@ def cmd_run(args) -> int:
                  result_recent = last_result_grow_ts > 0.0 and (now - last_result_grow_ts) <= extend_active_window_sec
                  file_at = read_json(Path(activity_file)).get("at", 0) if activity_file else 0
                  files_recent = file_at >= started_ts and (now - file_at) <= extend_active_window_sec
@@ -2690,7 +2757,7 @@ index 9ab44c1..31f1b2c 100755
                  if (alive_recent or result_recent or files_recent) and deadline_ts < max_deadline_ts - 1e-6:
                      deadline_ts = min(max_deadline_ts, deadline_ts + extend_step_sec)
                      extended_count += 1
-@@ -3056,15 +3057,15 @@ def cmd_run(args) -> int:
+@@ -3060,15 +3061,15 @@ def cmd_run(args) -> int:
                      state["deadline_ts"] = deadline_ts
                      save_state(state_file, state)
                      eprint(
@@ -2709,7 +2776,7 @@ index 9ab44c1..31f1b2c 100755
                  state["status"] = "timeout"
                  if state.get("app_state") != "lost":
                      state["app_state"] = "failed"
-@@ -3079,9 +3080,9 @@ def cmd_run(args) -> int:
+@@ -3083,9 +3084,9 @@ def cmd_run(args) -> int:
                  state["elapsed_sec"] = elapsed
                  state["generate_seconds"] = elapsed
                  save_state(state_file, state)
@@ -2722,7 +2789,7 @@ index 9ab44c1..31f1b2c 100755
                  return 124
  
              if now - last_backup_check_ts >= backup_check_sec:
-@@ -3091,7 +3092,7 @@ def cmd_run(args) -> int:
+@@ -3095,7 +3096,7 @@ def cmd_run(args) -> int:
                      state["backup_skipped"] = True
                      state["backup_skipped_count"] = int(state.get("backup_skipped_count", 0)) + 1
                      save_state(state_file, state)
@@ -2731,7 +2798,7 @@ index 9ab44c1..31f1b2c 100755
  
              if active_conv_id and now - last_continue_check_ts >= continue_check_sec:
                  last_continue_check_ts = now
-@@ -3148,8 +3149,8 @@ def cmd_run(args) -> int:
+@@ -3152,8 +3153,8 @@ def cmd_run(args) -> int:
                          state["elapsed_sec"] = round(now - started_ts, 2)
                          lease_last_outcome = "lost"
                          eprint(
@@ -2742,7 +2809,7 @@ index 9ab44c1..31f1b2c 100755
                          )
                          save_state(state_file, state)
                          return EXIT_CODE_CONV_LOST
-@@ -3164,7 +3165,7 @@ def cmd_run(args) -> int:
+@@ -3168,7 +3169,7 @@ def cmd_run(args) -> int:
                              no_progress_continue_count = 0
                      state["continue_count"] = continue_count
                      if chk_data.get("tool_allowed"):
@@ -2751,7 +2818,7 @@ index 9ab44c1..31f1b2c 100755
                          if no_progress_continue_count > 0:
                              no_progress_continue_count = 0
                          last_progress_file_activity = max(last_progress_file_activity, latest_file_activity)
-@@ -3180,8 +3181,8 @@ def cmd_run(args) -> int:
+@@ -3184,8 +3185,8 @@ def cmd_run(args) -> int:
                              needs_attention_since = now
                              state["needs_attention_since"] = checked_iso
                              eprint(
@@ -2762,7 +2829,7 @@ index 9ab44c1..31f1b2c 100755
                              )
                          done_now, _ = check_result_done(result_path)
                          if done_now:
-@@ -3192,7 +3193,7 @@ def cmd_run(args) -> int:
+@@ -3196,7 +3197,7 @@ def cmd_run(args) -> int:
                              lease_last_outcome = "needs_attention"
                              state["stop_verified"] = stop_active_conversation(active_conv_id)
                              elapsed = round(now - started_ts, 2)
@@ -2771,7 +2838,7 @@ index 9ab44c1..31f1b2c 100755
                              state["status"] = "failed"
                              state["app_state"] = "needs_attention"
                              state["finished_at"] = checked_iso
-@@ -3200,7 +3201,7 @@ def cmd_run(args) -> int:
+@@ -3204,7 +3205,7 @@ def cmd_run(args) -> int:
                              state["exit_code"] = EXIT_CODE_NEEDS_ATTENTION
                              state["elapsed_sec"] = elapsed
                              save_state(state_file, state)
@@ -2780,7 +2847,7 @@ index 9ab44c1..31f1b2c 100755
                              return EXIT_CODE_NEEDS_ATTENTION
                          save_state(state_file, state)
                      elif chk_data.get("in_progress"):
-@@ -3224,7 +3225,7 @@ def cmd_run(args) -> int:
+@@ -3228,7 +3229,7 @@ def cmd_run(args) -> int:
                              save_state(state_file, state)
                              continue
                          if files_moved:
@@ -2789,7 +2856,7 @@ index 9ab44c1..31f1b2c 100755
                              state["app_state"] = "working"
                              save_state(state_file, state)
                              continue
-@@ -3265,11 +3266,11 @@ def cmd_run(args) -> int:
+@@ -3269,11 +3270,11 @@ def cmd_run(args) -> int:
                                  save_state(state_file, state)
                                  last_continue_check_ts = time.time()
                                  eprint(
@@ -2804,7 +2871,7 @@ index 9ab44c1..31f1b2c 100755
                                  continue_send_fail_count = 0
                                  continue_count += 1
                                  no_progress_continue_count += 1
-@@ -3284,19 +3285,19 @@ def cmd_run(args) -> int:
+@@ -3288,19 +3289,19 @@ def cmd_run(args) -> int:
                                  save_state(state_file, state)
                                  last_continue_check_ts = time.time()
                                  eprint(
@@ -2829,7 +2896,7 @@ index 9ab44c1..31f1b2c 100755
                                  )
                                  if continue_send_fail_count >= MAX_CONTINUE_SEND_FAILS:
                                      if redispatch_count < MAX_REDISPATCH_NEW_CONV:
-@@ -3335,15 +3336,15 @@ def cmd_run(args) -> int:
+@@ -3339,15 +3340,15 @@ def cmd_run(args) -> int:
                                              save_state(state_file, state)
                                              last_continue_check_ts = time.time()
                                              eprint(
@@ -2849,7 +2916,7 @@ index 9ab44c1..31f1b2c 100755
                                              )
                                              lease_last_done = False
                                              lease_last_outcome = "failed"
-@@ -3355,14 +3356,14 @@ def cmd_run(args) -> int:
+@@ -3359,14 +3360,14 @@ def cmd_run(args) -> int:
                                              state["redispatch_count"] = redispatch_count
                                              state["elapsed_sec"] = elapsed
                                              save_state(state_file, state)
@@ -2867,7 +2934,7 @@ index 9ab44c1..31f1b2c 100755
                                          )
                                          lease_last_done = False
                                          lease_last_outcome = "continue_exhausted"
-@@ -3375,7 +3376,7 @@ def cmd_run(args) -> int:
+@@ -3379,7 +3380,7 @@ def cmd_run(args) -> int:
                                          state["redispatch_count"] = redispatch_count
                                          state["elapsed_sec"] = elapsed
                                          save_state(state_file, state)
@@ -2876,7 +2943,7 @@ index 9ab44c1..31f1b2c 100755
                                          return exit_code
                          else:
                              final_chk_ok, final_chk_data = try_check_conv_status_nonblocking(active_conv_id, allow_tool=True)
-@@ -3388,7 +3389,7 @@ def cmd_run(args) -> int:
+@@ -3392,7 +3393,7 @@ def cmd_run(args) -> int:
                                      touch_alive_file(task_dir, time.time())
                                      save_state(state_file, state)
                                      eprint(
@@ -2885,7 +2952,7 @@ index 9ab44c1..31f1b2c 100755
                                      )
                                      continue
                                  if final_chk_data.get("needs_attention"):
-@@ -3403,9 +3404,9 @@ def cmd_run(args) -> int:
+@@ -3407,9 +3408,9 @@ def cmd_run(args) -> int:
                              lease_last_outcome = "continue_exhausted"
                              elapsed = round(time.time() - started_ts, 2)
                              reason = (
@@ -2898,7 +2965,7 @@ index 9ab44c1..31f1b2c 100755
                              )
                              state["status"] = "failed"
                              state["app_state"] = "failed"
-@@ -3417,9 +3418,9 @@ def cmd_run(args) -> int:
+@@ -3421,9 +3422,9 @@ def cmd_run(args) -> int:
                              state["redispatch_count"] = redispatch_count
                              state["elapsed_sec"] = elapsed
                              save_state(state_file, state)
@@ -2911,7 +2978,7 @@ index 9ab44c1..31f1b2c 100755
                              return EXIT_CODE_CONTINUE_EXHAUSTED
  
              sleep_for = min(poll_sec, max(0.2, deadline_ts - now))
-@@ -3431,32 +3432,32 @@ def cmd_run(args) -> int:
+@@ -3435,32 +3436,32 @@ def cmd_run(args) -> int:
  def build_parser() -> argparse.ArgumentParser:
      p = argparse.ArgumentParser(
          prog="gemini-app-run",
@@ -2964,7 +3031,7 @@ index 9ab44c1..31f1b2c 100755
      return p
  
  
-@@ -3489,7 +3490,7 @@ def main() -> int:
+@@ -3493,7 +3494,7 @@ def main() -> int:
      if args.command == "rename-conv":
          title = (args.title or args.conv_title or "").strip()[:MAX_CONV_TITLE_CHARS]
          if not args.conv_id or not title:
@@ -2973,7 +3040,7 @@ index 9ab44c1..31f1b2c 100755
          with fair_lock("rename-conv", LOCK_PRIORITY_LOW):
              r_code, r_resp = run_helper_json(["rename-conv", "--conv-id", args.conv_id, "--title", title], timeout_sec=RENAME_HELPER_TIMEOUT_SEC)
          print(json.dumps(r_resp, ensure_ascii=False))
-@@ -3500,13 +3501,13 @@ def main() -> int:
+@@ -3504,13 +3505,13 @@ def main() -> int:
          return 0 if info.get("model_readable") else 1
      if args.command == "conv-activity":
          if not args.conv_id:

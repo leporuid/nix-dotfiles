@@ -1,36 +1,36 @@
+# ==========================================
+# Glass-Light (Light Mode — Claude Palette)
+# ==========================================
+
 # Background & Foreground
 background = #E3D5EE
-foreground = #1F0A2E
+foreground = #1E142B
 
 # ANSI Normal (0-7)
-palette = 0=#141413
-palette = 1=#A33E20
-palette = 2=#455B2E
-palette = 3=#9C4A2B
-palette = 4=#2B5B8C
-palette = 5=#5B1096
-palette = 6=#703E58
-palette = 7=#35263D
+palette = 0=#1E142B
+palette = 1=#C2415E
+palette = 2=#2E7D5B
+palette = 3=#A6681B
+palette = 4=#2E5EA8
+palette = 5=#8E35B8
+palette = 6=#1E7885
+palette = 7=#6A5D7B
 
 # ANSI Bright (8-15)
-palette = 8=#4F3E5C
-palette = 9=#B84A27
-palette = 10=#556E39
-palette = 11=#1F0A2E
-palette = 12=#3D6FA3
-palette = 13=#9E1185
-palette = 14=#7E4B68
-palette = 15=#260D35
+palette = 8=#7B6D8D
+palette = 9=#D95C78
+palette = 10=#3E9970
+palette = 11=#C27D24
+palette = 12=#4A78C2
+palette = 13=#A84ED4
+palette = 14=#2B92A1
+palette = 15=#1E142B
 
 # Cursor
 cursor-color = #D97757
-cursor-text = #E3D5EE
+cursor-text = #FAF9F5
 cursor-style = underline
 
 # Selection
-selection-background = #8F6A9A
-selection-foreground = #FFFFFF
-
-# Appearance
-background-opacity = 1.0
-window-padding-color = extend
+selection-background = #CDB4E0
+selection-foreground = #1E142B

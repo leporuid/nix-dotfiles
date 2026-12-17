@@ -37,5 +37,6 @@ pkgs.stdenvNoCC.mkDerivation {
     homepage = "https://github.com/werewolf004/onemin-mcp";
     license = pkgs.lib.licenses.mit;
     mainProgram = "onemin-mcp";
+    platforms = pkgs.lib.platforms.unix;
   };
 }

@@ -54,6 +54,8 @@ in
       "net.core.rmem_max" = 16777216;
     };
 
+    tmp.cleanOnBoot = true;
+
     initrd.systemd.contents."/etc/terminfo/l/linux".source = lib.mkForce (
       pkgs.runCommand "initrd-terminfo-linux" { } ''
         if [ -f "${pkgs.ncurses}/share/terminfo/l/linux" ]; then
@@ -133,6 +135,13 @@ in
           RestartSec = "10s";
           StateDirectory = "iroh-ssh";
           WorkingDirectory = "/var/lib/iroh-ssh";
+          PrivateTmp = true;
+          NoNewPrivileges = true;
+          ProtectHome = true;
+          ProtectSystem = "strict";
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectControlGroups = true;
         };
       };
     };
@@ -176,14 +185,7 @@ in
       enable = true;
       checkReversePath = "loose";
 
-      allowedTCPPorts = [
-        22
-        80
-        443
-        8090
-      ];
-
-      allowedUDPPorts = [ 41641 ];
+      allowedTCPPorts = [ 22 ];
       trustedInterfaces = [ "tailscale0" ];
     };
   };
@@ -240,7 +242,7 @@ in
       settings = {
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
-        PermitRootLogin = "prohibit-password";
+        PermitRootLogin = "no";
         ClientAliveInterval = 60;
         ClientAliveCountMax = 3;
         X11Forwarding = false;
@@ -294,19 +296,6 @@ in
       extraConfig = ''
         Defaults env_keep += "SSH_AUTH_SOCK"
       '';
-
-      extraRules = [
-        {
-          users = [ vars.username ];
-
-          commands = [
-            {
-              command = "ALL";
-              options = [ "NOPASSWD" ];
-            }
-          ];
-        }
-      ];
     };
   };
 
@@ -466,8 +455,10 @@ in
   };
 
   system = {
+    # Disabled because flake evaluation requires SSH access to private nix-secrets,
+    # which fails during unattended 04:20 systemd runs.
     autoUpgrade = {
-      enable = true;
+      enable = false;
       flake = "github:leporuid/nix-dotfiles";
       dates = "04:20";
       randomizedDelaySec = "45min";
@@ -475,7 +466,7 @@ in
       operation = "switch";
     };
 
-    stateVersion = "26.11";
+    stateVersion = "25.05";
   };
 
   determinate.enable = true;

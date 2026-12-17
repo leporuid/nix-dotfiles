@@ -3,7 +3,7 @@
 # ==========================================
 
 # Background & Foreground
-background = #E8E6DC
+background = #260D35
 foreground = #260D35
 
 # ANSI Normal (0-7)

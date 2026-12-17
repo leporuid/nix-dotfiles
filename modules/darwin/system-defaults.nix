@@ -153,7 +153,7 @@ in
           _uid=$(id -u ${lib.escapeShellArg config.system.primaryUser})
           if [ -n "$_uid" ]; then
             # Tolerate failure: activateSettings is best-effort post-activation.
-            launchctl asuser "$_uid" sudo --user=${lib.escapeShellArg config.system.primaryUser} -- \
+            launchctl asuser "$_uid" \
               /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || echo "activateSettings: failed" >&2
           fi
         '';
