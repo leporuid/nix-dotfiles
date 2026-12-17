@@ -203,15 +203,7 @@ in
           ShowDayOfWeek = true;
         };
 
-        trackpad = {
-          Clicking = true;
-          Dragging = true;
-          TrackpadFourFingerHorizSwipeGesture = 2;
-          TrackpadFourFingerVertSwipeGesture = 2;
-          TrackpadPinch = true;
-          TrackpadRotate = true;
-          TrackpadThreeFingerTapGesture = 2;
-        };
+        # Trackpad settings are intentionally omitted here (managed by BetterTouchTool).
 
         screencapture = {
           disable-shadow = true;
@@ -235,7 +227,6 @@ in
           InitialKeyRepeat = 15;
           KeyRepeat = 2;
           "com.apple.sound.beep.feedback" = 0;
-          "com.apple.trackpad.scaling" = 3.0;
         };
 
         CustomUserPreferences = {
