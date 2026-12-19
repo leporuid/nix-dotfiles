@@ -48,7 +48,6 @@ pkgs.mkShellNoCC {
     ];
 
   shellHook = ''
-    ${pre-commit-check.shellHook}
     export IN_NIX_CONFIG_DEVSHELL=1
   '';
 }
