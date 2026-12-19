@@ -34,9 +34,11 @@ assert lib.assertMsg (inputs ? nix-secrets) "hosts/MacBook-Pro: inputs.nix-secre
     shell = pkgs.zsh;
   };
   my.darwin = {
+    git-signing.enable = true;
     muse-bridge.enable = true;
     muse-ssh.enable = true;
   };
+  hjem.users.${vars.username}.my.programs.git.signing.enable = true;
   services.openssh.enable = true;
   # Use a dedicated builder SSH key instead of the host SSH key.
   determinateNix.customSettings.builders = "ssh-ng://${vars.username}@nixos aarch64-linux /etc/nix/builder_ed25519 4 1 big-parallel,benchmark -";
