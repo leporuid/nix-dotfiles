@@ -4,7 +4,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 
 ## Master Boundaries & Precedence
 
-- **Orchestration & Model Routing**: `@socratic` governs `~/Developer` grounding, multimodal checks, pre-build zero-TODO planning, and Hydrogen-First tiered model routing.
+- **Orchestration & Model Routing**: `@socratic` governs `~/Developer` grounding, multimodal checks, pre-build zero-TODO planning, and Helium-First tiered model routing.
 - **Advisory Evaluation & Triage**: `@get-more-perspectives` handles multi-role trade-off reviews, value/viability evaluations, and batch request triage.
 - **Verification & Repo Guardrails**: `@nix-dotfiles-workflow` (`nix fmt`, `nix flake check`, `pedantix`, `flake.lock` ban, Hjem invariants) takes strict precedence over `@check` and `@health`.
 - **Teaching vs. Engineering**: English pedagogy, student cohort isolation, and Miller exam crafting go to `@plato`; forensic student language diagnostics, 4-quadrant error tracking, and portfolio alignment go to `@ludus`; universal junior high CAP error tracking and student-neutral remediation matrices go to `@cap-error-pattern-tracker`; Campbell Biology mechanisms and ST transfer exam coaching go to `@campbell-bio-st-coach`; sound-to-form and syllable decoding go to `@phoneme-syllable-decoder`.
@@ -30,7 +30,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 
 | Trigger | Skill |
 | :--- | :--- |
-| Any `~/Developer` task start, system architecture, zero-placeholder pre-build plan (`TODO`/`TBD` ban), Simplicity Gate, or Neon/Carbon vs. Hydrogen routing | `skills/socratic/SKILL.md` |
+| Any `~/Developer` task start, system architecture, zero-placeholder pre-build plan (`TODO`/`TBD` ban), Simplicity Gate, or Neon/Carbon vs. Helium routing | `skills/socratic/SKILL.md` |
 | "Is this worth doing?", product/feature viability verdict, batch request triage table, or 5+2 expert panel stress-test | `skills/get-more-perspectives/SKILL.md` |
 
 ### Domain Implementation (Dispatched via `@socratic`)
@@ -69,9 +69,9 @@ flowchart TD
     Start(["User Request"]) --> P0["Phase 0: Ground and Route (@socratic)"]
 
     P0 -->|"Visual / Icon / UI Craft"| V1["Draft Prompt and Material Constraints"]
-    P0 -->|"Multi-file Arch or Spec"| A1["Phase 1: Deep Spec (@socratic, Hydrogen Default)"]
+    P0 -->|"Multi-file Arch or Spec"| A1["Phase 1: Deep Spec (@socratic, Helium Default)"]
     P0 -->|"Bug / Regression / Crash"| H1["@hunt: 5-Step Evidence Ladder"]
-    P0 -->|"Isolated Single-file Edit"| B2["Direct Implement (Gemini 4 Hydrogen)"]
+    P0 -->|"Isolated Single-file Edit"| B2["Direct Implement (Gemini 4 Helium)"]
     P0 -->|"Explicit Rex (Session/Pane/Host)"| Rex["@rex: Manage Rex Session, Tabs, and Panes"]
     P0 -->|"Explicit Herdr and HERDR_ENV=1"| Herdr["@herdr: Coordinate Read-Only Review Pane (copilot-cli)"]
     P0 -->|"Pedagogy / Student Review"| T1["@plato: Lock Cohort and Scope"] --> T2["@ludus: Diagnose Output"]
@@ -127,14 +127,15 @@ flowchart TD
 
 - **Muse VM (3B tokens)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
 - **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss` with `system_instructions`) and multimedia (`draw`/`tts`/`lyria`) over Helium CDP (port `9223`) after research, saving `agy` and `dapp` quota.
-- **Local `agy` / `/swarm`**: Single-agent `agy` defaults to **Hydrogen-First** (`Gemini 4 Hydrogen (Low)`) across Phase 0, Phase 1, Phase 2, `@hunt`, and `@check`, escalating to Tier 1/Tier 2 only on risk, coupling, or failure thresholds below. For `/swarm`, workers run on the coordinator's model (pinned to `low` tier for multi-Claude).
+- **Local `agy` / `/swarm`**: Single-agent `agy` defaults to **Helium-First** (`Gemini 4 Helium (Low)`) across Phase 0, Phase 1, Phase 2, `@hunt`, and `@check`, escalating to Tier 1/Tier 2 only on risk, coupling, or failure thresholds below. For `/swarm`, workers run on the coordinator's model (pinned to `low` tier for multi-Claude).
 - **`gemini-app` (`dapp`)**: Standalone queries/lookup, research, or fallback implementation when Claude quota is exhausted.
 
-## Model Routing & MCP Boundaries (Hydrogen-First Single-Agent & Swarm)
+## Model Routing & MCP Boundaries (Helium-First Single-Agent & Swarm)
 
 - **Tiered Model Policy** (escalate by risk/coupling/failure, never unconditionally by Phase or file count alone):
-  - **Tier 0 — Default (`Gemini 4 Hydrogen (Low)`)**: Default for **Phase 0** (reconnaissance, Context Pack, routing), **Phase 1** (bounded architecture, cross-file consistency, Mermaid/state machine, interface/contract, local spec freeze, Simplicity Gate), **Phase 2** (single-file & bounded multi-file implementation, small-step verification), general **`@hunt`** (initial RCA & evidence), and general **`@check`** (Diff Audit, Scope Drift, norm checks).
-  - **Tier 1 — Intermediate Escalation (`Gemini 4 Neon (Low)` / `Claude Sonnet 5.5 (Medium)`)**: Trigger only when (1) 3+ mutually exclusive architectural trade-offs cannot be resolved by local splitting/verification, (2) cross-module/platform/layer dependencies exceed Hydrogen Low reliability, (3) complex schemas/type contracts/eval order/error propagation chains, (4) `>8` tightly coupled files requiring simultaneous cross-file invariants (`>8 files` is a warning, not an automatic trigger if splittable; `<8 files` can still escalate if high-risk), or (5) Hydrogen Low explicitly identifies inability to complete reliably.
+  - **Tier 0 — Default (`Gemini 4 Helium (Low)`)**: Default for **Phase 0** (reconnaissance, Context Pack, routing), **Phase 1** (bounded architecture, cross-file consistency, Mermaid/state machine, interface/contract, local spec freeze, Simplicity Gate), **Phase 2** (single-file & bounded multi-file implementation, small-step verification), general **`@hunt`** (initial RCA & evidence), and general **`@check`** (Diff Audit, Scope Drift, norm checks).
+  - **Transitional Fallback (`Gemini 4 Hydrogen (Low)`)**: Temporary compatibility fallback only (no longer the primary Tier 0 default; deprecation tracked, no upstream retirement date claimed). Keep app/UI availability distinct from API/provider availability. If unavailable, fail closed or use an explicitly configured supported fallback—never silently route to an unverified model.
+  - **Tier 1 — Intermediate Escalation (`Gemini 4 Neon (Low)` / `Claude Sonnet 5.5 (Medium)`)**: Trigger only when (1) 3+ mutually exclusive architectural trade-offs cannot be resolved by local splitting/verification, (2) cross-module/platform/layer dependencies exceed Helium Low reliability, (3) complex schemas/type contracts/eval order/error propagation chains, (4) `>8` tightly coupled files requiring simultaneous cross-file invariants (`>8 files` is a warning, not an automatic trigger if splittable; `<8 files` can still escalate if high-risk), or (5) Helium Low explicitly identifies inability to complete reliably.
   - **Tier 2 — High-Risk / Failure Escalation (`Gemini 4 Carbon` / `Claude Opus 5.5`)**: Mandatory for (1) high-risk/irreversible architectures, (2) `red-tape` DAG / Manifest v3 / high-coupling dependency graphs, (3) NixOS remote host lockout surfaces (SSH, Tailscale, firewall, Fail2ban, disk), (4) complex multi-platform Nix eval/lazy merge/error chains, or (5) **2nd consecutive failure** on the same Failure Target.
 - **External Tool Limits (`TOOL LIMITED`)**: Report missing tools/permissions as `TOOL LIMITED` instead of escalating models: `@herdr` (`HERDR_ENV != 1`), `@rex` (Rex server/session unavailable), `@studio-relay` (Helium CDP `:9223` unavailable), `@gemini-app` (folder/Accessibility permissions), Muse VM (SSH/wrapper unavailable), `onemin-mcp` (connection/credits unavailable), or missing build/signing/deploy environments.
 - **`onemin-mcp` Boundary**: `/swarm` workers do **not** inherit main-session MCP servers. All `onemin-mcp` calls (`onemin_chat`, `onemin_compare`, `onemin_batch`) must be executed by the main-session coordinator, never delegated to workers. Never silently fall back to an unagreed model (e.g., `gpt-4o-mini`) on quota/credit limits—ask the user first.

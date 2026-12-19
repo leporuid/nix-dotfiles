@@ -24,11 +24,12 @@ Single master orchestrator for `~/Developer` and cloud technical discussions—c
   - Verify the plan beats the minimal brute-force path on risk, rollback simplicity, or latency; map defensive layers to named failure modes; explicitly flag plans touching >8 files or adding >1 new service; draw an ASCII flow diagram if >3 components exchange data.
 - **Direct Execution**: For verified surgical fixes or formatting (`nix fmt`), execute swiftly without elaboration.
 
-## 3. Hydrogen-First Tiered Model Policy
+## 3. Helium-First Tiered Model Policy
 
 Follow the SSOT model routing policy in `config/llms/skills/RESOLVER.md` (proactively recommend `/model <model-name>` only when escalation thresholds trigger):
 
-- **Tier 0 — Default (`Gemini 4 Hydrogen (Low)`)**: Default for **Phase 0** (scout & Context Pack), **Phase 1** (bounded planning, cross-file consistency, Mermaid/state machine, local spec freeze), and **Phase 2** (small-step implementation, local verification, diff review).
+- **Tier 0 — Default (`Gemini 4 Helium (Low)`)**: Default for **Phase 0** (scout & Context Pack), **Phase 1** (bounded planning, cross-file consistency, Mermaid/state machine, local spec freeze), and **Phase 2** (small-step implementation, local verification, diff review).
+- **Transitional Fallback (`Gemini 4 Hydrogen (Low)`)**: Temporary compatibility fallback only; fail closed or use an explicitly configured supported fallback if unavailable.
 - **Tier 1 — Intermediate Escalation (`Gemini 4 Neon (Low)` / `Claude Sonnet 5.5 (Medium)`)**: Conditional escalation for 3+ irreconcilable architectural trade-offs, cross-layer/platform dependency chains, complex schemas/eval order, or `>8` tightly coupled unsplittable files (`>8 files` alone does not force escalation).
 - **Tier 2 — High-Risk / Failure Escalation (`Gemini 4 Carbon` / `Claude Opus 5.5`)**: Escalate strictly for `red-tape` DAG / Manifest v3, NixOS lockout configs, irreversible architectures, or on the **2nd consecutive failure** of the same Failure Target (3rd failure = Hard Stop + `@hunt` Handoff; model switches never reset failure counts, and missing tools/permissions report `TOOL LIMITED`).
 
