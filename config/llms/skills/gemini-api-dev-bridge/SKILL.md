@@ -23,10 +23,10 @@ Bridges the installed `gemini-api` plugin (`/Users/leporuid/.gemini/config/plugi
    - JS/TS: `@google/genai >= 3.2.0` (`npm install @google/genai`).
    - **Never use** deprecated `google-generativeai` (Python) or `@google/generative-ai` (JS/TS).
 
-2. **Current Dev Models (Never Use `gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`)**:
+2. **Current API SDK Models (Application/API Workloads Only; Never Use `gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`)**:
    - `gemini-4-carbon`: frontier coding, proofs, and security auditing (1M context).
    - `gemini-4-argon`: interactive coding, research, and fast production loops.
-   - `gemini-4-hydrogen`: default balanced model for agentic/dev tasks.
+   - `gemini-4-hydrogen`: balanced API model for application/API-level agentic and dev workloads (not an agent-harness or `RESOLVER.md` routing default; `RESOLVER.md` Helium-First policy governs local agent task routing).
    - `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite`: high-throughput / lightweight checks.
    - `gemini-decision-1`: calibrated `noul` (yes/no), `choice`, and `score` classifiers (`v1beta`, `client.decisions.create` / `ai.decisions.create`, 0 output tokens).
    - `gemini-3.8-live` / `gemini-3.8-live-extended-thinking`: bidirectional WebSocket streaming (`behavior: "NON_BLOCKING"`, `interaction_status` tracking).
