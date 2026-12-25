@@ -7,6 +7,8 @@ description: Cross-harness development bridge for Google Gemini API SDKs (Python
 Bridges the installed `gemini-api` plugin (`/Users/leporuid/.gemini/config/plugins/gemini-api`) to all agent harnesses (`~/.agents/skills`, `~/.claude/skills`, `~/.gemini/skills`) strictly for **software and Nix development workflows**.
 
 > **Plugin Deferral Rule**: When running inside Gemini / Antigravity with `plugin:gemini-api` active, consult `gemini-api-dev`, `gemini-live-api-dev`, and `gemini-api-cli` directly and use `gemini_search_docs` / `gemini_get_doc` MCP tools as the single source of truth — **never** manually scrape `aistudio.google.com` URLs when MCP tools are present.
+>
+> **Scope & Routing Boundary**: Keep three layers strictly distinct: (1) **API SDK model identifiers and API capabilities** (application/SDK code covered here), (2) **agent harness routing defaults**, and (3) **Resolver/Socratic model-routing policy** (`RESOLVER.md` Helium-First tiered routing). API model catalogues and agent routing policies do not need identical model names. Do not remove or replace API model IDs without authoritative source evidence for their current availability. This Skill does **not** override `RESOLVER.md` or the Helium-First task-routing policy.
 
 ## When to Use
 

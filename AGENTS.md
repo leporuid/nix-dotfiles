@@ -124,8 +124,10 @@ This repository collects project-specific expectations, tool contracts, and arch
 4. **Strict English Code Comments**:
    - All code comments (`#`, `//`, `/* */`) across all Nix expressions, shell scripts, and configuration files must strictly be written in English.
    - Conversation responses to the user should be in concise Traditional Chinese (Taiwan usage).
-5. **Session-Level Ambient Authorization & Prompt Suppression**:
-   - Once the user grants permission for an implementation/fix task in a session, treat that grant as ambient approval for routine operations within connected folders (reading files, in-place patches, task-required file additions/deletions, `git add <target-files>`, local evaluations, and commits). Read-only review/audit/diagnose turns remain strictly read-only; `git push`, force actions, host activation (`switch`), and deletions outside the repo always require explicit confirmation.
+5. **Task-Scoped Authorization & Prompt Suppression**:
+   - Precedence order is: (1) explicit current-turn Human authorization > (2) repository-local `AGENTS.md` (may tighten, never silently relax higher-level Human or project-wide safety boundaries) > (3) skill mode (cannot escalate authority or convert a read-only task into a write-authorised task) > (4) `GLOBAL_AGENTS.md` baseline.
+   - Once the Human authorises an implementation/fix task, routine in-repo operations within that task's scope (reading files, in-place patches, task-required file additions/deletions, `git add <target-files>`, and local evaluations) proceed without repeated confirmation prompts.
+   - **Implementation permission does not automatically grant `git commit` permission**: commits require explicit authorisation for the current task/turn or explicit inclusion in a scoped task authorisation. A session-level implementation grant never authorises future or unrelated commits. Read-only review/audit/diagnose turns remain strictly read-only; `git push`, force actions, public releases, host activation (`switch`), and deletions outside the repo always require explicit confirmation.
    - Prefer specialized filesystem tools and git MCP tools over raw shell commands to prevent unnecessary permission prompts.
 6. **Git Hygiene**:
    - Stage only modified target files (`git add <files>`), review `git status --short`, and write concise Conventional Commits.
