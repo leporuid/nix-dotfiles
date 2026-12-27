@@ -13,3 +13,7 @@ config/unifiedql/preferences.json
 .gemini-task/
 .studio/
 config/rex/state/
+
+# Zsh runtime artifacts
+.zsh_history
+.zcompdump*
