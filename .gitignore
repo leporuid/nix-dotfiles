@@ -17,3 +17,8 @@ config/rex/state/
 # Zsh runtime artifacts
 .zsh_history
 .zcompdump*
+
+# External tool-managed skill symlinks
+config/llms/skills/ego-browser
+config/llms/skills/google-agents-cli-*
+config/llms/skills/source-command-gemini-web-off/
