@@ -40,6 +40,7 @@ jobs:
           mapfile -t nix_files < <(git ls-files '*.nix' ':!hosts/nixos/hardware-configuration.nix')
           nix shell --inputs-from . \
             nixpkgs#actionlint \
+            nixpkgs#nixfmt \
             nixpkgs#pedantix \
             -c bash -euo pipefail -c '
               pedantix --check "$@"
@@ -116,15 +117,12 @@ jobs:
           nix eval --raw .#nixosConfigurations.nixos-vm.config.system.build.toplevel.drvPath
           echo
           nix eval --json .#hjemConfigurations.leporuid.manifest >/dev/null
-      - name: Check standalone Hjem manifest matches the generation
+      - name: Check Hjem parity (Darwin eval + Linux build)
         run: |
-          nix shell --inputs-from . nixpkgs#fish nixpkgs#jq -c fish -c '
-            set -gx IN_NIX_CONFIG_DEVSHELL 1
-            source run.fish
-            check-links --user leporuid --host MacBook-Pro --target-root /Users/leporuid
-            check-links --user leporuid --host nixos
-            check-links --user leporuid --host nixos-vm
-          '
+          # Pure-Nix assertions run during evaluation; avoid building an aarch64-darwin derivation on x86_64-linux.
+          nix eval --raw .#checks.aarch64-darwin.hjem-parity.drvPath
+          echo
+          nix build .#checks.x86_64-linux.hjem-parity --no-link
       - name: Run nix flake check (no-build, all-systems eval + x86_64-linux builds)
         run: |
           nix flake check --all-systems --no-build
