@@ -4,7 +4,7 @@
 
 # Background & Foreground
 background = #260D35
-foreground = #260D35
+foreground = #FAF9F5
 
 # ANSI Normal (0-7)
 palette = 0=#141413

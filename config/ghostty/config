@@ -11,7 +11,7 @@ auto-update-channel = tip
 shell-integration-features = no-cursor
 
 # Adaptive dark/light themes (themes/Glass and themes/Glass-Day)
-theme = dark:Glass,light:Glass-Day
+theme = dark:Glass,light:Glass-Light
 
 
 # This file will be linked to the appropriate os-config file depending on the current platform

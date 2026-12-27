@@ -43,7 +43,7 @@ rex.bind("cmd+v", "pane.paste")
 rex.bind("cmd+p", "client.palette.toggle")
 rex.bind("pageup", "client.scroll.pages", { count = -0.5 })
 rex.bind("pagedown", "client.scroll.pages", { count = 0.5 })
-rex.bind("shift+enter", "pane.send_text", { text = "\n" })
+rex.bind("shift+enter", "com.superlogical.terminal.write", { data = "\n" })
 
 -- zellij modes
 for _, m in ipairs({
