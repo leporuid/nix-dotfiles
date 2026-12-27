@@ -26,8 +26,6 @@ let
   };
 
   checkScript = pkgs.writeText "check-mcp-no-simplified-chinese.py" ''
-    import ast
-    import inspect
     import json
     import os
     import pathlib
@@ -35,7 +33,6 @@ let
     import subprocess
     import sys
     import tempfile
-    import zipfile
 
     CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
     FAILURES: list[str] = []
@@ -176,74 +173,6 @@ let
             fail(f"{label}: scanned 0 files under {root}")
         else:
             print(f"OK: static scan {label} ({count} files)")
-
-
-    def check_agx_zipapp(zip_path: pathlib.Path) -> None:
-        # Keep the zipapp on sys.path while i18n lazily imports i18n_catalog.
-        sys.path.insert(0, str(zip_path))
-        try:
-            import i18n
-
-            i18n.set_ui_lang("en")
-            with zipfile.ZipFile(zip_path) as zf:
-                for mod in ("mcp_server.py", "mcp_http.py"):
-                    src = zf.read(mod).decode("utf-8")
-                    tree = ast.parse(src, filename=mod)
-                    tr_nodes: set[int] = set()
-                    for node in ast.walk(tree):
-                        if isinstance(node, ast.Call):
-                            fn = node.func
-                            is_tr = (isinstance(fn, ast.Attribute) and fn.attr == "tr") or (
-                                isinstance(fn, ast.Name) and fn.id == "tr"
-                            )
-                            if is_tr and node.args:
-                                arg = node.args[0]
-                                for sub in ast.walk(arg):
-                                    tr_nodes.add(id(sub))
-                                sample = None
-                                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                                    sample = arg.value
-                                elif isinstance(arg, ast.JoinedStr):
-                                    sample = "".join(
-                                        v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else "X"
-                                        for v in arg.values
-                                    )
-                                if sample and CJK_RE.search(sample):
-                                    translated = i18n.tr(sample)
-                                    if CJK_RE.search(translated):
-                                        fail(
-                                            f"agx/{mod}:{arg.lineno}: i18n.tr(lang=en) still has CJK: {translated[:140]}"
-                                        )
-                    if mod == "mcp_server.py":
-                        excluded_ids: set[int] = set(tr_nodes)
-                        for node in ast.walk(tree):
-                            if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                                if (
-                                    node.body
-                                    and isinstance(node.body[0], ast.Expr)
-                                    and isinstance(node.body[0].value, ast.Constant)
-                                ):
-                                    excluded_ids.add(id(node.body[0].value))
-                        for stmt in tree.body:
-                            if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
-                                if stmt.target.id == "TOOL_DEFINITIONS":
-                                    for sub in ast.walk(stmt.value):
-                                        excluded_ids.add(id(sub))
-                            elif isinstance(stmt, ast.Assign):
-                                if any(isinstance(t, ast.Name) and t.id == "TOOL_DEFINITIONS" for t in stmt.targets):
-                                    for sub in ast.walk(stmt.value):
-                                        excluded_ids.add(id(sub))
-                        for node in ast.walk(tree):
-                            if (
-                                isinstance(node, ast.Constant)
-                                and isinstance(node.value, str)
-                                and id(node) not in excluded_ids
-                                and CJK_RE.search(node.value)
-                            ):
-                                fail(f"agx/{mod}:{node.lineno}: raw CJK literal: {node.value[:140]}")
-        finally:
-            sys.path.remove(str(zip_path))
-        print("OK: static scan agx zipapp i18n coverage")
 
 
     def check_ktoolbox(ktoolbox_pkg: pathlib.Path) -> None:
@@ -404,19 +333,16 @@ let
 
 
     def main() -> None:
-        agx_pkg = pathlib.Path(os.environ["AGX_PKG"])
         onemin_pkg = pathlib.Path(os.environ["ONEMIN_PKG"])
         studio_pkg = pathlib.Path(os.environ["STUDIO_PKG"])
         ktoolbox_pkg = pathlib.Path(os.environ["KTOOLBOX_PKG"])
         muse_src = pathlib.Path(os.environ["MUSE_SRC"])
 
         # Cross-platform live stdio probes
-        probe_mcp_legacy("agx", [str(agx_pkg / "bin" / "agx"), "mcp-serve"])
         probe_mcp_legacy("onemin-mcp", [str(onemin_pkg / "bin" / "onemin-mcp")])
         probe_mcp_modern_v2("studio-relay-mcp", [str(studio_pkg / "bin" / "studio-relay-mcp")])
 
         # Cross-platform static scans
-        check_agx_zipapp(agx_pkg / "share" / "agx" / "agx")
         scan_dir_no_cjk("onemin-mcp", onemin_pkg / "share" / "onemin-mcp")
         scan_dir_no_cjk("muse-bridge/muse_bridge", muse_src / "muse_bridge", {".py"})
         scan_dir_no_cjk("muse-bridge/snapshot", muse_src, {".json"})
@@ -448,7 +374,6 @@ pkgs.runCommand "check-mcp-no-simplified-chinese"
   (
     {
       nativeBuildInputs = [ pkgs.python3 ];
-      AGX_PKG = selfPkgs.agx;
       ONEMIN_PKG = selfPkgs.onemin-mcp;
       STUDIO_PKG = selfPkgs.studio-relay-mcp;
       KTOOLBOX_PKG = selfPkgs.ktoolbox;

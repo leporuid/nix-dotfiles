@@ -30,7 +30,6 @@ pkgs.stdenv.mkDerivation {
 
     cp ax_helper "$out/libexec/geminidock/ax_helper"
     cp gemini-app-run mcp_server.py run_status.py colab_mcp_bridge.py "$out/share/geminidock/"
-    cp -r scripts skills "$out/share/geminidock/"
     chmod +x "$out/share/geminidock/gemini-app-run"
 
     makeWrapper "${pkgs.python3}/bin/python3" "$out/bin/gemini-app-run" \

@@ -120,6 +120,19 @@ let
   missingInDarwinHost = lib.filter (k: !builtins.elem k darwinHostKeys) standaloneKeys;
   missingInDarwinStandalone = lib.filter (k: !builtins.elem k standaloneKeys) darwinHostKeys;
 
+  # Host-only Git SSH signing is gated to MacBook-Pro via agenix; allow only this exact delta.
+  darwinHostSigningEnabled = isDarwin && (darwinUser.my.programs.git.signing.enable or false);
+  expectedMissingInDarwinHost =
+    if darwinHostSigningEnabled then [ ".config/git/config\t1\t<config>/git/config" ] else [ ];
+  expectedMissingInDarwinStandalone =
+    if darwinHostSigningEnabled then
+      [
+        ".config/git/allowedSignersFile\t1\t<config>/git/allowedSignersFile"
+        ".config/git/config\t1\t/nix/store/<normalized>-config-git-config"
+      ]
+    else
+      [ ];
+
   # Linux keys
   nixosKeys = lib.sort (a: b: a < b) (map toKey nixosHostFiles);
   nixosVmKeys = lib.sort (a: b: a < b) (map toKey nixosVmHostFiles);
@@ -131,11 +144,16 @@ if isDarwin then
     "checks.hjem-parity: self.hjemConfigurations.leporuid is required on Darwin";
   assert lib.assertMsg hasDarwinHost
     "checks.hjem-parity: self.darwinConfigurations.MacBook-Pro is required on Darwin";
-  assert lib.assertMsg (missingInDarwinHost == [ ] && missingInDarwinStandalone == [ ]) ''
-    Hjem standalone manifest and Darwin host generation disagree!
-    Missing in host: ${builtins.toJSON missingInDarwinHost}
-    Missing in standalone: ${builtins.toJSON missingInDarwinStandalone}
-  '';
+  assert lib.assertMsg
+    (
+      missingInDarwinHost == expectedMissingInDarwinHost
+      && missingInDarwinStandalone == expectedMissingInDarwinStandalone
+    )
+    ''
+      Hjem standalone manifest and Darwin host generation disagree!
+      Missing in host: ${builtins.toJSON missingInDarwinHost}
+      Missing in standalone: ${builtins.toJSON missingInDarwinStandalone}
+    '';
   pkgs.runCommand "check-hjem-parity" { } ''
     touch "$out"
   ''
