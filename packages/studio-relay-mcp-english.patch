@@ -171,7 +171,7 @@ index e5b0b2b..cda2d25 100644
    return {
      modelId:model.id,
 diff --git a/src/flow-native.mjs b/src/flow-native.mjs
-index a26f08b..5afc163 100644
+index 7399705..b5c4f02 100644
 --- a/src/flow-native.mjs
 +++ b/src/flow-native.mjs
 @@ -20,8 +20,8 @@ const vis=(p,s)=>p.locator(s).filter({visible:true});
@@ -184,17 +184,17 @@ index a26f08b..5afc163 100644
 +  if (await loc.count()!==1) throw new Error('Flow control is not unique: '+label+'.');
    return loc;
  }
- async function moveMouseTo(el,timeout=wait,pageOverride=null) {
-@@ -40,7 +40,7 @@ async function moveMouseTo(el,timeout=wait,pageOverride=null) {
+ async function moveMouseTo(el,timeout=wait,pageOverride=null,direct=false) {
+@@ -42,7 +42,7 @@ async function moveMouseTo(el,timeout=wait,pageOverride=null,direct=false) {
    await sleep(80+Math.floor(Math.random()*80));
    return {page,x,y};
  }
 -async function click(el,label='控件',timeout=wait,opts={}) {
 +async function click(el,label='control',timeout=wait,opts={}) {
-   const {page:pageOverride,...clickOpts}=opts;
+   const {page:pageOverride,direct=false,...clickOpts}=opts;
    try {
-     const hit=await moveMouseTo(el,timeout,pageOverride);
-@@ -54,9 +54,9 @@ async function click(el,label='控件',timeout=wait,opts={}) {
+     const hit=await moveMouseTo(el,timeout,pageOverride,direct);
+@@ -56,9 +56,9 @@ async function click(el,label='控件',timeout=wait,opts={}) {
        }
      }
      return await el.click({timeout,...clickOpts});
@@ -206,7 +206,7 @@ index a26f08b..5afc163 100644
    try {
      const hit=await moveMouseTo(el,timeout);
      if(hit && typeof hit.page.mouse?.dblclick==='function') {
-@@ -64,7 +64,7 @@ async function dblclick(el,label='素材卡片',timeout=wait) {
+@@ -66,7 +66,7 @@ async function dblclick(el,label='素材卡片',timeout=wait) {
        return;
      }
      return await el.dblclick({timeout});
@@ -215,7 +215,7 @@ index a26f08b..5afc163 100644
  }
  const bodyText=(el)=>el.innerText({timeout:wait});
  async function until(callback,{timeoutMs=wait,signal,error}={}) {
-@@ -82,22 +82,22 @@ const button=(page,name)=>page.getByRole('button',{name,exact:true});
+@@ -84,22 +84,22 @@ const button=(page,name)=>page.getByRole('button',{name,exact:true});
  function projectPath(r) { return new URL(r.url).pathname.replace(/\/$/,''); }
  export function nativeRoute(page,r,kind) {
    const url=URL.parse(page.url());
@@ -245,7 +245,7 @@ index a26f08b..5afc163 100644
  ];
  const contentRejections=[
    /third-party content providers|violat(?:e|es|ed|ing|ion)\s+[\w\s-]*polic|can'?t generate the video|couldn'?t generate|unable to generate|you will be refunded/i,
-@@ -108,20 +108,20 @@ function matchesSha256Frame(file) {
+@@ -110,20 +110,20 @@ function matchesSha256Frame(file) {
    return Boolean(m && Buffer.isBuffer(file?.buffer) && createHash('sha256').update(file.buffer).digest('hex')===m[1]);
  }
  async function checkBlocker(page) {
@@ -272,7 +272,7 @@ index a26f08b..5afc163 100644
    return prompt;
  }
  function checked(scope,value) {
-@@ -130,9 +130,9 @@ function checked(scope,value) {
+@@ -132,9 +132,9 @@ function checked(scope,value) {
  async function choose(scope,value) {
    if (await checked(scope,value).count()===1) return;
    const choice=vis(scope,'button[role="radio"] .toggle-text').filter({hasText:new RegExp('^'+value+'$','i')});
@@ -284,7 +284,7 @@ index a26f08b..5afc163 100644
  }
  const modelText=async scope=>compact(await bodyText(await one(scope,'.model-select-trigger-content'))).replace(/\s+arrow_drop_down$/,'');
  async function currentSummary(settings) {
-@@ -155,9 +155,9 @@ async function generationSettings(page,args,apply) {
+@@ -157,9 +157,9 @@ async function generationSettings(page,args,apply) {
          await click(await one(scope,'button[aria-label="Select model family"]'));
          const choice=item(page,args.model);
          await choice.first().waitFor({timeout:wait});
@@ -296,7 +296,7 @@ index a26f08b..5afc163 100644
        }
        for(const value of required.slice(1)) await choose(scope,value);
        if(args.resolution && await checked(scope,args.resolution).count()!==1) {
-@@ -173,16 +173,16 @@ async function generationSettings(page,args,apply) {
+@@ -175,16 +175,16 @@ async function generationSettings(page,args,apply) {
            const direction=Math.sign(args.duration_seconds-observed);
            await slider.press(direction>0?'ArrowRight':'ArrowLeft',{timeout:wait});
            const reading=await currentSummary(settings);
@@ -317,65 +317,93 @@ index a26f08b..5afc163 100644
      return summary;
    }finally{
      if(await scope.isVisible()){
-@@ -194,35 +194,35 @@ async function generationSettings(page,args,apply) {
+@@ -196,13 +196,13 @@ async function generationSettings(page,args,apply) {
  
- async function attachFrame(page,file,signal) {
+ async function attachFrame(page,file,signal,slot='Start',expectedBefore=0) {
    const chip='button[aria-label="Image ingredient"] img';
--  if(await vis(page,chip).count()) throw new Error('Flow 编辑器已有首帧。');
--  await click(button(page,'Start'),'Start 首帧按钮',panelWait);
-+  if(await vis(page,chip).count()) throw new Error('Flow editor already has a first frame.');
-+  await click(button(page,'Start'),'Start first-frame button',panelWait);
+-  const label=slot==='End'?'尾帧':'首帧';
++  const label=slot==='End'?'end frame':'start frame';
+   if(await vis(page,chip).count()!==expectedBefore)
+-    throw new Error(expectedBefore===0?`Flow 编辑器已有${label}。`:`Flow 编辑器已有非预期${label}。`);
+-  await click(button(page,slot),`${slot} ${label}按钮`,panelWait);
++    throw new Error(expectedBefore===0?`Flow editor already has a ${label}.`:`Flow editor has an unexpected ${label}.`);
++  await click(button(page,slot),`${slot} ${label} button`,panelWait);
    const picker=page.locator('.cdk-overlay-pane').filter({hasText:'Select a frame image'});
    try { await picker.waitFor({timeout:panelWait}); }
--  catch (error) { throw new Error('Flow 等待首帧选择弹窗超时。',{cause:error}); }
-+  catch (error) { throw new Error('Flow timed out waiting for first-frame picker dialog.',{cause:error}); }
-   const option=picker.getByRole('option',{name:file.name,exact:true});
+-  catch (error) { throw new Error(`Flow 等待${label}选择弹窗超时。`,{cause:error}); }
++  catch (error) { throw new Error(`Flow timed out waiting for ${label} picker dialog.`,{cause:error}); }
+   // Uploads includes the media type in the accessible name, Images does not.
+   const option=picker.getByRole('option',{name:file.name,exact:true})
+     .or(picker.getByRole('option',{name:file.name+' Image',exact:true}));
+@@ -221,42 +221,42 @@ async function attachFrame(page,file,signal,slot='Start',expectedBefore=0) {
+       // Allow the debounced search to replace a previous empty state.
+       await sleep(600,undefined,{signal});
+       return await empty.isVisible();
+-    },{timeoutMs:panelWait,signal,error:`Flow 未确认${label}搜索结果，未上传。`});
++    },{timeoutMs:panelWait,signal,error:`Flow could not confirm ${label} search results; upload skipped.`});
+   }
+-  if(await uploading.count()) throw new Error(`Flow 同名${label}正在上传，请等待上传完成，未重复上传。`);
++  if(await uploading.count()) throw new Error(`Flow already has a ${label} with the same name uploading; wait for it to finish.`);
    const existing=await option.count();
--  if(existing>1) throw new Error('Flow 项目已有多个同名首帧，无法唯一定位。');
--  if(existing===1 && !matchesSha256Frame(file)) throw new Error('Flow 项目已有同名首帧，请使用唯一的文件名。');
-+  if(existing>1) throw new Error('Flow project already has multiple first frames with the same name; cannot locate uniquely.');
-+  if(existing===1 && !matchesSha256Frame(file)) throw new Error('Flow project already has a first frame with the same name; please use a unique filename.');
+-  if(existing>1) throw new Error(`Flow 项目已有多个同名${label}，无法唯一定位。`);
+-  if(existing===1 && !matchesSha256Frame(file)) throw new Error(`Flow 项目已有同名${label}，请使用唯一的文件名。`);
++  if(existing>1) throw new Error(`Flow project has multiple ${label}s with the same name; cannot uniquely locate.`);
++  if(existing===1 && !matchesSha256Frame(file)) throw new Error(`Flow project already has a ${label} with the same name; use a unique filename.`);
    if(existing===0) {
--    const [chooser]=await Promise.all([page.waitForEvent('filechooser',{timeout:panelWait}),click(button(picker,'Upload media'),'上传首帧按钮',panelWait)]);
-+    const [chooser]=await Promise.all([page.waitForEvent('filechooser',{timeout:panelWait}),click(button(picker,'Upload media'),'Upload first-frame button',panelWait)]);
+     if(searchable) {
+       if(!await picker.getByText('No assets found.',{exact:true}).isVisible())
+-        throw new Error(`Flow ${label}搜索结果已变化，未上传。`);
++        throw new Error(`Flow ${label} search results changed; upload skipped.`);
+       await search.fill('',{timeout:wait});
+     }
+-    const [chooser]=await Promise.all([page.waitForEvent('filechooser',{timeout:panelWait}),click(button(picker,'Upload media'),`上传${label}按钮`,panelWait)]);
++    const [chooser]=await Promise.all([page.waitForEvent('filechooser',{timeout:panelWait}),click(button(picker,'Upload media'),`Upload ${label} button`,panelWait)]);
      await chooser.setFiles(file,{timeout:panelWait});
+     const appearBy=Date.now()+60000;
      await until(async()=>{
        await checkBlocker(page);
+       const pending=await uploading.count();
        const count=await option.count();
--      if(count>1) throw new Error('Flow 本轮上传出现多个同名选项。');
-+      if(count>1) throw new Error('Flow produced multiple options with the same name during this upload.');
+-      if(pending>1 || count>1) throw new Error('Flow 本轮上传出现多个同名选项。');
++      if(pending>1 || count>1) throw new Error('Flow found multiple options with the same name in this upload.');
+       if(pending) return false;
+-      if(!count && Date.now()>=appearBy) throw new Error(`Flow 未显示本轮上传的${label}。`);
++      if(!count && Date.now()>=appearBy) throw new Error(`Flow did not display the uploaded ${label}.`);
        return count===1;
--    },{timeoutMs:60000,signal,error:'Flow 未显示本轮上传的首帧。'});
-+    },{timeoutMs:60000,signal,error:'Flow did not display the first frame uploaded in this round.'});
+-    },{timeoutMs:240000,signal,error:`Flow ${label}上传超过 4 分钟仍未完成，请在网页核对上传状态，未提交生成。`});
++    },{timeoutMs:240000,signal,error:`Flow ${label} upload did not complete within 4 minutes; check upload status in browser, generation not submitted.`});
    }
--  if(await option.getAttribute('aria-selected')!=='true') await click(option,'上传的首帧选项',panelWait);
--  await until(async()=>await option.getAttribute('aria-selected')==='true',{error:'Flow 未选中上传的首帧。'});
+-  if(await option.getAttribute('aria-selected',{timeout:wait})!=='true') await click(option,`上传的${label}选项`,panelWait);
+-  await until(async()=>await option.getAttribute('aria-selected',{timeout:wait})==='true',{error:`Flow 未选中上传的${label}。`});
 -  await click(button(picker,'Add to prompt'),'添加到提示词按钮',panelWait);
-+  if(await option.getAttribute('aria-selected')!=='true') await click(option,'Uploaded first-frame option',panelWait);
-+  await until(async()=>await option.getAttribute('aria-selected')==='true',{error:'Flow did not select the uploaded first frame.'});
++  if(await option.getAttribute('aria-selected',{timeout:wait})!=='true') await click(option,`Uploaded ${label} option`,panelWait);
++  await until(async()=>await option.getAttribute('aria-selected',{timeout:wait})==='true',{error:`Flow did not select the uploaded ${label}.`});
 +  await click(button(picker,'Add to prompt'),'Add to prompt button',panelWait);
    try { await picker.waitFor({state:'hidden',timeout:panelWait}); }
--  catch (error) { throw new Error('Flow 首帧选择弹窗未关闭。',{cause:error}); }
-+  catch (error) { throw new Error('Flow first-frame picker dialog did not close.',{cause:error}); }
+-  catch (error) { throw new Error(`Flow ${label}选择弹窗未关闭。`,{cause:error}); }
++  catch (error) { throw new Error(`Flow ${label} picker dialog did not close.`,{cause:error}); }
+   const expectedAfter=expectedBefore+1;
    await until(async()=>{
      await checkBlocker(page);
      const images=vis(page,chip);
-     return await images.count()===1 && await images.evaluate(img=>img.complete && img.naturalWidth>0);
--  },{error:'Flow 未确认首帧已添加。'});
-+  },{error:'Flow did not confirm first frame was added.'});
+     return await images.evaluateAll((els,n)=>els.length===n && els.every(img=>img.complete && img.naturalWidth>0),expectedAfter);
+-  },{error:`Flow 未确认${label}已添加。`});
++  },{error:`Flow could not confirm ${label} was added.`});
  }
  
- async function gallery(page) {
-@@ -230,7 +230,7 @@ async function gallery(page) {
-     image:el.querySelector('flow-video-tile img')?.getAttribute('src') ?? '',
-     body:el.querySelector('flow-video-tile')?.innerText ?? '',
-   })));
--  // 忽略视口外尚未触发懒加载的历史已完成视频卡（含 play_circle 且无进度百分比），避免长项目误判为未完成任务。
-+  // Ignore off-viewport historical completed video cards not yet lazy-loaded (with play_circle and no progress percentage) to avoid misidentifying them as pending jobs in long projects.
-   return rows.filter(row=>row.image || !row.body.includes('play_circle') || /(?:^|\n)\s*\d{1,3}%\s*(?:\n|$)/.test(row.body));
- }
- function videoCard(page,image) {
-@@ -238,7 +238,7 @@ function videoCard(page,image) {
+ async function gallery(page,{viewportOnly=false}={}) {
+@@ -270,8 +270,8 @@ async function gallery(page,{viewportOnly=false}={}) {
+       inViewport:rect.height>0 && rect.bottom>0 && rect.top<window.innerHeight,
+     };
+   }));
+-  // 忽略视口外尚未触发懒加载的历史已完成视频卡（含 play_circle 且无进度百分比）；
+-  // viewportOnly 时同时忽略视口外虚拟滚动缓冲行的已完成历史卡，避免增减缓冲行误判为结果列表变化。
++  // Ignore off-viewport lazy-loaded historical completed video cards (with play_circle and no progress percentage);
++  // When viewportOnly is set, also ignore completed historical cards in off-viewport virtual scroll buffer rows.
+   return rows.filter(row=>{
+     if(!row.image && row.body.includes('play_circle') && !/(?:^|\n)\s*\d{1,3}%\s*(?:\n|$)/.test(row.body)) return false;
+     if(viewportOnly && !row.inViewport && !pendingCard(row)) return false;
+@@ -283,7 +283,7 @@ function videoCard(page,image) {
  }
  function priorMedia(cards) {
    const ids=new Set(cards.map(item=>item.image));
@@ -384,7 +412,7 @@ index a26f08b..5afc163 100644
    return ids;
  }
  async function stableGallery(page,r,signal,original) {
-@@ -254,17 +254,17 @@ async function stableGallery(page,r,signal,original) {
+@@ -299,17 +299,17 @@ async function stableGallery(page,r,signal,original) {
      }
      if(previous && ids.size===previous.size && [...ids].every(id=>previous.has(id))) return ids;
      previous=ids;
@@ -393,10 +421,10 @@ index a26f08b..5afc163 100644
  }
  async function assertReceipt(page,prompt) {
    const candidates=vis(page,'.prompt-text').filter({hasText:prompt});
-   const exact=[];
-   for(const el of await candidates.all()) if(text(await bodyText(el))===text(prompt)) exact.push(el);
--  if(exact.length!==1) throw new Error('Flow 详情中的提示词与本轮请求无法唯一匹配。');
-+  if(exact.length!==1) throw new Error('Prompt in Flow details cannot be uniquely matched to this round.');
+   const matched=[];
+   for(const el of await candidates.all()) if(compact(await bodyText(el))===compact(prompt)) matched.push(el);
+-  if(matched.length!==1) throw new Error('Flow 详情中的提示词与本轮请求无法唯一匹配。');
++  if(matched.length!==1) throw new Error('Prompt in Flow details could not be uniquely matched to this request.');
  }
  async function openAsset(page,r,tile) {
    await tile.first().evaluate(el=>el.scrollIntoView({block:'center'})).catch(()=>{});
@@ -405,7 +433,7 @@ index a26f08b..5afc163 100644
    await page.waitForURL(url=>url.origin===new URL(r.url).origin && url.pathname.startsWith(projectPath(r)+'/edit/'),{timeout:wait});
    const id=nativeRoute(page,r,'edit');
    await one(page,download);
-@@ -285,13 +285,13 @@ export async function inspectNative(page,r,tool,input) {
+@@ -330,13 +330,13 @@ export async function inspectNative(page,r,tool,input) {
      thumbnail_key:row.image?fingerprint(row.image):null,pending:pendingCard(row),
    }))};
    const matches=rows.filter(row=>row.image && fingerprint(row.image)===input.thumbnail_key);
@@ -421,10 +449,10 @@ index a26f08b..5afc163 100644
    let match;
    for(const [index,row] of rows.entries()) {
      if(index) {
-@@ -300,28 +300,28 @@ async function findTracked(page,r,rows,expected) {
+@@ -346,28 +346,28 @@ async function findTracked(page,r,rows,expected) {
      }
      const id=await openAsset(page,r,videoCard(page,row.image));
-     if(text(await bodyText(await one(page,'.prompt-text')))!==text(expected)) continue;
+     if(compact(await bodyText(await one(page,'.prompt-text')))!==compact(expected)) continue;
 -    if(match) throw new Error('Flow 有多个匹配本轮标记的结果。');
 +    if(match) throw new Error('Flow has multiple results matching this round tag.');
      match=id;
@@ -456,23 +484,25 @@ index a26f08b..5afc163 100644
    return {clip_id,model:args.model,...await saveVideo(action)};
  }
  
-@@ -332,7 +332,7 @@ export async function runNativeVideo({page,r,args,plan,signal,markSubmitted,afte
+@@ -378,7 +378,7 @@ export async function runNativeVideo({page,r,args,plan,signal,markSubmitted,afte
        await page.goto(new URL(projectPath(r)+'/edit/'+recovery.clip_id,r.url).href,{waitUntil:'domcontentloaded',timeout:20000});
        await one(page,download);
      } else {
 -      if(!recovery.tag) throw new Error('原任务缺少唯一核对标记。');
 +      if(!recovery.tag) throw new Error('Original job is missing a unique verification tag.');
-       await checkNative(page,r,'flow_video');
-       const rows=(await gallery(page)).filter(row=>!row.image || !recovery.before.includes(fingerprint(row.image)));
-       await findTracked(page,r,rows,trackedPrompt(args,recovery));
-@@ -343,47 +343,47 @@ export async function runNativeVideo({page,r,args,plan,signal,markSubmitted,afte
+       await vis(page,card).first().waitFor({timeout:readyWait});
+       await assertProject(page,r);
+       const rows=(await gallery(page,{viewportOnly:true})).filter(row=>!row.image || !recovery.before.includes(fingerprint(row.image)));
+@@ -390,52 +390,52 @@ export async function runNativeVideo({page,r,args,plan,signal,markSubmitted,afte
    const sent=trackedPrompt(args,{tag});
    stage('prepare');
    const prompt=await ordinaryEditor(page,r);
 -  if(text(await bodyText(prompt))) throw new Error('Flow 已有草稿，未覆盖。');
 +  if(text(await bodyText(prompt))) throw new Error('Flow already has a draft; not overwriting.');
    await generationSettings(page,args,true);
-   if(frame) await attachFrame(page,frame,signal);
+   let attachedFrames=0;
+   if(frame) { await attachFrame(page,frame,signal,'Start',attachedFrames); attachedFrames++; }
+   if(endFrame) { await attachFrame(page,endFrame,signal,'End',attachedFrames); attachedFrames++; }
    const originalCards=await stableGallery(page,r,signal);
 -  if(text(await bodyText(prompt))) throw new Error('Flow 已有其他草稿，未覆盖。');
 +  if(text(await bodyText(prompt))) throw new Error('Flow already has another draft; not overwriting.');
@@ -483,13 +513,16 @@ index a26f08b..5afc163 100644
    await stableGallery(page,r,signal,originalCards);
    const summary=await generationSettings(page,args,false);
    await assertProject(page,r);
-   const current=priorMedia(await gallery(page));
+   const current=priorMedia(await gallery(page,{viewportOnly:true}));
 -  if(current.size!==originalCards.size || [...current].some(id=>!originalCards.has(id))) throw new Error('Flow 结果列表已变化，未提交。');
--  if(text(await bodyText(prompt))!==text(sent)) throw new Error('Flow 提示词未通过读回检查。');
--  if(await vis(page,'button[aria-label="Image ingredient"] img').count()!==(frame?1:0)) throw new Error('Flow 首帧未通过读回检查。');
-+  if(current.size!==originalCards.size || [...current].some(id=>!originalCards.has(id))) throw new Error('Flow result list changed; not submitted.');
-+  if(text(await bodyText(prompt))!==text(sent)) throw new Error('Flow prompt failed read-back check.');
-+  if(await vis(page,'button[aria-label="Image ingredient"] img').count()!==(frame?1:0)) throw new Error('Flow first frame failed read-back check.');
++  if(current.size!==originalCards.size || [...current].some(id=>!originalCards.has(id))) throw new Error('Flow result list changed; submission aborted.');
+   // ProseMirror renders each line as a paragraph and line-end spaces as nbsp.
+   // Prompt text is compared by wording: whitespace differences carry no meaning.
+-  if(compact(await bodyText(prompt))!==compact(sent)) throw new Error('Flow 提示词未通过读回检查。');
++  if(compact(await bodyText(prompt))!==compact(sent)) throw new Error('Flow prompt failed read-back verification.');
+   if(await vis(page,'button[aria-label="Image ingredient"] img').count()!==attachedFrames)
+-    throw new Error(endFrame?'Flow 首尾帧未通过读回检查。':'Flow 首帧未通过读回检查。');
++    throw new Error(endFrame?'Flow start/end frames failed read-back verification.':'Flow start frame failed read-back verification.');
    const generate=await one(page,'button[aria-label="Start generation"]');
 -  if(!await generate.isEnabled()) throw new Error('Flow 生成按钮不可用。');
 +  if(!await generate.isEnabled()) throw new Error('Flow generate button is not enabled.');
@@ -506,7 +539,7 @@ index a26f08b..5afc163 100644
      const retained=cards.filter(row=>originalCards.has(row.image));
 -    if(!tag && new Set(retained.map(row=>row.image)).size!==originalCards.size) throw new Error('Flow 结果列表中已有视频发生变化。');
 +    if(!tag && new Set(retained.map(row=>row.image)).size!==originalCards.size) throw new Error('An existing video in the Flow result list changed.');
-     const next=cards.filter(row=>!originalCards.has(row.image));
+     const next=cards.filter(row=>!originalCards.has(row.image) && (row.inViewport || pendingCard(row)));
      for(const [pattern,code,message] of platformNotices) {
        if(next.some(row=>pattern.test(row.body))) throw new ProviderError(code,message);
      }
@@ -525,7 +558,7 @@ index a26f08b..5afc163 100644
    if(tag) await findTracked(page,r,result,sent);
    else await openAsset(page,r,videoCard(page,result.image));
    return downloadNative(page,r,args,proof,confirmResult,stage,saveVideo);
-@@ -401,7 +401,7 @@ async function imageSettings(page,args,plan,apply) {
+@@ -453,7 +453,7 @@ async function imageSettings(page,args,plan,apply) {
        if(await model()!==plan.modelId) {
          await click(await one(scope,'button[aria-label="Select model family"]'));
          await click(item(page,/Nano Banana 3(?:$|\s)/));
@@ -534,7 +567,7 @@ index a26f08b..5afc163 100644
        }
        if(!await vis(scope,ratio).count()) {
          await click(await one(scope,'button[aria-label^="Aspect ratio:"]'));
-@@ -411,7 +411,7 @@ async function imageSettings(page,args,plan,apply) {
+@@ -463,7 +463,7 @@ async function imageSettings(page,args,plan,apply) {
      }
      if(await checked(scope,'Image').count()!==1 || await checked(scope,'x1').count()!==1 ||
         await vis(scope,ratio).count()!==1 || await model()!==plan.modelId)
@@ -543,7 +576,7 @@ index a26f08b..5afc163 100644
    } finally {
      if(await scope.isVisible()) await click(await one(page,header));
      await scope.waitFor({state:'hidden',timeout:wait});
-@@ -425,7 +425,7 @@ const imageTile=(page,id)=>vis(page,'flow-image-tile')
+@@ -477,7 +477,7 @@ const imageTile=(page,id)=>vis(page,'flow-image-tile')
  // expiring thumbnail URL or prompt alone. Reuse prompt is only for initial attribution.
  function imageReceipt({r,args,plan},image_id) {
    if(typeof image_id!=='string' || !image_id.trim() || /[\x00-\x1f]/.test(image_id))
@@ -552,7 +585,7 @@ index a26f08b..5afc163 100644
    const character=args.character ?? plan.character;
    const receipt=fingerprint(JSON.stringify(['flow_image',r.url,args.request_id,args.prompt,plan.modelId,
      args.aspect_ratio,character,args.previous_request_id,plan.previousImage,image_id]));
-@@ -435,7 +435,7 @@ async function verifyImageTile({page,r,signal},tile,image_id) {
+@@ -487,7 +487,7 @@ async function verifyImageTile({page,r,signal},tile,image_id) {
    await assertProject(page,r);
    const image=tile.locator('img[data-media-id]');
    if(await tile.count()!==1 || await image.count()!==1 || await image.getAttribute('data-media-id',{timeout:wait})!==image_id)
@@ -561,7 +594,7 @@ index a26f08b..5afc163 100644
    signal?.throwIfAborted();
  }
  async function downloadImage(context,image_id) {
-@@ -444,7 +444,7 @@ async function downloadImage(context,image_id) {
+@@ -496,7 +496,7 @@ async function downloadImage(context,image_id) {
    if(recovery) {
      const {receipt}=imageReceipt(context,image_id);
      if(recovery.kind!=='flow_image' || recovery.receipt!==receipt)
@@ -570,21 +603,32 @@ index a26f08b..5afc163 100644
    }
    const tile=imageTile(page,image_id);
    await assertProject(page,r);
-@@ -452,11 +452,11 @@ async function downloadImage(context,image_id) {
+@@ -504,19 +504,19 @@ async function downloadImage(context,image_id) {
    await verifyImageTile(context,tile,image_id);
    stage('download');
    const action=item(page,/Download/).filter({visible:true});
 -  if(await action.count()) throw new Error('Flow 已有下载菜单，请先关闭后再补取。');
 +  if(await action.count()) throw new Error('Flow already has a download menu open; close it before retrying.');
    await tile.hover({timeout:wait});
-   await click(button(tile,'More options'));
+-  await click(button(tile,'More options'),'图片更多操作按钮',wait,{direct:true});
++  await click(button(tile,'More options'),'Image more options button',wait,{direct:true});
    await action.first().waitFor({timeout:wait});
 -  if(await action.count()!==1) throw new Error('Flow 图片下载操作不唯一。');
 +  if(await action.count()!==1) throw new Error('Flow image download action is not unique.');
+   let target=action;
+   const hasSubmenu=await action.evaluate(el=>el.getAttribute('aria-haspopup')==='menu' ||
+     el.classList.contains('mat-mdc-menu-item-submenu-trigger'));
+   if(hasSubmenu) {
+-    await click(action,'图片下载子菜单');
++    await click(action,'Image download submenu');
+     target=item(page,/Original size/i).filter({visible:true});
+     await target.first().waitFor({timeout:wait});
+-    if(await target.count()!==1) throw new Error('Flow 图片原图下载操作不唯一。');
++    if(await target.count()!==1) throw new Error('Flow original image download action is not unique.');
+   }
    await verifyImageTile(context,tile,image_id);
-   return {image_id,model:plan.modelId,...(character?{character}:{}),...await saveImage(action)};
- }
-@@ -467,7 +467,7 @@ export async function runNativeImage(context) {
+   return {image_id,model:plan.modelId,...(character?{character}:{}),...await saveImage(target)};
+@@ -528,7 +528,7 @@ export async function runNativeImage(context) {
    stage('prepare');
    const prompt=await ordinaryEditor(page,r);
    const chips=vis(page,'button[aria-label="Ingredient"] img, button[aria-label="Image ingredient"] img');
@@ -593,21 +637,46 @@ index a26f08b..5afc163 100644
    await imageSettings(page,args,plan,true);
    const tiles=vis(page,'flow-image-tile');
    const ids=()=>tiles.evaluateAll(els=>els.map(el=>el.querySelector('img')?.getAttribute('data-media-id')));
-@@ -483,51 +483,51 @@ export async function runNativeImage(context) {
-     const option=picker.getByRole('option')
-       .filter({has:page.locator('.asset-title',{hasText:title})})
-       .filter({has:page.locator('.type-subtitle',{hasText:/^Character$/i})});
+@@ -542,37 +542,37 @@ export async function runNativeImage(context) {
+     await picker.getByPlaceholder('Search assets').fill(character,{timeout:wait});
+     const title=new RegExp('^@?'+character.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$');
+     const option=picker.getByRole('option').filter({has:page.locator('.asset-title',{hasText:title})});
 -    await until(async()=>await option.count()>0,{error:'Flow 未找到角色。'});
 -    if(await option.count()!==1) throw new Error('Flow 未找到唯一同名角色。');
 +    await until(async()=>await option.count()>0,{error:'Flow character not found.'});
 +    if(await option.count()!==1) throw new Error('Flow did not find a unique character with that name.');
-     references.push(await (await one(option,'img')).getAttribute('src'));
+     const type=option.locator('.type-subtitle');
+     const selected=picker.locator('[role="tab"][aria-selected="true"]').filter({has:page.getByText('Characters',{exact:true})});
+     const typeCount=await type.count();
+     if(typeCount ? typeCount!==1 || !/^Character$/i.test(text(await bodyText(type))) : await selected.count()!==1)
+-      throw new Error('Flow 未确认角色分类。');
++      throw new Error('Flow could not confirm character category.');
+     const portrait=await until(()=>option.locator('img').evaluateAll(images=>{
+       const [img]=images;
+       return images.length===1 && img.complete && img.naturalWidth>0 && img.naturalHeight>0 && img.getAttribute('src');
+-    }),{error:'Flow 角色头像尚未加载。'});
+-    if(await option.count()!==1) throw new Error('Flow 未找到唯一同名角色。');
++    }),{error:'Flow character avatar has not loaded yet.'});
++    if(await option.count()!==1) throw new Error('Flow could not find a unique character with that name.');
+     references.push(portrait);
      await click(option);
-     if(await option.count()!==1 || await option.getAttribute('aria-selected')!=='true' ||
--       await option.locator('img').getAttribute('src')!==references[0]) throw new Error('Flow 未选中唯一角色。');
-+       await option.locator('img').getAttribute('src')!==references[0]) throw new Error('Flow did not select the unique character.');
-     await click(button(picker,'Add to prompt'));
-     await picker.waitFor({state:'hidden',timeout:wait});
+     const addBtn=button(picker,'Add to prompt');
+     // Some pickers immediately attach a character. Older ones require confirmation.
+     await until(async()=>!await picker.isVisible() ||
+       await option.count()===1 && await option.getAttribute('aria-selected',{timeout:wait})==='true',
+-      {error:'Flow 未选中唯一角色。'});
++      {error:'Flow did not select a unique character.'});
+     if(await picker.isVisible() && await addBtn.isVisible()) {
+-      if(await option.locator('img').getAttribute('src',{timeout:wait})!==portrait) throw new Error('Flow 角色头像已变化。');
+-      await click(addBtn,'添加角色按钮');
++      if(await option.locator('img').getAttribute('src',{timeout:wait})!==portrait) throw new Error('Flow character avatar changed.');
++      await click(addBtn,'Add character button');
+       await picker.waitFor({state:'hidden',timeout:wait});
+     }
+     await until(()=>chips.evaluateAll((imgs,src)=>imgs.length===1 && imgs[0].complete &&
+       imgs[0].naturalWidth>0 && imgs[0].getAttribute('src')===src,portrait),
+-      {error:'Flow 角色参考素材未通过读回检查。'});
++      {error:'Flow character reference asset failed read-back verification.'});
    }
    if(plan.previousImage) {
      const previous=tileFor(plan.previousImage);
@@ -615,8 +684,10 @@ index a26f08b..5afc163 100644
 +    if(await previous.count()!==1) throw new Error('Flow did not find a unique visible previous image.');
      references.push(await previous.locator('img[data-media-id]').getAttribute('src'));
      await previous.hover({timeout:wait});
-     await click(button(previous,'More options'));
-     await click(item(page,/Add to prompt/));
+     // Wait for the hover controls to receive pointer events before opening the menu.
+@@ -581,27 +581,27 @@ export async function runNativeImage(context) {
+     await addPrev.click({timeout:wait});
+     if(await addPrev.isVisible()) await page.keyboard.press('Escape');
    }
 -  await click(prompt,'生图提示词输入框');
 +  await click(prompt,'Image prompt input');
@@ -624,7 +695,7 @@ index a26f08b..5afc163 100644
    await imageSettings(page,args,plan,false);
    const sources=await chips.evaluateAll(els=>els.map(img=>img.complete && img.naturalWidth && img.getAttribute('src')));
    if(sources.length!==references.length || references.some(src=>!src || !sources.includes(src)) ||
-       new Set(references).size!==references.length || text(await bodyText(prompt))!==text(args.prompt))
+       new Set(references).size!==references.length || compact(await bodyText(prompt))!==compact(args.prompt))
 -    throw new Error('Flow 提示词或参考素材未通过读回检查。');
 +    throw new Error('Flow prompt or reference assets failed read-back check.');
    const generate=await one(page,'button[aria-label="Start generation"]');
@@ -645,29 +716,53 @@ index a26f08b..5afc163 100644
      const fresh=current.filter(id=>id && !before.includes(id));
 -    if(fresh.length>1) throw new Error('Flow 图片列表变化，无法唯一确认结果。');
 +    if(fresh.length>1) throw new Error('Flow image list changed; cannot uniquely confirm result.');
-     return fresh.length===1 && current.every(Boolean) && fresh[0];
+     if(fresh.length!==1 || !current.every(Boolean)) return false;
+     const candidate=tileFor(fresh[0]);
+     const ready=await candidate.evaluateAll(els=>{
+@@ -617,9 +617,9 @@ export async function runNativeImage(context) {
+         el.querySelector('button[aria-label="More options"]'));
+     });
+     return ready && fresh[0];
 -  },{signal,timeoutMs:plan.timeoutMs,error:'Flow 未出现唯一的新图片。'});
 +  },{signal,timeoutMs:plan.timeoutMs,error:'Flow did not produce a unique new image.'});
    const tile=tileFor(image_id);
-   await tile.hover({timeout:wait});
 -  if(text(await bodyText(prompt))) throw new Error('Flow 草稿未清空，无法核对图片。');
 +  if(text(await bodyText(prompt))) throw new Error('Flow draft was not cleared; cannot verify image.');
-   await click(button(tile,'Reuse prompt'));
--  await until(async()=>text(await bodyText(prompt))===text(args.prompt),{error:'Flow 图片提示词与本轮请求不符。'});
-+  await until(async()=>text(await bodyText(prompt))===text(args.prompt),{error:'Flow image prompt does not match this request.'});
+   const reuse=button(tile,'Reuse prompt');
+   await until(async()=>{
+     await assertProject(page,r);
+@@ -627,9 +627,9 @@ export async function runNativeImage(context) {
+       await tile.hover({timeout:2000});
+       return await reuse.count()===1 && await reuse.isVisible();
+     } catch { return false; }
+-  },{signal,timeoutMs:plan.timeoutMs,error:'Flow 图片复用提示词按钮未就绪。'});
+-  await click(reuse,'复用提示词按钮',wait,{direct:true});
+-  await until(async()=>compact(await bodyText(prompt))===compact(args.prompt),{error:'Flow 图片提示词与本轮请求不符。'});
++  },{signal,timeoutMs:plan.timeoutMs,error:'Flow image reuse-prompt button is not ready.'});
++  await click(reuse,'Reuse prompt button',wait,{direct:true});
++  await until(async()=>compact(await bodyText(prompt))===compact(args.prompt),{error:'Flow image prompt does not match this request.'});
    // The asset is attributable now. A crash clearing the temporary prompt or
    // reloading restored ingredients must not lose the only download receipt.
    await verifyImageTile(context,tile,image_id);
-@@ -539,7 +539,7 @@ export async function runNativeImage(context) {
-     await page.reload({waitUntil:'domcontentloaded',timeout:20000});
+@@ -641,7 +641,7 @@ export async function runNativeImage(context) {
+     await page.reload({waitUntil:'domcontentloaded',timeout:60000});
      await assertProject(page,r);
-     await tile.waitFor({timeout:wait});
+     await tile.waitFor({timeout:readyWait});
 -    if(await chips.count()) throw new Error('Flow 复用提示词后仍有参考素材，请检查草稿。');
 +    if(await chips.count()) throw new Error('Flow still has reference assets after reusing prompt; check draft.');
    }
    return downloadImage(context,image_id);
  }
-@@ -562,20 +562,20 @@ export function timecodeFrames(value,fps) {
+@@ -649,7 +649,7 @@ export async function runNativeImage(context) {
+ export async function checkNative(page,r,kind) {
+   if(kind==='flow_video' || kind==='flow_image') {
+     await assertProject(page,r);
+-    await one(page,agent,readyWait,'Flow Agent 按钮');
++    await one(page,agent,readyWait,'Flow Agent button');
+     await one(page,'button[aria-label="Start generation"]');
+     return;
+   }
+@@ -664,20 +664,20 @@ export function timecodeFrames(value,fps) {
  }
  const framesFor=(seconds,fps)=>{
    const frames=seconds*fps;
@@ -691,7 +786,7 @@ index a26f08b..5afc163 100644
    priorMedia(cards);
    return cards;
  }
-@@ -584,7 +584,7 @@ async function findAsset(page,r,id) {
+@@ -686,7 +686,7 @@ async function findAsset(page,r,id) {
    const cards=await initialGallery(page);
    for(const {image} of cards){
      const candidates=(await gallery(page)).filter(row=>row.image===image);
@@ -700,7 +795,7 @@ index a26f08b..5afc163 100644
      const actual=await openAsset(page,r,videoCard(page,image));
      let frames=null;
      if(actual===id) {
-@@ -595,14 +595,14 @@ async function findAsset(page,r,id) {
+@@ -697,14 +697,14 @@ async function findAsset(page,r,id) {
      await until(async()=>{
        await assertProject(page,r);
        return (await gallery(page)).some(row=>row.image===image);
@@ -718,7 +813,7 @@ index a26f08b..5afc163 100644
  }
  
  async function geometry(page,{allowTransient=false}={}) {
-@@ -610,11 +610,11 @@ async function geometry(page,{allowTransient=false}={}) {
+@@ -712,11 +712,11 @@ async function geometry(page,{allowTransient=false}={}) {
    const boxes=await Promise.all(clips.map(clip=>clip.boundingBox().catch(()=>null)));
    if(!boxes.length || boxes.some(box=>!box || box.width<1)) {
      if(allowTransient) return null;
@@ -732,7 +827,7 @@ index a26f08b..5afc163 100644
    }
    return {clips,boxes};
  }
-@@ -625,7 +625,7 @@ async function seek(page,r,frame,total,signal) {
+@@ -727,7 +727,7 @@ async function seek(page,r,frame,total,signal) {
    const origin=boxes[0].x;
    const last=boxes.at(-1);
    const pixelsPerFrame=(last.x+last.width-origin)/total;
@@ -741,7 +836,7 @@ index a26f08b..5afc163 100644
    const y=surface.y+8;
    let x=origin+frame*pixelsPerFrame;
    // The layout locates a read-only seek. The visible playhead timecode, not
-@@ -643,7 +643,7 @@ async function seek(page,r,frame,total,signal) {
+@@ -745,7 +745,7 @@ async function seek(page,r,frame,total,signal) {
      if(actual===frame) return;
      x+=(frame-actual)*pixelsPerFrame+Math.sign(frame-actual)*0.25;
    }
@@ -750,7 +845,7 @@ index a26f08b..5afc163 100644
  }
  
  export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500,timeoutMs=20000,signal}={}) {
-@@ -652,7 +652,7 @@ export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500
+@@ -754,7 +754,7 @@ export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500
    const pending=new Set();
    let seen=0, ready=false, timer, limit, done;
    const settled=new Promise(resolve=>{done=resolve;});
@@ -759,7 +854,7 @@ index a26f08b..5afc163 100644
    const arm=()=>{
      clearTimeout(timer);
      if(!ready || pending.size) return;
-@@ -668,7 +668,7 @@ export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500
+@@ -770,7 +770,7 @@ export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500
      // release the queue while a previous scene mutation could still be running.
      const result=await action();
      ready=true;
@@ -768,7 +863,7 @@ index a26f08b..5afc163 100644
      arm();
      const error=await settled;
      if(error) throw error;
-@@ -683,53 +683,53 @@ export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500
+@@ -785,53 +785,53 @@ export async function settlePosts(page,origin,action,{quietMs=600,initialMs=1500
  
  async function cutOutside(page,r,sceneId,at,total,side,signal) {
    if((await geometry(page)).clips.length!==1 || await playhead(page,r.fps,'Total duration')!==total)
@@ -834,7 +929,7 @@ index a26f08b..5afc163 100644
      },{signal});
      return expected;
    } finally {
-@@ -754,14 +754,14 @@ async function downloadScene({page,r,args,signal,stage,confirmResult,saveVideo,r
+@@ -856,14 +856,14 @@ async function downloadScene({page,r,args,signal,stage,confirmResult,saveVideo,r
    const action=await one(page,'button[aria-label="Download scene"]');
    const revision=await readSceneRevision(page,r);
    if(recovery && (!revision || revision!==recovery.revision))
@@ -853,7 +948,7 @@ index a26f08b..5afc163 100644
    signal?.throwIfAborted();
    if(!recovery && revision) confirmResult?.({kind:'flow_trim',clip_id:args.clip_id,scene_id:id,titleHash,revision,
      receipt:trimReceipt(r,args,id,titleHash,revision)});
-@@ -776,29 +776,29 @@ async function recoverScene(context,frames) {
+@@ -878,64 +878,64 @@ async function recoverScene(context,frames) {
    if(recovery.kind!=='flow_trim' || typeof id!=='string' || !/^[a-z0-9_-]+$/i.test(id) ||
      !r.sceneRevision || !revision || !titleHash || recovery.clip_id!==args.clip_id ||
      recovery.receipt!==trimReceipt(r,args,id,titleHash,revision))
@@ -887,9 +982,10 @@ index a26f08b..5afc163 100644
 -  if(previous.includes('') || new Set(previous).size!==previous.length) throw new Error('Flow 现有场景无法唯一核对。');
 +  if(previous.includes('') || new Set(previous).size!==previous.length) throw new Error('Existing Flow scenes cannot be uniquely verified.');
    await source.tile.hover({timeout:wait});
-   await click(button(source.tile,'More options'));
+-  await click(button(source.tile,'More options'),'源视频更多操作按钮',wait,{direct:true});
++  await click(button(source.tile,'More options'),'Source video more options button',wait,{direct:true});
    await item(page,/Add to scene/).waitFor({timeout:wait});
-@@ -806,34 +806,34 @@ export async function runNativeTrim(context) {
+   await click(item(page,/Add to scene/));
    const newScene=item(page,/New scene/);
    await newScene.waitFor({timeout:wait});
    markSubmitted();protect();stage('generate');
@@ -934,7 +1030,7 @@ index a26f08b..5afc163 100644
    if(end<total) total=await cutOutside(page,r,id,end,total,'right',signal);
    if(start>0) total=await cutOutside(page,r,id,start,total,'left',signal);
    await settlePosts(page,new URL(r.url).origin,async()=>{
-@@ -846,14 +846,14 @@ export async function runNativeTrim(context) {
+@@ -948,14 +948,14 @@ export async function runNativeTrim(context) {
      await page.goto(sceneUrl,{waitUntil:'domcontentloaded',timeout:15000});
      await vis(page,timeline+' '+clipBody).first().waitFor({timeout:10000});
      const d=await until(async()=>{
@@ -953,7 +1049,7 @@ index a26f08b..5afc163 100644
    return downloadScene(context,id,fingerprint(title),end-start);
  }
 diff --git a/src/flow.mjs b/src/flow.mjs
-index fffd927..a4258a8 100644
+index 5883114..b6a51d0 100644
 --- a/src/flow.mjs
 +++ b/src/flow.mjs
 @@ -11,44 +11,44 @@ export function flowUrl(value,{home=false,scene=false}={}) {
@@ -1014,7 +1110,7 @@ index fffd927..a4258a8 100644
    return ms;
  };
  export function flowPlan(config,kind,args) {
-@@ -61,15 +61,15 @@ export function flowPlan(config,kind,args) {
+@@ -61,16 +61,16 @@ export function flowPlan(config,kind,args) {
      const duration=String(args.duration_seconds);
      if (typeof args.model!=='string' || !args.model.trim() ||
          !['9:16','16:9'].includes(args.aspect_ratio) || !Number.isInteger(args.duration_seconds) ||
@@ -1027,15 +1123,16 @@ index fffd927..a4258a8 100644
        return label;
      };
 -    if(args.track_result && r.ui!=='google-flow') throw new Error('结果跟踪仅支持原生 Flow。');
--    if(args.start_frame && r.ui!=='google-flow') throw new Error('当前 Flow 配置未启用首帧上传。');
--    if(r.ui==='google-flow' && args.resolution && !/^\d{3,4}p$/.test(args.resolution)) throw new Error('Flow 分辨率必须使用网页标签，例如 720p。');
 +    if(args.track_result && r.ui!=='google-flow') throw new Error('Result tracking is only supported in native Flow.');
-+    if(args.start_frame && r.ui!=='google-flow') throw new Error('First-frame upload is not enabled in the current Flow configuration.');
-+    if(r.ui==='google-flow' && args.resolution && !/^\d{3,4}p$/.test(args.resolution)) throw new Error('Flow resolution must use the web label, e.g., 720p.');
+     if((args.start_frame || args.end_frame) && r.ui!=='google-flow')
+-      throw new Error(args.end_frame?'当前 Flow 配置未启用首帧或尾帧上传。':'当前 Flow 配置未启用首帧上传。');
+-    if(r.ui==='google-flow' && args.resolution && !/^\d{3,4}p$/.test(args.resolution)) throw new Error('Flow 分辨率必须使用网页标签，例如 720p。');
++      throw new Error(args.end_frame?'Current Flow configuration does not enable start or end frame upload.':'Current Flow configuration does not enable start frame upload.');
++    if(r.ui==='google-flow' && args.resolution && !/^\d{3,4}p$/.test(args.resolution)) throw new Error('Flow resolution must use the web label, e.g. 720p.');
      if(r.ui==='google-flow') options={
-       mode:args.start_frame?'Frames':'Video',model:chosen,aspect_ratio:args.aspect_ratio,duration,outputs:'1',
+       mode:(args.start_frame || args.end_frame)?'Frames':'Video',model:chosen,aspect_ratio:args.aspect_ratio,duration,outputs:'1',
        ...(args.resolution ? {resolution:args.resolution} : {}),
-@@ -82,7 +82,7 @@ export function flowPlan(config,kind,args) {
+@@ -83,7 +83,7 @@ export function flowPlan(config,kind,args) {
      });
    } else if (!Number.isFinite(args.start_seconds) || !Number.isFinite(args.end_seconds) ||
         args.start_seconds<0 || args.end_seconds<=args.start_seconds) {
@@ -1044,7 +1141,7 @@ index fffd927..a4258a8 100644
    }
    return {modelId:chosen,thinkingLevel:null,temporaryChat:false,newUrl:r.url,options,
      flowUi:r.ui==='google-flow'?'google-flow':'custom',
-@@ -94,22 +94,22 @@ const visible=(scope,selector)=>scope.locator(selector).filter({visible:true});
+@@ -95,22 +95,22 @@ const visible=(scope,selector)=>scope.locator(selector).filter({visible:true});
  async function single(scope,selector) {
    const found=visible(scope,selector);
    await found.first().waitFor({state:'visible',timeout:wait});
@@ -1072,7 +1169,7 @@ index fffd927..a4258a8 100644
      entries.set(id,card);
    }
    return entries;
-@@ -130,12 +130,12 @@ export async function flowCheck(page,r,kind) {
+@@ -131,12 +131,12 @@ export async function flowCheck(page,r,kind) {
      await cards(page,r.results,r.resultIdAttribute);
    } else {
      const scene=await scopedScene(page,r,{enter:false});
@@ -1080,15 +1177,15 @@ index fffd927..a4258a8 100644
 +    if (!(await cards(scene,r.clips,r.clipIdAttribute)).size) throw new Error("Please add a clip to the test scene first.");
    }
  }
- export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,markSubmitted,afterSubmit,protect,stage,signal,saveVideo,saveImage,frame}) {
+ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,markSubmitted,afterSubmit,protect,stage,signal,saveVideo,saveImage,frame,endFrame}) {
 -  if(!recovery && typeof markSubmitted!=='function') throw new Error('缺少补下载证据，不能重新生成或剪辑。');
 -  if(recovery && r.ui!=='google-flow') throw new Error('仅可在原生 Flow 中恢复。');
 +  if(!recovery && typeof markSubmitted!=='function') throw new Error('Missing retry-download evidence; cannot regenerate or trim.');
 +  if(recovery && r.ui!=='google-flow') throw new Error('Recovery is only supported in native Flow.');
    if(kind==='flow_image') return runNativeImage({page,r,args,plan,markSubmitted,afterSubmit,protect,stage,signal,saveImage,recovery,confirmResult});
-   if(r.ui==='google-flow') return (kind==='flow_video'?runNativeVideo:runNativeTrim)({recovery,confirmResult,page,r,args,plan,markSubmitted,afterSubmit,protect,stage,signal,saveVideo,frame});
+   if(r.ui==='google-flow') return (kind==='flow_video'?runNativeVideo:runNativeTrim)({recovery,confirmResult,page,r,args,plan,markSubmitted,afterSubmit,protect,stage,signal,saveVideo,frame,endFrame});
    await assertStill(page,r);
-@@ -144,7 +144,7 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
+@@ -145,7 +145,7 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
      const scene=await scopedScene(page,r);
      const readClip=async()=>{
        const clip=(await cards(scene,r.clips,r.clipIdAttribute)).get(args.clip_id);
@@ -1097,7 +1194,7 @@ index fffd927..a4258a8 100644
        return clip;
      };
      // All trim controls are scoped to this clip, never the whole scene.
-@@ -165,17 +165,17 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
+@@ -166,17 +166,17 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
            max:native?e.max:e.getAttribute('aria-valuemax'),now:native?e.value:e.getAttribute('aria-valuenow'),
            step:native?e.step:null};
        },undefined,{timeout:wait});
@@ -1118,7 +1215,7 @@ index fffd927..a4258a8 100644
        return {control,...props,now,steps:Math.round(steps),step,target};
      };
      async function set(info) {
-@@ -190,7 +190,7 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
+@@ -191,7 +191,7 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
          const raw=await info.control.evaluate(e=>e instanceof HTMLInputElement?e.value:e.getAttribute('aria-valuenow'));
          if (raw===null || raw==='' || !Number.isFinite(Number(raw)) ||
              Math.abs(Number(raw)-(info.now+direction*i*info.step))>1e-7)
@@ -1127,7 +1224,7 @@ index fffd927..a4258a8 100644
        }
      }
      const start=await controlInfo(r.start,args.start_seconds), end=await controlInfo(r.end,args.end_seconds);
-@@ -204,9 +204,9 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
+@@ -205,9 +205,9 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
        const finish=await single(await readClip(),r.end);
        const value=async c=>Number(await c.evaluate(e=>e instanceof HTMLInputElement?e.value:e.getAttribute('aria-valuenow')));
        if (!(Math.abs(await value(current)-args.start_seconds)<=1e-7 && Math.abs(await value(finish)-args.end_seconds)<=1e-7))
@@ -1139,7 +1236,7 @@ index fffd927..a4258a8 100644
        markSubmitted(); protect(); stage('generate'); await save.click({timeout:wait,steps:10});
      }
      const deadline=Date.now()+plan.timeoutMs;
-@@ -215,48 +215,48 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
+@@ -216,48 +216,48 @@ export async function runFlow({recovery,confirmResult,page,r,kind,args,plan,mark
        if (await match(r.savedStart,r.savedEnd)) return {clip_id:args.clip_id,start_seconds:args.start_seconds,end_seconds:args.end_seconds};
        await sleep(250,undefined,{signal});
      }
@@ -1200,10 +1297,10 @@ index fffd927..a4258a8 100644
 +  throw new Error('Flow result unconfirmed after submission; check original job and do not auto-resend.');
  }
 diff --git a/src/options.mjs b/src/options.mjs
-index fe90377..25ac3ba 100644
+index 8c54f38..65c52d6 100644
 --- a/src/options.mjs
 +++ b/src/options.mjs
-@@ -10,20 +10,20 @@ const scalar=(value,type)=>typeof value===type && (type!=='number' || Number.isF
+@@ -10,23 +10,23 @@ const scalar=(value,type)=>typeof value===type && (type!=='number' || Number.isF
  
  export function optionBindings(recipe,modelId) {
    const raw=recipe.options ?? {};
@@ -1220,20 +1317,24 @@ index fe90377..25ac3ba 100644
 -      if (def[field]!==undefined && !sel(def[field])) throw new Error('网页选项 '+key+' 的定位无效。');
 +      if (def[field]!==undefined && !sel(def[field])) throw new Error('Invalid selector for web option '+key+'.');
      }
+     for (const field of ['commitKey','dismissKey']) {
+-      if (def[field]!==undefined && !['Enter','Escape','Tab'].includes(def[field])) throw new Error('网页选项 '+key+' 的按键不受支持。');
++      if (def[field]!==undefined && !['Enter','Escape','Tab'].includes(def[field])) throw new Error('Web option '+key+' has an unsupported key.');
+     }
 -    if (def.models!==undefined && (!Array.isArray(def.models) || !def.models.every(x=>typeof x==='string'))) throw new Error('网页选项 '+key+' 的模型列表无效。');
 -    if (Object.hasOwn(def,'default') && !scalar(def.default,labels[def.type])) throw new Error('网页选项 '+key+' 的默认值类型不正确。');
--    if (def.open && !def.read && !def.dismiss) throw new Error('面板式选项 '+key+' 必须配置安全关闭控件。');
+-    if (def.open && !def.read && !def.dismiss && !def.dismissKey) throw new Error('面板式选项 '+key+' 必须配置安全关闭控件。');
 -    if (def.type==='picker' && !def.read) throw new Error('选择器 '+key+' 必须配置选中值的读回定位。');
 -    if (def.readAttribute!==undefined && !['value','aria-label','data-value','title'].includes(def.readAttribute)) throw new Error('网页选项 '+key+' 的读回属性不受支持。');
-+    if (def.models!==undefined && (!Array.isArray(def.models) || !def.models.every(x=>typeof x==='string'))) throw new Error('Invalid models list for web option '+key+'.');
-+    if (Object.hasOwn(def,'default') && !scalar(def.default,labels[def.type])) throw new Error('Invalid default value type for web option '+key+'.');
-+    if (def.open && !def.read && !def.dismiss) throw new Error('Panel-style option '+key+' must configure a safe dismiss control.');
-+    if (def.type==='picker' && !def.read) throw new Error('Picker '+key+' must configure a read-back selector for the selected value.');
-+    if (def.readAttribute!==undefined && !['value','aria-label','data-value','title'].includes(def.readAttribute)) throw new Error('Unsupported readAttribute for web option '+key+'.');
++    if (def.models!==undefined && (!Array.isArray(def.models) || !def.models.every(x=>typeof x==='string'))) throw new Error('Web option '+key+' has an invalid models list.');
++    if (Object.hasOwn(def,'default') && !scalar(def.default,labels[def.type])) throw new Error('Web option '+key+' has an invalid default value type.');
++    if (def.open && !def.read && !def.dismiss && !def.dismissKey) throw new Error('Panel option '+key+' must configure a safe dismiss control.');
++    if (def.type==='picker' && !def.read) throw new Error('Picker '+key+' must configure a read-back locator for the selected value.');
++    if (def.readAttribute!==undefined && !['value','aria-label','data-value','title'].includes(def.readAttribute)) throw new Error('Web option '+key+' has an unsupported readAttribute.');
    }
    return Object.fromEntries(entries.filter(([,d])=>!d.models || d.models.includes(modelId)).sort(([a],[b])=>a.localeCompare(b,'en')));
  }
-@@ -38,11 +38,11 @@ export function listOptions(recipe,modelId) {
+@@ -41,11 +41,11 @@ export function listOptions(recipe,modelId) {
  
  export function resolveOptions(recipe,modelId,requested={}) {
    const bindings=optionBindings(recipe,modelId);
@@ -1248,7 +1349,7 @@ index fe90377..25ac3ba 100644
    }
    return Object.fromEntries(Object.entries(bindings).flatMap(([key,def])=>Object.hasOwn(requested,key)?[[key,requested[key]]]:Object.hasOwn(def,'default')?[[key,def.default]]:[]));
  }
-@@ -52,7 +52,7 @@ async function one(scope,selector) {
+@@ -55,18 +55,18 @@ async function one(scope,selector) {
  }
  async function unique(locator) {
    await locator.first().waitFor({state:'visible',timeout:waitMs});
@@ -1257,7 +1358,22 @@ index fe90377..25ac3ba 100644
    return locator;
  }
  const click=el=>el.click({timeout:waitMs});
-@@ -99,14 +99,14 @@ async function selectOption(page,def,value) {
+ const fill=(el,value)=>el.fill(String(value),{timeout:waitMs});
+-// 真机音色面板是 mat-dialog-container，关闭动画期间仍可见，会被通用弹窗守卫拦成
+-// “未识别弹窗”（ep05 临时绕过未固化，ep06 复发）。commit 提交后等面板真正关闭，上限 5s
+-// （复盘验收口径）；关闭卡住不在此抛错，交调用方 checkPage 弹窗守卫与 verifyOptions 判定。
++// Real voice panel is a mat-dialog-container and remains visible during close animation;
++// wait up to 5s after commit for the panel to actually close so the modal guard is not tripped,
++// letting caller checkPage and verifyOptions handle any stuck close.
+ async function waitPanelClosed(page,def) {
+   if (!def.menu) return;
+   try { await page.locator(def.menu).filter({visible:true}).first().waitFor({state:'hidden',timeout:5000}); }
+-  catch { /* 关闭卡住：由调用方判定。 */ }
++  catch { /* Close stuck: let caller decide. */ }
+ }
+ 
+ async function valueOf(page,def) {
+@@ -110,14 +110,14 @@ async function selectOption(page,def,value) {
  
  export async function applyOptions(page,bindings,values) {
    for (const [key,value] of Object.entries(values)) {
@@ -1267,21 +1383,23 @@ index fe90377..25ac3ba 100644
      try {
        const apply=async()=>{
          const found=await valueOf(page,def);
-         if (same(def,found,value)) return;
+         if (same(def,found,value)) return false;
          if (def.type==='toggle') {
 -          if (found!==true && found!==false) throw new Error('无法确认开关当前状态。');
 +          if (found!==true && found!==false) throw new Error('Cannot confirm current toggle state.');
            await click(await one(page,def.control));
          } else if (['select','picker'].includes(def.type)) await selectOption(page,def,value);
-         else await fill(await one(page,def.control),value);
-@@ -125,13 +125,13 @@ export async function applyOptions(page,bindings,values) {
-           if (def.commit) {
-             const commit=page.locator(def.commit).filter({visible:true});
-             if (await commit.count()) await click(await unique(commit));
--            else if (!same(def,await valueOf(page,def),value)) throw new Error('选项未生效。');
-+            else if (!same(def,await valueOf(page,def),value)) throw new Error('Option did not take effect.');
+         else {
+@@ -160,7 +160,7 @@ export async function applyOptions(page,bindings,values) {
+               await waitPanelClosed(page,def);
+               return;
+             }
+-            if (!same(def,await valueOf(page,def),value)) throw new Error('选项未生效。');
++            if (!same(def,await valueOf(page,def),value)) throw new Error('Option did not take effect.');
            }
-           else if (def.open && def.dismiss) await click(await one(page,def.dismiss));
+           if (def.open && def.dismiss) {
+             await click(await one(page,def.dismiss));
+@@ -174,7 +174,7 @@ export async function applyOptions(page,bindings,values) {
          });
        }
      } catch {
@@ -1290,7 +1408,7 @@ index fe90377..25ac3ba 100644
      }
    }
  }
-@@ -148,7 +148,7 @@ export async function verifyOptions(page,bindings,values) {
+@@ -192,7 +192,7 @@ export async function verifyOptions(page,bindings,values) {
        }) : await valueOf(page,def);
        if (same(def,actual,value)) continue;
      } catch { /* Convert locator/customer data into a bounded, named error. */ }
@@ -1299,7 +1417,7 @@ index fe90377..25ac3ba 100644
    }
  }
  
-@@ -176,7 +176,7 @@ export async function snapshotOptions(page,bindings) {
+@@ -220,7 +220,7 @@ export async function snapshotOptions(page,bindings) {
  // Retirement is not preflight: never open a panel, click, dismiss or write.
  // Missing baseline/readback is reason to keep the page, not permission to close.
  export async function verifySavedOptions(page,bindings,values={},baseline) {
@@ -1327,7 +1445,7 @@ index 699cff4..bd81aa2 100644
    try { image=PNG.sync.read(buffer); }
    catch { throw rejected(); }
 diff --git a/src/queue.mjs b/src/queue.mjs
-index eca62b2..c6979ff 100644
+index eca62b2..190fd0e 100644
 --- a/src/queue.mjs
 +++ b/src/queue.mjs
 @@ -8,7 +8,7 @@ import { resolveJobPlan } from './config.mjs';
@@ -1466,7 +1584,7 @@ index eca62b2..c6979ff 100644
      try { local=await artifactFingerprint(path,{mp4:job.kind!=='flow_image',image:job.kind==='flow_image'}); }
 -    catch { throw new Error('无法读取原产物，请检查本地文件权限。'); }
 -    if(this.closing || this.browserClosing) throw new Error('MCP 或 Chrome 正在关闭。');
-+    catch { throw new Error('Could not read original artifact; check local file permissions.'); }
++    catch { throw new Error('Unable to read original artifact; check local file permissions.'); }
 +    if(this.closing || this.browserClosing) throw new Error('MCP or Chrome is shutting down.');
      const current=this.db.get(job.id);
      // Hashing is asynchronous. A second recovery may have already enqueued or
@@ -1552,7 +1670,7 @@ index eca62b2..c6979ff 100644
        .finally(()=>{this.browserClosing=undefined;});
      return this.browserClosing;
 diff --git a/src/server.mjs b/src/server.mjs
-index b11c963..41d1c86 100644
+index 7b9e14e..085b675 100644
 --- a/src/server.mjs
 +++ b/src/server.mjs
 @@ -10,7 +10,7 @@ import { flowKinds } from './flow.mjs';
@@ -1564,7 +1682,7 @@ index b11c963..41d1c86 100644
  const model=kind=>z.enum(modelIds(kind)).optional();
  const inputFilename=z.string().min(1).max(200).refine(s=>![/[\/\\\0]/,/^\./].some(re=>re.test(s)));
  const refs=z.array(inputFilename)
-@@ -36,31 +36,31 @@ const jobOutput=z.object({
+@@ -36,32 +36,32 @@ const jobOutput=z.object({
  });
  
  const definitions={
@@ -1579,8 +1697,9 @@ index b11c963..41d1c86 100644
      request_id:id,prompt,model:z.string().trim().min(1).max(100),
      aspect_ratio:z.enum(['9:16','16:9']),duration_seconds:z.number().int().min(3).max(15),
      resolution:z.string().trim().min(1).max(40).optional(),
--    start_frame:inputFilename.optional(),track_result:z.boolean().optional().describe("追加唯一引用标记到提示词，允许恢复未确认的生成。"),
-+    start_frame:inputFilename.optional(),track_result:z.boolean().optional().describe("Append a unique reference tag to the prompt to allow recovery of unconfirmed generations."),
+     start_frame:inputFilename.optional(),end_frame:inputFilename.optional(),
+-    track_result:z.boolean().optional().describe("追加唯一引用标记到提示词，允许恢复未确认的生成。"),
++    track_result:z.boolean().optional().describe("Append a unique reference marker to the prompt to allow recovering unconfirmed generations."),
    })],
 -  flow_trim:['在已校准的 Flow Scenebuilder 裁剪指定片段（源片相对秒数），不重新生成。',z.strictObject({
 +  flow_trim:['Trim a specified clip (seconds relative to source video) in a calibrated Flow Scenebuilder without regenerating.',z.strictObject({
@@ -1604,7 +1723,7 @@ index b11c963..41d1c86 100644
      request_id:id,session:id.optional(),prompt,model:model('lyria'),options:optionsField,
    })],
  };
-@@ -69,7 +69,7 @@ export const flowInput=definitions.flow_video[1];
+@@ -70,7 +70,7 @@ export const flowInput=definitions.flow_video[1];
  const wrap=(data,isError=false)=>({isError,structuredContent:data,content:[{type:'text',text:JSON.stringify(data)}]});
  const errorReply=error=>{
    const message=isSafeError(error)
@@ -1613,7 +1732,7 @@ index b11c963..41d1c86 100644
    return wrap({error:message},true);
  };
  const safeReply=async call=>{
-@@ -92,26 +92,26 @@ function normalize(kind,{request_id,session,prompt,text,model,thinking_level,ref
+@@ -93,26 +93,26 @@ function normalize(kind,{request_id,session,prompt,text,model,thinking_level,ref
  export function buildServer(queue,config={},closeBrowser=external=>queue().closeBrowser(external)) {
    const server=new McpServer({name:'studio-relay-mcp',version:'0.2.0'});
    for (const [kind,[description,inputSchema]] of Object.entries(definitions)) {
@@ -1645,7 +1764,7 @@ index b11c963..41d1c86 100644
      inputSchema:z.strictObject({tool:z.enum(tools),model:z.string().max(100).optional()}),
      annotations:{readOnlyHint:true},
    },({tool,model})=>safeReply(()=>{
-@@ -122,15 +122,15 @@ export function buildServer(queue,config={},closeBrowser=external=>queue().close
+@@ -123,15 +123,15 @@ export function buildServer(queue,config={},closeBrowser=external=>queue().close
      return {tool,model:chosen.id,calibrated:r.calibrated===true,options:listOptions(r,chosen.id)};
    }));
    server.registerTool('browser_tabs',{
@@ -1664,7 +1783,7 @@ index b11c963..41d1c86 100644
      inputSchema:z.strictObject({close_external:z.boolean().optional()}),
      annotations:{destructiveHint:true,idempotentHint:true,openWorldHint:false},
    },async ({close_external})=>{
-@@ -138,9 +138,9 @@ export function buildServer(queue,config={},closeBrowser=external=>queue().close
+@@ -139,9 +139,9 @@ export function buildServer(queue,config={},closeBrowser=external=>queue().close
      catch (error) { return errorReply(error); }
    });
    for(const [name,description] of Object.entries({
@@ -1677,7 +1796,7 @@ index b11c963..41d1c86 100644
    })) server.registerTool(name,{description,annotations:{readOnlyHint:true},
      inputSchema:z.strictObject(name==='flow_get_asset'?{thumbnail_key:z.string().regex(/^[0-9a-f]{64}$/)}:{})},
      async input=>{
-@@ -148,7 +148,7 @@ export function buildServer(queue,config={},closeBrowser=external=>queue().close
+@@ -149,7 +149,7 @@ export function buildServer(queue,config={},closeBrowser=external=>queue().close
        catch(error) { return errorReply(error); }
      });
    for(const name of ['flow_reconcile','flow_download']) server.registerTool(name,{
@@ -1686,7 +1805,7 @@ index b11c963..41d1c86 100644
      inputSchema:z.strictObject({request_id:id}),outputSchema:jobOutput,
    },({request_id})=>safeReply(()=>queue().recoverFlow(request_id,name==='flow_download')));
    return server;
-@@ -160,7 +160,7 @@ export function serve(dataRoot,config,open) {
+@@ -161,7 +161,7 @@ export function serve(dataRoot,config,open) {
    // Discovery can spawn a temporary SDK child process. Do not acquire the
    // workspace/browser lock or resume queued jobs during discovery.
    const queue=()=>{
@@ -1695,7 +1814,7 @@ index b11c963..41d1c86 100644
      return state ??= new JobQueue(dataRoot,config,open);
    };
    class LocalTransport extends StdioServerTransport {
-@@ -170,7 +170,7 @@ export function serve(dataRoot,config,open) {
+@@ -171,7 +171,7 @@ export function serve(dataRoot,config,open) {
      }
    }
    const handle=serveStdio(()=>buildServer(queue,config,external=>{
@@ -1916,7 +2035,7 @@ index 5ca3634..a846236 100644
    latestSessionJob(kind,key,name,id) {
      return this.db.prepare(`SELECT * FROM jobs WHERE kind=? AND id<>?
 diff --git a/src/studio.mjs b/src/studio.mjs
-index 21bfe19..f7c59f0 100644
+index 2b1cdfe..9f4e7d6 100644
 --- a/src/studio.mjs
 +++ b/src/studio.mjs
 @@ -29,7 +29,7 @@ const visible = (scope, selector) => scope.locator(selector).filter({visible:tru
@@ -1926,9 +2045,9 @@ index 21bfe19..f7c59f0 100644
 -  return new Error(isTimeoutError(error) ? `${fallback}超时。` : `${fallback}失败。`, {cause: error});
 +  return new Error(isTimeoutError(error) ? `${fallback} timed out.` : `${fallback} failed.`, {cause: error});
  }
- async function captureDebugScreenshot(root, page, jobId, stageName) {
-   if (!root || !page || page.isClosed?.() || typeof page.screenshot !== 'function') return null;
-@@ -45,21 +45,21 @@ async function captureDebugScreenshot(root, page, jobId, stageName) {
+ function summarizeDebugError(stageName, error) {
+   const firstLine = (e) => String(e?.message ?? '').split(/\r?\n/, 1)[0].slice(0, 240);
+@@ -64,21 +64,21 @@ async function captureDebugScreenshot(root, page, jobId, stageName, error = null
    }
  }
  function attachDebugShot(error, shotPath) {
@@ -1956,7 +2075,7 @@ index 21bfe19..f7c59f0 100644
  }
  // AI Studio can unmount old text chunks while retaining the turn shells.
  // Count the text turns (not standalone attachments), but read only their actual prompt.
-@@ -71,18 +71,18 @@ function userTurns(page,r) {
+@@ -90,18 +90,18 @@ function userTurns(page,r) {
      nth:index=>visible(turns.nth(index),'.turn-content ms-text-chunk'),
    };
  }
@@ -1982,15 +2101,7 @@ index 21bfe19..f7c59f0 100644
  async function prepareClick(page,el,signal) {
    if (typeof page?.mouse?.move === 'function' && typeof el.boundingBox === 'function') {
      if (typeof el.scrollIntoViewIfNeeded === 'function') await el.scrollIntoViewIfNeeded({timeout:TIME});
-@@ -116,6 +116,7 @@ async function humanSubmitClick(page,el,point,signal) {
-   await el.click({timeout:TIME,steps:10});
- }
- function focusLocalChrome(endpoint) {
-+  if (process.env.STUDIO_NO_FOCUS === '1') return;
-   if (process.platform !== 'darwin' || !endpoint) return;
-   try {
-     const port = new URL(endpoint).port;
-@@ -143,23 +144,24 @@ export async function launch(root,config={}) {
+@@ -162,23 +162,24 @@ export async function launch(root,config={}) {
        await restoreCdpDownloads(browser);
      } catch (error) {
        if (browser?.isConnected()) await browser.close();
@@ -2019,7 +2130,7 @@ index 21bfe19..f7c59f0 100644
        withDownload:(...args)=>withCdpDownload(browser,...args),
        reclaimPage(page) { if (!page.isClosed()) pages.add(page); },
        isConnected:()=>browser.isConnected(),
-@@ -177,7 +179,7 @@ export async function launch(root,config={}) {
+@@ -196,7 +197,7 @@ export async function launch(root,config={}) {
            });
            await Promise.race([
              Promise.all([session.send('Browser.close'),disconnected]),
@@ -2028,7 +2139,7 @@ index 21bfe19..f7c59f0 100644
            ]);
          } finally {
            stop.abort();
-@@ -202,13 +204,13 @@ export async function launch(root,config={}) {
+@@ -221,13 +222,13 @@ export async function launch(root,config={}) {
  }
  const SAFE_DIALOGS = [
    {
@@ -2044,7 +2155,7 @@ index 21bfe19..f7c59f0 100644
      when: () => true,
      dialog: 'mat-dialog-container:has-text("Welcome to AI Studio")',
      buttons: [
-@@ -219,7 +221,7 @@ const SAFE_DIALOGS = [
+@@ -238,7 +239,7 @@ const SAFE_DIALOGS = [
      ],
    },
    {
@@ -2053,7 +2164,7 @@ index 21bfe19..f7c59f0 100644
      when: () => true,
      dialog: '[role="dialog"]:not(mat-dialog-container):has-text("Welcome to AI Studio")',
      buttons: [
-@@ -231,11 +233,11 @@ const SAFE_DIALOGS = [
+@@ -250,11 +251,11 @@ const SAFE_DIALOGS = [
    },
  ];
  const BLOCKER_CATEGORIES = [
@@ -2070,7 +2181,7 @@ index 21bfe19..f7c59f0 100644
  ];
  async function dismissSafeDialogs(page, r, readOnly = false) {
    for (let round = 0; round < 4; round++) {
-@@ -244,7 +246,7 @@ async function dismissSafeDialogs(page, r, readOnly = false) {
+@@ -263,7 +264,7 @@ async function dismissSafeDialogs(page, r, readOnly = false) {
        if (!entry.when(r, readOnly)) continue;
        const dialog = visible(page, entry.dialog);
        if (!await dialog.count()) continue;
@@ -2079,7 +2190,7 @@ index 21bfe19..f7c59f0 100644
        let button;
        for (const selector of entry.buttons) {
          const candidate = visible(dialog, selector);
-@@ -253,9 +255,9 @@ async function dismissSafeDialogs(page, r, readOnly = false) {
+@@ -272,9 +273,9 @@ async function dismissSafeDialogs(page, r, readOnly = false) {
            break;
          }
        }
@@ -2092,7 +2203,7 @@ index 21bfe19..f7c59f0 100644
        handled = true;
        break;
      }
-@@ -280,7 +282,7 @@ async function classifyBlocker(page, r) {
+@@ -299,7 +300,7 @@ async function classifyBlocker(page, r) {
    for (const [pattern, message] of BLOCKER_CATEGORIES) {
      if (await blocker.filter({hasText: pattern}).count()) return message;
    }
@@ -2101,7 +2212,7 @@ index 21bfe19..f7c59f0 100644
  }
  async function readErrorToast(page) {
    const toasts=visible(page,'mat-snack-bar-container, .mat-mdc-snack-bar-container, [role="alert"]');
-@@ -289,13 +291,13 @@ async function readErrorToast(page) {
+@@ -308,13 +309,13 @@ async function readErrorToast(page) {
    catch { return ''; }
  }
  async function checkPage(page,r,readOnly=false) {
@@ -2120,7 +2231,7 @@ index 21bfe19..f7c59f0 100644
    if (r.blocker && await visible(page,r.blocker).count()) throw new Error(await classifyBlocker(page, r));
  }
  async function waitForReady(page, r, kind, signal, isRetry = false, isFresh = false) {
-@@ -357,50 +359,50 @@ async function waitForReady(page, r, kind, signal, isRetry = false, isFresh = fa
+@@ -376,46 +377,46 @@ async function waitForReady(page, r, kind, signal, isRetry = false, isFresh = fa
      }
      stable = 0;
      if (Date.now() >= deadline) {
@@ -2182,6 +2293,10 @@ index 21bfe19..f7c59f0 100644
 -  if (!thinkingMatches(await text(control,'思考等级'),r.thinkingLevel)) throw new Error('网页未显示指定思考等级。');
 +  if (!thinkingMatches(await text(control,'thinking level'),r.thinkingLevel)) throw new Error('Page did not display the specified thinking level.');
  }
+ // AI Studio may assign the first saved draw URL after the image was downloaded.
+ // Only accept this once on the original tab. History and image proof are checked before submission.
+@@ -428,7 +429,7 @@ function savedDraw(job,proof,r,row,actual) {
+ }
  function sessionUrl(value,r) {
    const url=studioUrl(value);
 -  if (!new RegExp(r.sessionPath).test(url.pathname) || url.pathname === studioUrl(r.newUrl).pathname) throw new Error('Google 未显示可恢复的独立对话地址。');
@@ -2189,7 +2304,7 @@ index 21bfe19..f7c59f0 100644
    return url.href;
  }
  const LIMIT = 20 * 1024 * 1024;
-@@ -408,20 +410,20 @@ function imageExt(b) {
+@@ -436,20 +437,20 @@ function imageExt(b) {
    if (b.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')) && b.length>24) return 'png';
    if (b.subarray(0,3).equals(Buffer.from('ffd8ff','hex')) && b.length>10) return 'jpg';
    if (b.toString('ascii',0,4)==='RIFF' && b.toString('ascii',8,12)==='WEBP' && b.length>20) return 'webp';
@@ -2215,7 +2330,7 @@ index 21bfe19..f7c59f0 100644
      const ext=imageExt(buffer);
      return { name, buffer, mimeType:'image/'+(ext==='jpg'?'jpeg':ext) };
    }));
-@@ -440,8 +442,8 @@ async function saveBeforeDeadline(download,tmp,timeout,signal,cleanup) {
+@@ -468,8 +469,8 @@ async function saveBeforeDeadline(download,tmp,timeout,signal,cleanup) {
          void Promise.resolve().then(()=>download.cancel()).catch(()=>{});
          reject(new Error(message));
        };
@@ -2226,7 +2341,7 @@ index 21bfe19..f7c59f0 100644
        signal.addEventListener('abort',onAbort,{once:true});
        if (signal.aborted) onAbort();
      })]);
-@@ -463,7 +465,7 @@ async function imageProof(result,r) {
+@@ -491,7 +492,7 @@ async function imageProof(result,r) {
      const digest=await crypto.subtle.digest('SHA-256',bytes);
      return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
    },undefined,{timeout:TIME});
@@ -2235,7 +2350,16 @@ index 21bfe19..f7c59f0 100644
    return key;
  }
  
-@@ -474,13 +476,13 @@ async function imageViewer(page,result,r,action) {
+@@ -500,7 +501,7 @@ async function verifyDrawSave(page,r,previous,prior,count) {
+   if(!count || prior.resultIndex!==count-1 || await users.count()!==count+1 ||
+     await results.count()!==count+1 || norm(await text(users.nth(count-1)))!==norm(JSON.parse(previous.args).prompt) ||
+     await imageProof(results.nth(count-1),r)!==prior.imageKey)
+-    throw new Error('原对话历史与已确认轮次不一致。');
++    throw new Error('Original conversation history does not match confirmed turns.');
+ }
+ 
+ async function imageViewer(page,result,r,action) {
+@@ -510,13 +511,13 @@ async function imageViewer(page,result,r,action) {
      if (await image.count()===1) await image.hover({timeout:TIME});
      return action(await one(result,r.download));
    }
@@ -2251,7 +2375,7 @@ index 21bfe19..f7c59f0 100644
    }
    let closed=false;
    async function close() {
-@@ -489,13 +491,13 @@ async function imageViewer(page,result,r,action) {
+@@ -525,13 +526,13 @@ async function imageViewer(page,result,r,action) {
        await dialog.waitFor({state:'hidden',timeout:TIME});
        closed=true;
      } catch (error) {
@@ -2267,7 +2391,7 @@ index 21bfe19..f7c59f0 100644
      return await action(button,close);
    } finally {
      if (!closed && await dialog.count()) await close();
-@@ -515,7 +517,7 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
+@@ -551,7 +552,7 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
      await rm(tmp,{force:true});
      try { await rmdir(scratch); }
      catch (error) {
@@ -2276,7 +2400,7 @@ index 21bfe19..f7c59f0 100644
        else if (error.code!=='ENOENT') throw error;
      }
    };
-@@ -525,28 +527,28 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
+@@ -561,28 +562,28 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
        try {
          await Promise.all([
            page.waitForEvent('download',{timeout:video?Math.max(25000,transferTimeout):25000}).then(value=>{download=value;}),
@@ -2312,7 +2436,7 @@ index 21bfe19..f7c59f0 100644
        const repair=data.length>=44 && data.toString('ascii',8,16)==='WAVEfmt ' &&
          data.readUInt32LE(16)===16 && data.readUInt16LE(20)===1 && data.readUInt16LE(22)===1 &&
          data.readUInt32LE(24)===24000 && data.readUInt32LE(28)===96000 &&
-@@ -561,7 +563,7 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
+@@ -597,7 +598,7 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
          if (video) {
            if (prefix.length<16 || prefix.toString('ascii',4,8)!=='ftyp' ||
                !/^(isom|iso[2-9]|mp4[12]|avc1|dash|M4V )$/.test(prefix.toString('ascii',8,12)))
@@ -2321,7 +2445,7 @@ index 21bfe19..f7c59f0 100644
            format='mp4';
          } else format=imageExt(prefix);
        }
-@@ -577,7 +579,7 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
+@@ -613,7 +614,7 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
        if (error.code!=='EEXIST') throw error;
        const existing=await lstat(path);
        if (!existing.isFile() || existing.size!==bytes || !(await readFile(path)).equals(await readFile(tmp))) {
@@ -2330,7 +2454,7 @@ index 21bfe19..f7c59f0 100644
        }
      }
      return {path,bytes,format};
-@@ -586,8 +588,8 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
+@@ -622,8 +623,8 @@ async function transferResult(page,button,root,id,audio,transferTimeout,signal,t
  
  async function openEditor(page,r,kind,signal) {
    if (isAudio(kind) && !await visible(page,r.prompt).count()) {
@@ -2341,7 +2465,7 @@ index 21bfe19..f7c59f0 100644
      const readyMs = Number.isInteger(r.readyTimeoutMs) && r.readyTimeoutMs > 0 ? r.readyTimeoutMs : READY_TIME;
      const deadline = Date.now() + readyMs;
      let stable = 0;
-@@ -603,7 +605,7 @@ async function openEditor(page,r,kind,signal) {
+@@ -639,7 +640,7 @@ async function openEditor(page,r,kind,signal) {
          if (!page.isClosed?.() && isTransientNavError(error) && Date.now()<deadline) { stable=0; }
          else throw error;
        }
@@ -2350,7 +2474,7 @@ index 21bfe19..f7c59f0 100644
        await sleep(200,undefined,{signal});
      }
      await verifyModel(page,r,kind);
-@@ -624,16 +626,16 @@ async function audioProof(result,includeData=false) {
+@@ -660,16 +661,16 @@ async function audioProof(result,includeData=false) {
  
  export async function waitForRun(page,r) {
    const until=Date.now()+TIME;
@@ -2373,7 +2497,7 @@ index 21bfe19..f7c59f0 100644
      await sleep(100);
    }
  }
-@@ -644,9 +646,9 @@ export async function preflight(page,r,kind) {
+@@ -680,9 +681,9 @@ export async function preflight(page,r,kind) {
    await openEditor(page,r,kind);
    for (const key of ['prompt','run']) await one(page,r[key]);
    await setThinking(page,r);
@@ -2385,7 +2509,7 @@ index 21bfe19..f7c59f0 100644
  }
  
  export class Studio {
-@@ -680,12 +682,12 @@ export class Studio {
+@@ -716,12 +717,12 @@ export class Studio {
      this.pages.clear();
    }
    async browserContext() {
@@ -2400,7 +2524,7 @@ index 21bfe19..f7c59f0 100644
      if(!context.epoch) Object.assign(context,tabIdentity(context));
      this.context=context;
      const disconnected=()=>this.forget(context);
-@@ -693,7 +695,7 @@ export class Studio {
+@@ -729,7 +730,7 @@ export class Studio {
      else context.once?.('close',disconnected);
      if (context.isConnected?.()===false) {
        disconnected();
@@ -2409,7 +2533,7 @@ index 21bfe19..f7c59f0 100644
      }
      return context;
    }
-@@ -701,14 +703,14 @@ export class Studio {
+@@ -737,14 +738,14 @@ export class Studio {
      const context=this.context;
      if (!context) return {status:'already_closed'};
      if (context.closeExternal && !closeExternal) {
@@ -2426,7 +2550,7 @@ index 21bfe19..f7c59f0 100644
      }
      this.forget(context);
      this.slots.db.releaseInstance(context.epoch);
-@@ -720,7 +722,7 @@ export class Studio {
+@@ -756,7 +757,7 @@ export class Studio {
      const context=this.context;
      if(context) {
        await context.close();
@@ -2435,7 +2559,7 @@ index 21bfe19..f7c59f0 100644
        if(!context.closeExternal && context.browser && !context.browser()?.isConnected())
          this.slots.db.releaseInstance(context.epoch);
      }
-@@ -729,7 +731,7 @@ export class Studio {
+@@ -765,7 +766,7 @@ export class Studio {
      const r=recipe(this.config,job.kind,JSON.parse(job.args),JSON.parse(job.plan));
      const plan=JSON.parse(job.plan);
      const bindings=optionBindings(r,plan.modelId);
@@ -2444,7 +2568,7 @@ index 21bfe19..f7c59f0 100644
      if(!baseline && Object.keys(bindings).length) return false;
      await verifySavedOptions(page,bindings,{},baseline);
      if(await hasNonSafeBlocker(page,r)) return false;
-@@ -740,7 +742,7 @@ export class Studio {
+@@ -776,7 +777,7 @@ export class Studio {
      if(!idle) return false;
      const prompt=visible(page,r.prompt);
      const count=await prompt.count();
@@ -2452,30 +2576,34 @@ index 21bfe19..f7c59f0 100644
 +    if(count===1) return !norm(await controlValue(prompt,'prompt input'));
      return count===0 && allowUnrendered;
    }
-   async verifyRetirement(page,job,receipts) {
-@@ -748,7 +750,7 @@ export class Studio {
+   async verifyRetirement(page,job,receipts,row) {
+@@ -784,7 +785,7 @@ export class Studio {
      const r=recipe(this.config,job.kind,args,JSON.parse(job.plan));
      const plan=JSON.parse(job.plan);
      const {browserResult:proof,text:answer}=JSON.parse(job.result);
 -    const changed=()=>{throw new Error('原标签页内容已变化，未关闭。');};
 +    const changed=()=>{throw new Error('Original tab content changed; not closed.');};
-     if(page.url()!==proof.url) changed();
-     await checkPage(page,r,true);
-     const users=isAudio(job.kind)?null:userTurns(page,r);
-@@ -783,10 +785,10 @@ export class Studio {
-     const context=await this.browserContext();
-     const url=browserResult ? (browserResult.resumable ? sessionUrl(browserResult.url,r) : studioUrl(browserResult.url).href) : r.newUrl;
-     const {page,row}=await this.slots.acquire(context,job,key,browserResult,url,owner);
+     // A delayed draw save is accepted only when the caller supplies the ledger row.
+     let url;
+     const settled=async()=>{ url=page.url(); if(url!==proof.url && !(row && savedDraw(job,proof,r,row,url))) changed(); };
+@@ -826,13 +827,13 @@ export class Studio {
+     const current=page.url();
+     const opening=this.slots.candidate?.row.lease===row.lease;
+     if(!opening && current!==url) {
+-      if(!savedDraw(job,browserResult,r,row,current)) throw new Error('会话标签页已被切换。');
++      if(!savedDraw(job,browserResult,r,row,current)) throw new Error('Session tab was switched.');
+       browserResult.url=current;
+     }
 -    await page.bringToFront();
 +    if (process.env.STUDIO_NO_FOCUS !== '1') await page.bringToFront();
-     if(page.url()!==url) {
+     if(page.url()!==(opening ? url : current)) {
        await checkPage(page,r);
 -      throw new Error('页面跳转到了不同的会话地址。');
 +      throw new Error('Page navigated to a different session URL.');
      }
      return {context,page,row};
    }
-@@ -797,7 +799,7 @@ export class Studio {
+@@ -843,7 +844,7 @@ export class Studio {
      if (audio) {
        const verify=async includeData=>{
          const media=await audioProof(result,includeData);
@@ -2484,7 +2612,7 @@ index 21bfe19..f7c59f0 100644
          return media.data;
        };
        const hasButton=await visible(result,r.download).count();
-@@ -805,7 +807,7 @@ export class Studio {
+@@ -851,7 +852,7 @@ export class Studio {
        if (!hasButton && data) {
          const payload=data.slice(data.indexOf(',')+1).split('#',1)[0];
          const bytes=Buffer.from(payload,'base64');
@@ -2493,16 +2621,23 @@ index 21bfe19..f7c59f0 100644
          return action(bytes,()=>verify(false));
        }
        return action(await one(result,r.download),()=>verify(false));
-@@ -819,15 +821,15 @@ export class Studio {
+@@ -865,21 +866,21 @@ export class Studio {
      const row=this.slots.db.tabs(context.epoch,job.kind).find(t=>t.job_id===job.id);
      if(!row || row.phase!=='bound' || row.lease!==pending.lease || row.target!==pending.tabId
        || context.epoch!==pending.epoch || row.session_key!==plan.sessionKey)
 -      throw new Error('无法确认原标签页绑定。');
 +      throw new Error('Could not confirm original tab binding.');
      const page=await context.targetPage(row.target);
-     if(!page || page.url()!==pending.url || await context.pageId(page)!==row.target)
--      throw new Error('原页面已变化，无法核实。');
-+      throw new Error('Original page has changed; cannot verify.');
+-    if(!page || await context.pageId(page)!==row.target) throw new Error('原页面已变化，无法核实。');
++    if(!page || await context.pageId(page)!==row.target) throw new Error('Original page changed; unable to verify.');
+     const url=page.url();
+     if(url!==pending.url) {
+       const previous=this.slots.db.latestSessionJob(job.kind,plan.sessionKey,args.session,job.id);
+       const prior=previous?.state==='complete' && JSON.parse(previous.result).browserResult;
+-      if(pending.url!==r.newUrl || !savedDraw(job,prior,r,row,url)) throw new Error('原页面已变化，无法核实。');
++      if(pending.url!==r.newUrl || !savedDraw(job,prior,r,row,url)) throw new Error('Original page changed; unable to verify.');
+       await verifyDrawSave(page,r,previous,prior,pending.beforeResult);
+     }
      const results=visible(page,r.results);
      const audio=isAudio(job.kind);
      const count=await results.count();
@@ -2512,7 +2647,7 @@ index 21bfe19..f7c59f0 100644
      const result=results.nth(count-1);
      const model=expectedModel(r,job.kind);
      const output={model:model.label,modelId:model.id,session:args.session ?? null,resumable:false};
-@@ -835,13 +837,13 @@ export class Studio {
+@@ -887,13 +888,13 @@ export class Studio {
        resultIndex:count-1,resumable:false,output};
      if(audio) {
        const first=await audioProof(result);
@@ -2529,7 +2664,7 @@ index 21bfe19..f7c59f0 100644
      await this.verifyRetirement(page,{...job,result:JSON.stringify({browserResult:proof})});
      return proof;
    }
-@@ -854,21 +856,21 @@ export class Studio {
+@@ -906,21 +907,21 @@ export class Studio {
      await verifyModel(page,r,job.kind);
      const results=visible(page,r.results);
      const result=results.nth(browserResult.resultIndex);
@@ -2557,34 +2692,34 @@ index 21bfe19..f7c59f0 100644
      if(this.slots.candidate?.row.lease===row.lease && !row.legacy) this.slots.candidate.accepted=true;
      if(!row.legacy) this.slots.db.submitTab(row,job.id,true);
      stage('download');
-@@ -877,7 +879,7 @@ export class Studio {
+@@ -929,7 +930,7 @@ export class Studio {
    }
    async inspectFlow(tool,input) {
      const r=flowRecipe(this.config,'flow_video',{});
 -    if(r.ui!=='google-flow') throw new Error('仅支持原生 Flow。');
 +    if(r.ui!=='google-flow') throw new Error('Only native Flow is supported.');
-     const page=await (await this.browserContext()).newPage();
-     try {
-       await page.goto(r.url,{waitUntil:'domcontentloaded',timeout:20000});
-@@ -886,7 +888,7 @@ export class Studio {
+     const context=await this.browserContext();
+     const key='flow:'+r.url;
+     const sameUrl=(a,b)=>a.replace(/\/$/,'')===b.replace(/\/$/,'');
+@@ -950,7 +951,7 @@ export class Studio {
    }
    async runFlowJob(job,args,plan,markSubmitted,stage,confirmResult,recovery,recoveryFile) {
      const r=flowRecipe(this.config,job.kind,args,plan);
 -    if(recovery && r.ui!=='google-flow') throw new Error('仅可在原生 Flow 中恢复。');
 +    if(recovery && r.ui!=='google-flow') throw new Error('Recovery is only supported in native Flow.');
-     const [input]=await uploadFiles(this.root,!recovery && args.start_frame?[args.start_frame]:[]);
-     const frame=input && {...input,name:matchesSha256Filename(input)?input.name:job.id+extname(input.name)};
-     const key='flow:'+r.url;
-@@ -902,7 +904,7 @@ export class Studio {
+     const frameNames=!recovery ? [args.start_frame,args.end_frame].filter(Boolean) : [];
+     const uploaded=await uploadFiles(this.root,frameNames);
+     let idx=0;
+@@ -970,7 +971,7 @@ export class Studio {
      }
      try {
        await context.focusWindow?.();
 -      await page.bringToFront();
 +      if (process.env.STUDIO_NO_FOCUS !== '1') await page.bringToFront();
-       if (page.url()!==r.url) await page.goto(r.url,{waitUntil:'domcontentloaded',timeout:20000});
+       if (page.url()!==r.url) await page.goto(r.url,{waitUntil:'domcontentloaded',timeout:60000});
        const result=await runFlow({confirmResult,recovery,page,r,kind:job.kind,args,plan,markSubmitted,stage:trackStage,signal:this.stop.signal,
          afterSubmit:()=>this.recordSubmit('Flow'),
-@@ -932,15 +934,15 @@ export class Studio {
+@@ -1000,15 +1001,15 @@ export class Studio {
      const audio=isAudio(job.kind);
      const key=plan.sessionKey ?? sessionKey(job.kind,args,model.id);
      const previous=db.latestSessionJob(job.kind,key,args.session,job.id);
@@ -2603,7 +2738,7 @@ index 21bfe19..f7c59f0 100644
        prior={url,resumable:true};
      }
      let files=[];
-@@ -949,10 +951,10 @@ export class Studio {
+@@ -1017,10 +1018,10 @@ export class Studio {
        for (const id of args.reference_jobs ?? []) {
          const ref=db.get(id);
          const result=ref?.kind==='draw' && ref.state==='complete' && JSON.parse(ref.result);
@@ -2616,7 +2751,7 @@ index 21bfe19..f7c59f0 100644
      }
      let lastStage='browser';
      const trackStage=name=>{ lastStage=name; stage(name); };
-@@ -966,13 +968,13 @@ export class Studio {
+@@ -1034,13 +1035,13 @@ export class Studio {
      await openEditor(page,r,job.kind,this.stop.signal);
      const users=audio ? null : userTurns(page,r);
      const results=visible(page,r.results);
@@ -2632,7 +2767,7 @@ index 21bfe19..f7c59f0 100644
          if(uc===expected && rc===expected && await users.nth(uc-1).count()===1 &&
            await visible(results.nth(rc-1),r.imageViewer?.image ?? 'img').count()===1) break;
          await sleep(120,undefined,{signal:this.stop.signal});
-@@ -984,18 +986,18 @@ export class Studio {
+@@ -1052,20 +1053,20 @@ export class Studio {
      const oldAudio=audio && prior ? await audioProof(results.nth(prior.resultIndex)) : null;
      if (prior && audio) {
        if (norm(await controlValue(prompt))!==previousPrompt || oldAudio?.key!==prior.audioKey || beforeResult!==prior.resultIndex+1) {
@@ -2647,6 +2782,9 @@ index 21bfe19..f7c59f0 100644
 -      throw new Error('新会话已有历史，无法安全提交。');
 +      throw new Error('New session already has history; cannot safely submit.');
      }
+     if(prior && job.kind==='draw' && await imageProof(results.nth(beforeResult-1),r)!==prior.imageKey)
+-      throw new Error('原对话图片与已确认轮次不一致。');
++      throw new Error('Original conversation images do not match confirmed turns.');
      const initialDraft=norm(await controlValue(prompt));
      const canReplace=audio && prior && initialDraft===previousPrompt;
 -    if (initialDraft && !canReplace) throw new Error('输入框已有草稿，未覆盖。');
@@ -2656,7 +2794,7 @@ index 21bfe19..f7c59f0 100644
      const optionValues=plan.options ?? {};
      const bindings=optionBindings(r,model.id);
      if(this.slots.candidate) this.slots.candidate.baseline=await snapshotOptions(page,bindings);
-@@ -1005,82 +1007,82 @@ export class Studio {
+@@ -1075,82 +1076,82 @@ export class Studio {
      let uploaded=false,filled=false,button,clickPoint=null,submissionUrl,tabId,optionSnapshot;
      try {
        if (files.length) {
@@ -2708,16 +2846,16 @@ index 21bfe19..f7c59f0 100644
 -      await page.bringToFront();
 -      if(r.submitMethod==='button') clickPoint=await withSafeError(()=>prepareClick(page,button,this.stop.signal),'移动鼠标到生成按钮');
 +      if (process.env.STUDIO_NO_FOCUS !== '1') await page.bringToFront();
-+      if(r.submitMethod==='button') clickPoint=await withSafeError(()=>prepareClick(page,button,this.stop.signal),'move mouse to generate button');
++      if(r.submitMethod==='button') clickPoint=await withSafeError(()=>prepareClick(page,button,this.stop.signal),'Move mouse to generate button');
        await verifyOptions(page,bindings,optionValues);
        optionSnapshot=await snapshotOptions(page,bindings);
        await checkPage(page,r);
        await verifyModel(page,r,job.kind);
        submissionUrl=page.url();
--      if (submissionUrl!==(prior?.url ?? r.newUrl)) throw new Error('提交前会话发生跳转。');
+-      if (submissionUrl!==(prior?.url ?? r.newUrl) && !savedDraw(job,prior,r,row,submissionUrl)) throw new Error('提交前会话发生跳转。');
 -      if (norm(await controlValue(prompt,'提示词输入框'))!==norm(args.prompt)) throw new Error('提交前提示词被改动。');
-+      if (submissionUrl!==(prior?.url ?? r.newUrl)) throw new Error('Session navigated away before submission.');
-+      if (norm(await controlValue(prompt,'prompt input'))!==norm(args.prompt)) throw new Error('Prompt was modified before submission.');
++      if (submissionUrl!==(prior?.url ?? r.newUrl) && !savedDraw(job,prior,r,row,submissionUrl)) throw new Error('Session navigated away before submission.');
++      if (norm(await controlValue(prompt,'Prompt input box'))!==norm(args.prompt)) throw new Error('Prompt was modified before submission.');
        if (r.attachments) {
 -        const labels=(await withSafeError(()=>visible(page,r.attachments).allInnerTexts(),'读取附件列表')).map(norm).sort();
 -        if (JSON.stringify(labels)!==JSON.stringify(expectedFiles)) throw new Error('网页附件与请求不一致。');
@@ -2769,7 +2907,7 @@ index 21bfe19..f7c59f0 100644
            const options={cause:new AggregateError([error,cleanupError])};
            if(primary instanceof ProviderError) throw new ProviderError(primary.code,message,options);
            throw new Error(message,options);
-@@ -1093,12 +1095,12 @@ export class Studio {
+@@ -1163,12 +1164,12 @@ export class Studio {
      markSubmitted(undefined,row,pending);
      trackStage('generate');
      let generationError,deniedAt,rerunAt;
@@ -2784,7 +2922,7 @@ index 21bfe19..f7c59f0 100644
        else {
          generationError ??= denied;
          deniedAt ??= Date.now();
-@@ -1107,16 +1109,16 @@ export class Studio {
+@@ -1177,16 +1178,16 @@ export class Studio {
      page.on?.('response',onResponse);
      try {
        try {
@@ -2805,7 +2943,7 @@ index 21bfe19..f7c59f0 100644
            const count=await results.count();
            if (['RATE_LIMITED','QUOTA_OR_RATE_LIMIT'].includes(generationError.code) || !audio || count!==beforeResult+1 || !await visible(results.nth(count-1),r.done).count()) throw generationError;
            generationError=null;
-@@ -1125,31 +1127,31 @@ export class Studio {
+@@ -1195,8 +1196,8 @@ export class Studio {
          if (!generationError) {
            const toast=await readErrorToast(page);
            if (toast) {
@@ -2816,12 +2954,16 @@ index 21bfe19..f7c59f0 100644
              else if (/permission denied|not authorized|access denied/i.test(toast)) {
                generationError=denied;
                deniedAt ??= Date.now();
-             }
-           }
+@@ -1206,7 +1207,7 @@ export class Studio {
+         const current=page.url();
+         if ((prior || audio) && current!==submissionUrl) {
+           if(submissionUrl!==r.newUrl || !savedDraw(job,prior,r,row,current))
+-            throw new Error('生成期间发生了会话跳转。');
++            throw new Error('Session navigated away during generation.');
+           await verifyDrawSave(page,r,previous,prior,beforeResult);
+           submissionUrl=current;
          }
--        if ((prior || audio) && page.url()!==submissionUrl) throw new Error('生成期间发生了会话跳转。');
-+        if ((prior || audio) && page.url()!==submissionUrl) throw new Error('Session navigated away during generation.');
-         const uc=users ? await users.count() : 0;
+@@ -1214,18 +1215,18 @@ export class Studio {
          const rc=await results.count();
          const busy=r.busy && await visible(page,r.busy).count();
          if (busy || rc!==beforeResult || (users && uc!==beforeUser)) started=true;
@@ -2845,7 +2987,7 @@ index 21bfe19..f7c59f0 100644
                if (rerunAt) {
                  if (Date.now()-rerunAt>=750) throw denied;
                  await sleep(100,undefined,{signal:this.stop.signal});
-@@ -1163,9 +1165,9 @@ export class Studio {
+@@ -1239,9 +1240,9 @@ export class Studio {
                  if(!await this.waitForSubmit('AI Studio',deadline) || Date.now()>=deadline ||
                    (generationError && generationError!==denied) || !await target.evaluate(node=>node.isConnected))
                    throw generationError || denied;
@@ -2857,7 +2999,7 @@ index 21bfe19..f7c59f0 100644
                  guard=await result.evaluateHandle((turn,button)=>{
                    const original=turn.innerText,url=location.href;
                    let blocked=false;
-@@ -1212,7 +1214,7 @@ export class Studio {
+@@ -1288,7 +1289,7 @@ export class Studio {
                  if(guard) {
                    const blocked=await guard.evaluate(state=>state.remove());
                    await guard.dispose();
@@ -2866,7 +3008,7 @@ index 21bfe19..f7c59f0 100644
                  }
                }
                continue;
-@@ -1220,7 +1222,7 @@ export class Studio {
+@@ -1296,7 +1297,7 @@ export class Studio {
              if (/permission denied|not authorized|access denied/i.test(detail)) throw denied;
              if (!busy && await rerun.count()===1 && !await visible(result,r.done).count()) {
                if (generationError) throw generationError;
@@ -2875,7 +3017,7 @@ index 21bfe19..f7c59f0 100644
              }
            }
            if (!busy && await visible(result,r.done).count()===1) {
-@@ -1228,17 +1230,17 @@ export class Studio {
+@@ -1304,17 +1305,17 @@ export class Studio {
              if (media && media.key!==oldAudio?.key) started=true;
              if (!audio || (media && media.key!==oldAudio?.key)) {
                await verifyModel(page,r,job.kind);
@@ -2896,7 +3038,16 @@ index 21bfe19..f7c59f0 100644
                  if (value!==lastAnswer) {
                    lastAnswer=value;
                    stableSince=Date.now();
-@@ -1258,10 +1260,10 @@ export class Studio {
+@@ -1328,7 +1329,7 @@ export class Studio {
+                 return {...output,text:value,...thinking,browserResult};
+               }
+               if(prior && job.kind==='draw' && (url!==submissionUrl || page.url()!==submissionUrl))
+-                throw new Error('确认图片时会话地址已变化。');
++                throw new Error('Session URL changed while confirming image.');
+               confirmResult(browserResult);
+               trackStage('download');
+               return {...output,...await this.saveArtifact(job,plan,r,context,page,result,browserResult.audioKey),browserResult};
+@@ -1336,10 +1337,10 @@ export class Studio {
            }
          }
          lastAnswer=undefined;
@@ -2910,7 +3061,7 @@ index 21bfe19..f7c59f0 100644
        page.off?.('response',onResponse);
      }
 diff --git a/src/tab-slots.mjs b/src/tab-slots.mjs
-index d43ade6..f5dd6f0 100644
+index 7ad755f..e240efd 100644
 --- a/src/tab-slots.mjs
 +++ b/src/tab-slots.mjs
 @@ -10,7 +10,7 @@ export function tabIdentity(context,socketPath,timeoutMs=7000) {
@@ -2958,10 +3109,10 @@ index d43ade6..f5dd6f0 100644
        return;
      }
      if(page===null) this.db.releaseGone(row);
-@@ -72,10 +72,10 @@ export class TabSlots {
+@@ -73,10 +73,10 @@ export class TabSlots {
+       if(await context.pageId(page)!==row.target || page.isClosed()) return false;
        if(candidate && page.url()!==candidateUrl) return false;
-       if(!candidate && (this.db.tabHold(row,endDraw) || page.url()!==JSON.parse(this.db.get(row.job_id).result).browserResult.url))
-         return false;
+       if(!candidate && (this.db.tabHold(row,endDraw) || page.url()!==verified)) return false;
 -      if(!this.db.tabPhase(row,'closing','正在确认原标签页已关闭')) return false;
 +      if(!this.db.tabPhase(row,'closing','Confirming original tab is closed')) return false;
        const stop=new AbortController();
@@ -2971,7 +3122,7 @@ index d43ade6..f5dd6f0 100644
          if(await context.targetPage(row.target)===null) {
            const closing={...row,phase:'closing'};
            return candidate ? this.db.releaseGone(closing) : this.db.finishRetirement(closing);
-@@ -83,9 +83,9 @@ export class TabSlots {
+@@ -84,9 +84,9 @@ export class TabSlots {
        } finally { stop.abort(); }
      } catch {
        // Readback failed before the closing transition: never infer a clean page.
@@ -2983,16 +3134,7 @@ index d43ade6..f5dd6f0 100644
      return false;
    }
    async reconcile(context,kind,exceptKey) {
-@@ -102,7 +102,7 @@ export class TabSlots {
-     if(current) {
-       const page=await this.locate(context,current);
-       if(!page || current.phase!=='bound' || current.job_id!==owner) throw new TabCapacity(rows());
--      if(page.url()!==url) throw new Error('会话标签页已被切换。');
-+      if(page.url()!==url) throw new Error('Session tab has been navigated away.');
-       return {page,row:current};
-     }
-     // Before the ledger existed, the only evidence for a download was its
-@@ -111,9 +111,9 @@ export class TabSlots {
+@@ -112,9 +112,9 @@ export class TabSlots {
        && !this.db.tabs(epoch).some(row=>row.target===proof.tabId)) {
        const page=await context.targetPage(proof.tabId);
        if(page && page.url()===url) return {page,row:{target:proof.tabId,legacy:true}};
@@ -3004,7 +3146,7 @@ index d43ade6..f5dd6f0 100644
      let row=this.db.reserveTab(epoch,job.kind,key,job.id);
      if(!row) throw new TabCapacity(rows());
      let page;
-@@ -122,9 +122,9 @@ export class TabSlots {
+@@ -123,9 +123,9 @@ export class TabSlots {
        context.preservePage?.(page);
        row=this.db.bindTab(row,await context.pageId(page));
      } catch(error) {
@@ -3016,7 +3158,7 @@ index d43ade6..f5dd6f0 100644
      }
      this.candidate={context,row,page,url,recovery:job.state==='download_queued'};
      try {
-@@ -132,7 +132,7 @@ export class TabSlots {
+@@ -133,7 +133,7 @@ export class TabSlots {
      } catch(error) {
        if(error?.constructor===Error && !error.message.includes('\n') && /[\u4e00-\u9fff]/.test(error.message)) throw error;
        const timedOut=error?.name==='TimeoutError' || /timeout/i.test(error?.message ?? '');
@@ -3025,7 +3167,7 @@ index d43ade6..f5dd6f0 100644
      }
      this.candidate.navigated=true;
      return {page,row};
-@@ -150,21 +150,21 @@ export class TabSlots {
+@@ -151,21 +151,21 @@ export class TabSlots {
        let clean=!candidate.navigated && expected==='about:blank';
        if(expected===url) {
          try { clean=await this.pristine(page,job,candidate.baseline,{allowUnrendered:!retryInit}); }
@@ -3048,6 +3190,6 @@ index d43ade6..f5dd6f0 100644
        if(page===null) continue;
 -      if(!page || this.db.tabHold(row)) throw new Error('存在受保护或待核实的标签页，请先用 browser_tabs 核对。');
 +      if(!page || this.db.tabHold(row)) throw new Error('Protected or unverified tabs exist; please check with browser_tabs first.');
-       await this.verify(page,this.db.get(row.job_id));
+       await this.verify(page,this.db.get(row.job_id),undefined,row);
      }
    }

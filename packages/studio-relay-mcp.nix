@@ -1,13 +1,13 @@
 { pkgs, ... }:
 let
   pname = "studio-relay-mcp";
-  version = "0.2.0";
+  version = "0.2.0-unstable-2026-12-27";
 
   src = pkgs.fetchFromGitHub {
     owner = "iazrael";
     repo = "studio-relay-mcp";
-    rev = "6c516b8644a2c219f8f86bebed47b18aaeb62e9e";
-    hash = "sha256-hDtpCa6uXrDQmWA/hVuM0nxhcK0836L4tDtuZySqOT4=";
+    rev = "d197bf0546a4ac7160276b59ae7bd0b359616eac";
+    hash = "sha256-i644zHoEpOtKR/9r6ByXbmUUaqmyIo6cPTLNj1hpOUw=";
   };
 
   node_modules = pkgs.stdenvNoCC.mkDerivation {
@@ -37,7 +37,7 @@ let
 
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
-    outputHash = "sha256-gLHYrakIvkeDKpZo6l94/VSVlY9Va4EhhCtHqW13PMw=";
+    outputHash = "sha256-8JgwBbv5gJaX7mevkk+9DfcZFwYHXI5UTBe8VF2gX0E=";
   };
 in
 pkgs.stdenvNoCC.mkDerivation {
@@ -74,7 +74,7 @@ pkgs.stdenvNoCC.mkDerivation {
 
   meta = {
     description = "MCP server for Google AI Studio relay via CDP";
-    homepage = "https://github.com/iazrael/studio-relay-mcp";
+    homepage = "https://github.com";
     license = pkgs.lib.licenses.mit;
     mainProgram = "studio-relay-mcp";
     platforms = pkgs.bun.meta.platforms;
