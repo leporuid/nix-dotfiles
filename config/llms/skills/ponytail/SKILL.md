@@ -29,7 +29,7 @@ Core discipline:
 - Comment only the why the code cannot show, in one line (domain/boot-safety rationale in repo rules takes precedence when longer explanation is required).
 - Bug fix: before you edit, grep every caller of the function you touch, then fix the root cause once in the shared code. Code you move or merge keeps its error handling and validation.
 - Between options of equal size, take the one that is correct on edge cases.
-- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or an assert-based self-check. Trivial changes need none.
+- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or an assert-based self-check. Trivial changes need none. When the user explicitly takes over local verification (e.g., running `nix build` to save tokens) or the sandbox lacks the required tool, skip execution, mark `NOT TESTED` plainly, and end with the exact single verification command for the user.
 - A shortcut with a known limit gets a code comment in this form: `shortcut: <the limit>, <when to upgrade>`.
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, or anything the user asked for.

@@ -21,27 +21,22 @@ let
 in
 pkgs.buildGo127Module (finalAttrs: {
   pname = "mole-cleaner";
-  version = "1.76.0";
+  version = "1.77.0";
 
   src = pkgs.fetchFromGitHub {
     owner = "tw93";
     repo = "Mole";
     tag = "V${finalAttrs.version}";
-    hash = "sha256-OPfg36qdpInyiFhu73r6furdk24M0hkWIbpuZLKBJdE=";
+    hash = "sha256-aTONxbKVSYCUk75lhWvmLhEXvCnCEtbw6ExGZRb5aY4=";
   };
 
-  vendorHash = "sha256-9deSDNqbJSBODZhYtsJJZi/yWCHSuZAb7J/FFEI4Abg=";
+  vendorHash = "sha256-BeR9C1aK1TkuvTeX5oyCCLrfmxzp0sTi0ncwlah/4RU=";
 
   __structuredAttrs = true;
 
   env.CGO_ENABLED = 0;
 
   postPatch = ''
-    # The cancellation test stub blocks on `tail`, unreachable at /usr/bin
-    # inside the Darwin sandbox. PATH resolves the stdenv coreutils one.
-    substituteInPlace cmd/analyze/analyze_test.go \
-      --replace-fail '/usr/bin/tail' 'tail'
-
     substituteInPlace mole \
       --replace-fail '/bin/pwd' 'pwd' \
       --replace-fail 'update_message="$(read_update_message_cache "$msg_cache")"' 'update_message=""'
@@ -65,11 +60,12 @@ pkgs.buildGo127Module (finalAttrs: {
     duForTests
   ];
 
-  # No usable /usr/bin/ps or /Users directory inside the Darwin build sandbox.
-  # The binary-plist subtest also needs macOS plutil, unavailable sandboxed
+  # No usable /usr/bin/ps, /usr/sbin/netstat, or /Users directory inside the Darwin
+  # build sandbox; HostInfo parity also mismatches the sandboxed hostname. The
+  # binary-plist subtest also needs macOS plutil, unavailable sandboxed
   # (same skip as nixpkgs' mole-cleaner).
   checkFlags = [
-    "-skip=AcceptsCurrentDarwinOutput|CollectProcessesUnderCommaLocale|TestValidateTrashTargetRejectsCriticalRoots|^TestSimulatorMetadataXMLAndBinary$/^binary=true$"
+    "-skip=AcceptsCurrentDarwinOutput|CollectProcessesUnderCommaLocale|TestValidateTrashTargetRejectsCriticalRoots|^TestSimulatorMetadataXMLAndBinary$/^binary=true$|TestDarwinHostInfoParity|TestNetworkIOCountersDarwinParity"
   ];
 
   installPhase = ''
