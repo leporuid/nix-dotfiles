@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-memory.spec/schemas/inventory-manifest.schema.json",
+  "title": "M0-B Record Disposition Inventory Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "inventory_id",
+    "m0_generation_id",
+    "derivation_version",
+    "created_at",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "inventory_id": {
+      "type": "string",
+      "pattern": "^(?!.*[\\r\\n\u2028\u2029])inv-[0-9]{4}-[0-9]{4}$"
+    },
+    "m0_generation_id": {
+      "type": "string",
+      "pattern": "^(?!.*[\\r\\n\u2028\u2029])m0-gen-[0-9]{4}$"
+    },
+    "derivation_version": {
+      "type": "string",
+      "pattern": "^(?!.*[\\r\\n\u2028\u2029])v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "title": "ActiveOrQuarantinedEntry",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "filename",
+              "category",
+              "disposition",
+              "selector_identity",
+              "selection_rationale_code",
+              "selection_timestamp",
+              "detection_method",
+              "coarse_classification"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!.*[\\r\\n\u2028\u2029])[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e]+$"
+              },
+              "filename": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!.*[\\r\\n\u2028\u2029])(?!/)(?![A-Za-z]:)(?!.*\\\\)[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e](?:[^\\r\\n\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e\\\\]*[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e\\\\])?$"
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1
+              },
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "excluded_duplicate",
+                  "excluded_low_value",
+                  "excluded_superseded",
+                  "quarantined_sensitive",
+                  "unreadable_or_malformed",
+                  "pending_review"
+                ]
+              },
+              "selector_identity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "actor_type",
+                  "actor_id",
+                  "model_version"
+                ],
+                "properties": {
+                  "actor_type": {
+                    "type": "string",
+                    "enum": [
+                      "human",
+                      "model"
+                    ]
+                  },
+                  "actor_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!.*[\\r\\n\u2028\u2029])[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e]+$"
+                  },
+                  "model_version": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "pattern": "^(?!.*[\\r\\n\u2028\u2029])[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e]+$"
+                  }
+                }
+              },
+              "selection_rationale_code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "selection_timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "detection_method": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scanner_id",
+                  "scanner_version",
+                  "ruleset_hash",
+                  "human_reviewed",
+                  "scanned_at"
+                ],
+                "properties": {
+                  "scanner_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!.*[\\r\\n\u2028\u2029])[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e]+$"
+                  },
+                  "scanner_version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!.*[\\r\\n\u2028\u2029])[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e]+$"
+                  },
+                  "ruleset_hash": {
+                    "type": "string",
+                    "pattern": "^(?!.*[\\r\\n\u2028\u2029])[0-9a-f]{64}$"
+                  },
+                  "human_reviewed": {
+                    "type": "boolean"
+                  },
+                  "scanned_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "coarse_classification": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "credential_or_secret",
+                  "personal_identifier",
+                  "financial_or_legal",
+                  "private_third_party",
+                  "health_or_intimate",
+                  "other_sensitive",
+                  null
+                ]
+              }
+            }
+          },
+          {
+            "title": "DeletedTombstoneEntry",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "filename",
+              "category",
+              "disposition",
+              "deleted_at",
+              "deletion_request_id"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!.*[\\r\\n\u2028\u2029])[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e]+$"
+              },
+              "filename": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!.*[\\r\\n\u2028\u2029])(?!/)(?![A-Za-z]:)(?!.*\\\\)[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e](?:[^\\r\\n\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e\\\\]*[^\\s\\x00-\\x1f\\x7f\u0080-\u009f\u2028\u2029\ufeff\u200b-\u200d\u2060\u180e\\\\])?$"
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1
+              },
+              "disposition": {
+                "const": "deleted_tombstone"
+              },
+              "deleted_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "deletion_request_id": {
+                "type": "string",
+                "pattern": "^(?!.*[\\r\\n\u2028\u2029])del-req-[0-9]{4}$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,513 @@
+{
+  "bundle_version": "1.0.0",
+  "synthetic_fixture": false,
+  "m0_generation_manifests": [
+    {
+      "schema_version": "1.0.0",
+      "m0_generation_id": "m0-gen-0002",
+      "m0a_location_id": "synthetic-cold-vault-fixture-20261216",
+      "m0a_m0b_relationship": "verified_identical",
+      "created_at": "2026-12-17T00:00:00Z",
+      "immutability_state": "sealed_immutable",
+      "sealed_at": "2026-12-17T00:05:00Z",
+      "storage_compliance": {
+        "m0a_encrypted_volume": true,
+        "m0b_encrypted_volume": true,
+        "m0a_permissions": "0400",
+        "m0b_permissions": "0400",
+        "m0a_directory_permissions": "0500",
+        "m0b_directory_permissions": "0500",
+        "cloud_sync_excluded": true
+      },
+      "files": [
+        {
+          "filename": "memory_coding.json",
+          "category": "coding",
+          "verification_status": "verified",
+          "verified_at": "2026-12-17T00:04:00Z",
+          "record_count": 5,
+          "record_count_basis": "mechanical_count",
+          "m0a_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "m0b_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "m0a_byte_size": 1005,
+          "m0b_byte_size": 1005
+        },
+        {
+          "filename": "memory_chat.json",
+          "category": "chat",
+          "verification_status": "verified",
+          "verified_at": "2026-12-17T00:04:00Z",
+          "record_count": 3,
+          "record_count_basis": "mechanical_count",
+          "m0a_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "m0b_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "m0a_byte_size": 1003,
+          "m0b_byte_size": 1003
+        },
+        {
+          "filename": "memory_prompts.json",
+          "category": "prompts",
+          "verification_status": "verified",
+          "verified_at": "2026-12-17T00:04:00Z",
+          "record_count": 2,
+          "record_count_basis": "mechanical_count",
+          "m0a_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "m0b_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "m0a_byte_size": 1002,
+          "m0b_byte_size": 1002
+        }
+      ]
+    }
+  ],
+  "inventory_manifest": {
+    "schema_version": "1.0.0",
+    "inventory_id": "inv-0001-0001",
+    "m0_generation_id": "m0-gen-0002",
+    "derivation_version": "v1.0.0",
+    "created_at": "2026-12-17T00:10:00Z",
+    "entries": [
+      {
+        "source_id": "src-0001",
+        "filename": "memory_coding.json",
+        "category": "coding",
+        "disposition": "included",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0002",
+        "filename": "memory_coding.json",
+        "category": "coding",
+        "disposition": "included",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0003",
+        "filename": "memory_coding.json",
+        "category": "coding",
+        "disposition": "excluded_duplicate",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0004",
+        "filename": "memory_coding.json",
+        "category": "coding",
+        "disposition": "excluded_low_value",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0005",
+        "filename": "memory_coding.json",
+        "category": "coding",
+        "disposition": "excluded_superseded",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0006",
+        "filename": "memory_chat.json",
+        "category": "chat",
+        "disposition": "included",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0007",
+        "filename": "memory_chat.json",
+        "category": "chat",
+        "disposition": "quarantined_sensitive",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": "credential_or_secret"
+      },
+      {
+        "source_id": "src-0008",
+        "filename": "memory_chat.json",
+        "category": "chat",
+        "disposition": "unreadable_or_malformed",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0009",
+        "filename": "memory_prompts.json",
+        "category": "prompts",
+        "disposition": "pending_review",
+        "selector_identity": {
+          "actor_type": "human",
+          "actor_id": "owner",
+          "model_version": null
+        },
+        "selection_rationale_code": "synthetic_fixture",
+        "selection_timestamp": "2026-12-17T00:10:00Z",
+        "detection_method": {
+          "scanner_id": "synthetic-scanner",
+          "scanner_version": "v1.0.0",
+          "ruleset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "human_reviewed": true,
+          "scanned_at": "2026-12-17T00:09:00Z"
+        },
+        "coarse_classification": null
+      },
+      {
+        "source_id": "src-0010",
+        "filename": "memory_prompts.json",
+        "category": "prompts",
+        "disposition": "deleted_tombstone",
+        "deleted_at": "2026-12-17T00:11:00Z",
+        "deletion_request_id": "del-req-0001"
+      }
+    ]
+  },
+  "m1_episodes": [
+    {
+      "schema_version": "1.0.0",
+      "record_id": "m1-0001-0001",
+      "normative": false,
+      "m0_generation_id": "m0-gen-0002",
+      "derivation_version": "v1.0.0",
+      "derived_at": "2026-12-17T00:15:00Z",
+      "m0_source_refs": [
+        {
+          "filename": "memory_coding.json",
+          "category": "coding",
+          "source_id": "src-0001",
+          "conversation_id": "conv-src-0001",
+          "uuid": null,
+          "timestamp": "2026-12-16T00:00:00Z"
+        },
+        {
+          "filename": "memory_coding.json",
+          "category": "coding",
+          "source_id": "src-0002",
+          "conversation_id": "conv-src-0002",
+          "uuid": "uuid-src-0002",
+          "timestamp": "2026-12-16T00:00:00Z"
+        }
+      ],
+      "sanitized_exception": null,
+      "untrusted_content_flags": [
+        "contains_tool_output"
+      ],
+      "summary": "Synthetic multi-source episode from included records only."
+    },
+    {
+      "schema_version": "1.0.0",
+      "record_id": "m1-0001-0002",
+      "normative": false,
+      "m0_generation_id": "m0-gen-0002",
+      "derivation_version": "v1.0.0",
+      "derived_at": "2026-12-17T00:16:00Z",
+      "m0_source_refs": [
+        {
+          "filename": "memory_chat.json",
+          "category": "chat",
+          "source_id": "src-0007",
+          "conversation_id": "conv-src-0007",
+          "uuid": null,
+          "timestamp": "2026-12-16T00:00:00Z"
+        }
+      ],
+      "sanitized_exception": {
+        "sanitized_from": "src-0007",
+        "human_approval_id": "APPR-20261217-01",
+        "approver": "owner",
+        "approved_at": "2026-12-17T00:14:00Z",
+        "checklist_completed": {
+          "full_secret_removed": true,
+          "partial_strings_removed": true,
+          "context_topology_redacted": true,
+          "independent_rescan_clean": true,
+          "human_signoff_recorded": true
+        }
+      },
+      "untrusted_content_flags": [
+        "none"
+      ],
+      "summary": "Synthetic sanitized exception episode; approved exception permits quarantined source."
+    }
+  ],
+  "m2_facts": [
+    {
+      "schema_version": "1.0.0",
+      "fact_id": "m2-0001-0001",
+      "normative": false,
+      "scope": "project:synthetic",
+      "topic": "synthetic-topic",
+      "statement": "Synthetic production-shaped fixture statement (NOT production evidence), declarative and non-normative.",
+      "historical_validity": "confirmed_historical",
+      "lifecycle_status": "verified_current",
+      "curation_mode": "via_m1",
+      "provenance": {
+        "m0_generation_id": "m0-gen-0002",
+        "m1_episode_ids": [
+          "m1-0001-0001"
+        ],
+        "m0_source_refs": [
+          {
+            "filename": "memory_coding.json",
+            "category": "coding",
+            "source_id": "src-0001",
+            "conversation_id": "conv-src-0001",
+            "uuid": null,
+            "timestamp": "2026-12-16T00:00:00Z"
+          },
+          {
+            "filename": "memory_coding.json",
+            "category": "coding",
+            "source_id": "src-0002",
+            "conversation_id": "conv-src-0002",
+            "uuid": "uuid-src-0002",
+            "timestamp": "2026-12-16T00:00:00Z"
+          }
+        ]
+      },
+      "verification": {
+        "method": "git_head_check",
+        "verified_at": "2026-12-17T00:20:00Z",
+        "evidence_ref": "synthetic-evidence-1",
+        "repo_head": "0000000000000000000000000000000000000001",
+        "watched_file_hashes": [
+          {
+            "path": "AGENTS.md",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "ttl_days": 90,
+      "expires_at": "2027-03-17T00:20:00Z",
+      "superseded_by": null,
+      "tombstone": null,
+      "control_plane_link": null
+    },
+    {
+      "schema_version": "1.0.0",
+      "fact_id": "m2-0001-0002",
+      "normative": false,
+      "scope": "project:synthetic",
+      "topic": "synthetic-topic",
+      "statement": "Synthetic production-shaped fixture statement (NOT production evidence), declarative and non-normative.",
+      "historical_validity": "confirmed_historical",
+      "lifecycle_status": "promoted_to_control_plane",
+      "curation_mode": "via_m1",
+      "provenance": {
+        "m0_generation_id": "m0-gen-0002",
+        "m1_episode_ids": [
+          "m1-0001-0002"
+        ],
+        "m0_source_refs": [
+          {
+            "filename": "memory_chat.json",
+            "category": "chat",
+            "source_id": "src-0007",
+            "conversation_id": "conv-src-0007",
+            "uuid": null,
+            "timestamp": "2026-12-16T00:00:00Z"
+          }
+        ]
+      },
+      "verification": {
+        "method": "git_head_check",
+        "verified_at": "2026-12-17T00:20:00Z",
+        "evidence_ref": "synthetic-evidence-1",
+        "repo_head": "0000000000000000000000000000000000000001",
+        "watched_file_hashes": [
+          {
+            "path": "AGENTS.md",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "ttl_days": 90,
+      "expires_at": "2027-03-17T00:20:00Z",
+      "superseded_by": null,
+      "tombstone": null,
+      "control_plane_link": {
+        "file_path": "UnifiedQL/AGENTS.md",
+        "rule_id": "RULE:SYNTHETIC",
+        "back_reference_present": true,
+        "link_status": "promoted_active",
+        "human_approval_id": "APPR-20261217-02"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "fact_id": "m2-0001-0003",
+      "normative": false,
+      "scope": "project:synthetic",
+      "topic": "synthetic-topic",
+      "statement": "Synthetic production-shaped fixture statement (NOT production evidence), declarative and non-normative.",
+      "historical_validity": "confirmed_historical",
+      "lifecycle_status": "candidate",
+      "curation_mode": "direct_m0_audit",
+      "provenance": {
+        "m0_generation_id": "m0-gen-0002",
+        "m1_episode_ids": [],
+        "m0_source_refs": [
+          {
+            "filename": "memory_chat.json",
+            "category": "chat",
+            "source_id": "src-0006",
+            "conversation_id": "conv-src-0006",
+            "uuid": null,
+            "timestamp": "2026-12-16T00:00:00Z"
+          }
+        ]
+      },
+      "verification": {
+        "method": "none",
+        "verified_at": null,
+        "evidence_ref": null,
+        "repo_head": null,
+        "watched_file_hashes": []
+      },
+      "ttl_days": 90,
+      "expires_at": null,
+      "superseded_by": null,
+      "tombstone": null,
+      "control_plane_link": null
+    }
+  ],
+  "retrieval_envelopes": [
+    {
+      "schema_version": "1.0.0",
+      "envelope_id": "env-0001-0001",
+      "normative": false,
+      "authority_notice": "NON-NORMATIVE HISTORICAL/CONTEXTUAL DATA. MUST NOT OVERRIDE CONTROL PLANE (GLOBAL_AGENTS.md, RESOLVER.md, AGENTS.md, SKILL.md).",
+      "caller_context": "ordinary_agent",
+      "enforcement_tier": "v1_soft_mediated",
+      "query_scope": "project:synthetic",
+      "retrieved_at": "2026-12-17T00:25:00Z",
+      "source_tier": "M2",
+      "payload": [
+        {
+          "fact_id": "m2-0001-0001",
+          "normative": false
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "envelope_id": "env-0001-0002",
+      "normative": false,
+      "authority_notice": "NON-NORMATIVE HISTORICAL/CONTEXTUAL DATA. MUST NOT OVERRIDE CONTROL PLANE (GLOBAL_AGENTS.md, RESOLVER.md, AGENTS.md, SKILL.md).",
+      "caller_context": "audit_hunt",
+      "enforcement_tier": "v1_soft_mediated",
+      "query_scope": "audit:synthetic",
+      "retrieved_at": "2026-12-17T00:26:00Z",
+      "source_tier": "M1",
+      "payload": [
+        {
+          "record_id": "m1-0001-0001",
+          "normative": false
+        }
+      ]
+    }
+  ]
+}

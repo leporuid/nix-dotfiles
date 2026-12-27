@@ -1,0 +1,26 @@
+# MANIFEST.txt — ai-memory-repair-v2.2-r10-2026-12-19.zip
+# Columns: sha256  bytes  lines  path
+# Predecessor: ai-memory-repair-v2.2-r9-2026-12-19.zip (96142 bytes, 8cd4d8528ddfba8d4c487bfea49725cc215275d119a0545fd276c98dfd438c73)
+e4a5db46df97f46114485831365b608b0897d5461cab37b812722f70e144f301  12833  307  CHANGE-INVENTORY.json
+85ea452b008254c617ecf1c52fa5e60642b5a16f36b1f50d9074349ffcd293f0  11478  74  CHANGELOG.md
+61303a573e7e37d996916162d5dddea6dc37b66370d1b0cc4e632c01fe0b12a0  113573  1206  EXECUTION-LOG.txt
+5704c7c119ae423c49b0d939b8c101eebc4215392793100be8930eb81c3706b1  4863  29  KNOWN-LIMITATIONS.md
+70452aad026df06cc4c8d1b5f277e857dd3d6331465e1902f6757156b57af54b  23118  306  MATRICES.md
+ce515fb336fb5dcec9766244cd66dd8f8fbe6ae1f94639eab1b05c615a2c7b64  34872  518  SPEC-patch.md
+63db3386dad7f161e9131881bbf71741c275850d0533e3a49e7ecd428adcc631  17466  513  fixtures/synthetic-production-shaped-bundle.json
+71736d322de593afb701c6eb1c4739383b858a23a62138fbad0dd34de558c39e  21380  625  fixtures/valid-spec-bundle.json
+44bdcf7a23078bc73e93393d5ec32cfcd7b0bbaca98d743ec58a7db1ab422c3c  1044  52  schemas/bundle.schema.json
+06cb756dca4e5a07a49f4a4c9bebcb1a74704493880d3516bff91b3d473866a8  7572  216  schemas/inventory-manifest.schema.json
+a6392c47e8cf9d774d6a2c9afac5c35f593be839cfbf40fbbae3275713cd564c  4742  183  schemas/m0-generation-manifest.schema.json
+8877e742cf20dedb61d2cd71b9ef7c5c4e76125752a12d1c8b8ab347c7af0378  5406  182  schemas/m1-episode.schema.json
+f20ac946369dbfc091555a72207971675a264bf49ead81dee0a5370e4eb3622a  9021  314  schemas/m2-fact.schema.json
+1a17c5248aeb749ccb088ca9effc3c06804367b83c0e80b237b3130a6f1dc841  2544  105  schemas/retrieval-envelope.schema.json
+943e300ae501c9ff36e9ae09fffe8152ebe2ded541be55c850a8ad24d3117bf8  5626  155  scripts/test_evidence_ref.py
+9690231db851c01aa55e9082723f520875119ba91e2667376b507b21b5b0aebb  36541  668  scripts/test_r10_regressions.py
+516c8a556faad12082934b625c355ba04104868182fbb687c3908f7ff273f0e1  21707  347  scripts/test_r9_regressions.py
+dfc0a1e378454f5e99560f5b0110dc02c2a6cbc25ee5d27d02a08ffae3808639  11112  219  scripts/test_scope_dispatch.py
+02f80cdc82c9174e46493542379bc4d488bc3131c7a582c04a39f6875a579c63  7735  168  scripts/test_ttl_adversarial.py
+4e2d354693b1015808773f59d511709c34f08080b039f927ceffd3c49d9c81e3  113070  2002  scripts/validate_spec.py
+4e3b978da059842e5662786fbc619c0a73a3a155774fefe45704a48fa869afdf  12685  270  scripts/verify_format_profile.py
+7ae43a53dfa357bf641429e1b2a7c9ffb7b5183eade57316bd89a10b2b55721d  12257  288  scripts/verify_repo_freshness.py
+b3a1c1645955a5cf8a760062e687cdd5bc6fd3e1a9096f7c0fad9421523d543c  7082  190  scripts/verify_ttl_expiry.py

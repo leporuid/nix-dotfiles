@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-memory.spec/schemas/bundle.schema.json",
+  "title": "AI Memory Spec Bundle Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bundle_version",
+    "synthetic_fixture",
+    "m0_generation_manifests",
+    "inventory_manifest",
+    "m1_episodes",
+    "m2_facts",
+    "retrieval_envelopes"
+  ],
+  "properties": {
+    "bundle_version": {
+      "const": "1.0.0"
+    },
+    "synthetic_fixture": {
+      "type": "boolean"
+    },
+    "m0_generation_manifests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "inventory_manifest": {
+      "type": "object"
+    },
+    "m1_episodes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "m2_facts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "retrieval_envelopes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

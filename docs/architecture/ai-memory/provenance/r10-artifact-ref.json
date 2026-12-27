@@ -1,0 +1,29 @@
+{
+  "artifact": "ai-memory-repair-v2.2-r10-2026-12-19.zip",
+  "source_path": "/Volumes/SDXC/Downloads/ai-memory-repair-v2.2-r10-2026-12-19.zip",
+  "bytes": 121287,
+  "sha256": "2a28494024f0aab9db5394c8bccfba09f782de03436d080d64b16b3f29f733d2",
+  "predecessor": {
+    "artifact": "ai-memory-repair-v2.2-r9-2026-12-19.zip",
+    "bytes": 96142,
+    "sha256": "8cd4d8528ddfba8d4c487bfea49725cc215275d119a0545fd276c98dfd438c73"
+  },
+  "role": "candidate_implementation_artifact",
+  "approved_as_spec": false,
+  "production_ready": false,
+  "manifest_total_files": 23,
+  "landed_manifest_files": 19,
+  "landed_manifest_mismatches": 0,
+  "unlanded_manifest_files": ["CHANGELOG.md", "EXECUTION-LOG.txt", "MATRICES.md", "SPEC-patch.md"],
+  "stop_conditions_open": [
+    "STOP-01",
+    "STOP-02",
+    "STOP-03",
+    "STOP-04",
+    "STOP-05",
+    "STOP-06",
+    "STOP-07",
+    "STOP-08",
+    "STOP-09"
+  ]
+}
