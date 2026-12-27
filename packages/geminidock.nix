@@ -3,13 +3,13 @@ let
   src = pkgs.fetchFromGitHub {
     owner = "hejingzhouai";
     repo = "geminidock";
-    rev = "16cdf7dbd34838d85ec57d78c4a1665fa093b490";
-    hash = "sha256-rj1Vzaiu6F22bzf/1hc4U+Bx5B/9ezhkGSCn7WUOMhk=";
+    rev = "e0f7c71e9387062ebeb22c651f088eb21c1ef572";
+    hash = "sha256-wiRClQp6QY5srf/uBW0r5a+Ep4i/cY9YdHRZhOxnamI=";
   };
 in
 pkgs.stdenv.mkDerivation {
   pname = "geminidock";
-  version = "1.4.3";
+  version = "1.4.4-unstable-2026-12-23";
   inherit src;
   patches = [ ./geminidock-english.patch ];
 
@@ -30,6 +30,7 @@ pkgs.stdenv.mkDerivation {
 
     cp ax_helper "$out/libexec/geminidock/ax_helper"
     cp gemini-app-run mcp_server.py run_status.py colab_mcp_bridge.py "$out/share/geminidock/"
+    cp -r scripts skills "$out/share/geminidock/"
     chmod +x "$out/share/geminidock/gemini-app-run"
 
     makeWrapper "${pkgs.python3}/bin/python3" "$out/bin/gemini-app-run" \
@@ -64,7 +65,7 @@ pkgs.stdenv.mkDerivation {
 
   meta = {
     description = "macOS Accessibility automation CLI and MCP server for Gemini.app";
-    homepage = "https://github.com/hejingzhouai/geminidock";
+    homepage = "https://github.com";
     license = lib.licenses.mit;
     mainProgram = "gemini-app-run";
     platforms = lib.platforms.darwin;

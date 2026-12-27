@@ -1,33 +1,26 @@
+diff --git a/ax_helper.swift b/ax_helper.swift
+index f9a8c6e..42957a8 100644
 --- a/ax_helper.swift
 +++ b/ax_helper.swift
-@@ -495,10 +495,10 @@
- 
- func mainWindowUnavailableError(_ fallback: String) -> String {
-     if isScreenLocked() {
--        return "\(fallback)（macOS 当前处于锁屏状态，WindowServer 不会向 AXUIElement 暴露主窗口；请解锁屏幕，或在使用远程桌面如 UU 远程时关闭锁屏/后台保持唤醒后重试）"
-+        return "\(fallback) (macOS is currently locked, so WindowServer does not expose the main window to AXUIElement; unlock the screen or keep the remote desktop session unlocked/awake and retry)"
+@@ -1053,7 +1053,7 @@ func mainWindowUnavailableError(_ fallback: String, context: MainWindowFailureCo
+             return "\(fallback)（macOS 当前处于免密屏保/熄屏护盾态，尝试安全唤醒后仍未恢复；请轻触屏幕或解锁后重试）"
+         }
+         if snap.displayAsleep {
+-            return "\(fallback)（macOS 显示器当前处于休眠/息屏状态，请唤醒屏幕或运行 caffeinate -dimsu 后重试）"
++            return "\(fallback) (macOS display is currently asleep; wake the display or run `caffeinate -dimsu` and retry)"
+         }
+         return fallback
      }
-     if isDisplayAsleep() {
--        return "\(fallback)（macOS 显示器当前处于休眠/息屏状态，请唤醒屏幕或运行 caffeinate -dimsu 后重试）"
-+        return "\(fallback) (macOS display is currently asleep; wake the display or run `caffeinate -dimsu` and retry)"
-     }
-     return fallback
- }
-@@ -804,10 +804,12 @@
+@@ -1421,7 +1421,7 @@ func conversationMatchesMountDir(_ mw: AXUIElement, mountCanonical: String, allC
      collectNonSidebarTexts(mw, maxDepth: 20, out: &texts)
      let joined = texts.joined(separator: "\n")
  
 -    // 严禁借用用户自己的普通聊天：仅允许复用带有 gemini-app-run 特征的自动化任务会话
 +    // Never borrow the user's normal chats: only allow reusing automated task conversations created by gemini-app-run
      let isAutomatedTaskConv = joined.contains(".gemini-task/") ||
-+        joined.contains("The project working directory is ") ||
          joined.contains("项目工作目录是 ") ||
          joined.contains("[gapp-pool]") ||
-+        joined.contains("absolute path: ") ||
-         joined.contains("绝对路径 ")
-     if !isAutomatedTaskConv {
-         return false
-@@ -1072,7 +1074,7 @@
+@@ -1689,7 +1689,7 @@ func selectReusableMountedConversation(
              skippedBusyCount: 0,
              preferredBusyCount: 0,
              invalidRegisteredConvIds: [],
@@ -36,7 +29,7 @@
          )
      }
  
-@@ -1191,14 +1193,14 @@
+@@ -1808,14 +1808,14 @@ func selectReusableMountedConversation(
          }
      }
  
@@ -53,7 +46,7 @@
      )
  }
  
-@@ -1364,7 +1366,7 @@
+@@ -1981,7 +1981,7 @@ func selectModelIfNeeded(
          return (true, startModel, false, [], nil)
      }
      guard let nextItem = findNextModelMenuItem(axApp) else {
@@ -62,7 +55,7 @@
      }
      var seen: [String] = []
      if !startModel.isEmpty { seen.append(startModel) }
-@@ -1390,7 +1392,7 @@
+@@ -2007,7 +2007,7 @@ func selectModelIfNeeded(
              cur = pressNextModelAndWait(axApp, nextItem: nextItem, prevModel: cur)
          }
          let avail = seen.joined(separator: ", ")
@@ -71,7 +64,7 @@
      }
      return (true, cur, true, seen, nil)
  }
-@@ -1400,10 +1402,10 @@
+@@ -2017,10 +2017,10 @@ func withBackgroundFolderMenu<T>(
      _ handler: (AXUIElement, [AXUIElement]) -> (result: T, keepOpenForOpenPanel: Bool)
  ) -> (ok: Bool, value: T?, error: String?) {
      guard let mw = getMainWindow(axApp) else {
@@ -84,7 +77,7 @@
      }
  
      let sem = DispatchSemaphore(value: 0)
-@@ -1440,7 +1442,7 @@
+@@ -2057,7 +2057,7 @@ func withBackgroundFolderMenu<T>(
              axCancel(staleMenu)
          }
          _ = sem.wait(timeout: .now() + kMenuCloseWaitSec)
@@ -93,7 +86,7 @@
      }
  
      let (val, keepOpen) = handler(menu, items)
-@@ -1485,12 +1487,12 @@
+@@ -2102,12 +2102,12 @@ func handleAllowSheetIfPresent(_ axApp: AXUIElement, expectedBase: String) -> (o
              if let okAlertBtn = axFind(sheet, maxDepth: 6, pred: { axString($0, kAXRoleAttribute) == "AXButton" }) {
                  axPress(okAlertBtn)
              }
@@ -108,7 +101,7 @@
      }
      return (true, nil)
  }
-@@ -1638,7 +1640,7 @@
+@@ -2255,7 +2255,7 @@ func formatFolderMenuMissingOutcome(
              mountDir: "",
              foregroundSec: 0,
              prevAppName: prevAppName,
@@ -117,7 +110,7 @@
          )
      }
      if targetAuthorized {
-@@ -1648,7 +1650,7 @@
+@@ -2265,7 +2265,7 @@ func formatFolderMenuMissingOutcome(
              mountDir: "",
              foregroundSec: 0,
              prevAppName: prevAppName,
@@ -126,7 +119,7 @@
          )
      }
      return FolderConnectOutcome(
-@@ -1657,7 +1659,7 @@
+@@ -2274,7 +2274,7 @@ func formatFolderMenuMissingOutcome(
          mountDir: "",
          foregroundSec: 0,
          prevAppName: prevAppName,
@@ -135,7 +128,7 @@
      )
  }
  
-@@ -1720,7 +1722,7 @@
+@@ -2337,7 +2337,7 @@ func connectFolderViaMenu(_ axApp: AXUIElement, targetDir: String, preferredMoun
      }
  
      if pick.pressErr != .success {
@@ -144,7 +137,7 @@
      }
  
      let mountBase = URL(fileURLWithPath: matchedPath).lastPathComponent
-@@ -1824,7 +1826,7 @@
+@@ -2441,7 +2441,7 @@ func dismissBackupLimitCardIfPresent(_ axApp: AXUIElement, waitTimeoutSec: Doubl
  
  func inputAndSendPromptBackground(_ axApp: AXUIElement, prompt: String, skipPostWait: Bool = false) -> (ok: Bool, backupSkipped: Bool, error: String?) {
      guard let mw = getMainWindow(axApp), let ta = findComposerTextArea(mw) else {
@@ -153,7 +146,7 @@
      }
  
      var writeOk = false
-@@ -1839,7 +1841,7 @@
+@@ -2456,7 +2456,7 @@ func inputAndSendPromptBackground(_ axApp: AXUIElement, prompt: String, skipPost
          usleep(150_000)
      }
      if !writeOk {
@@ -162,7 +155,7 @@
      }
  
      let hasSend = waitUntil(timeoutSec: kSendEnableTimeoutSec, intervalMs: 60) {
-@@ -1853,7 +1855,7 @@
+@@ -2470,7 +2470,7 @@ func inputAndSendPromptBackground(_ axApp: AXUIElement, prompt: String, skipPost
      guard hasSend,
            let w = getMainWindow(axApp),
            let sendBtn = findSendButton(w) else {
@@ -171,7 +164,7 @@
      }
  
      func verifySubmitted(timeout: Double) -> Bool {
-@@ -1904,7 +1906,7 @@
+@@ -2521,7 +2521,7 @@ func inputAndSendPromptBackground(_ axApp: AXUIElement, prompt: String, skipPost
      let submitted = verifySubmitted(timeout: kSubmitVerifyHalfTimeoutSec * 2)
  
      if !submitted {
@@ -180,7 +173,7 @@
      }
  
      if !backupSkipped && dismissBackupLimitCardIfPresent(axApp, waitTimeoutSec: kBackupPromptPostDispatchWaitSec) {
-@@ -1947,7 +1949,7 @@
+@@ -2564,7 +2564,7 @@ guard let cmd = args.first else {
      emitAndExit(JSONResult(
          ok: false,
          code: 2,
@@ -189,7 +182,7 @@
      ))
  }
  
-@@ -1996,7 +1998,7 @@
+@@ -2613,7 +2613,7 @@ if cmd == "resolve-mount" {
          }
      }
      if targetDir.isEmpty {
@@ -198,7 +191,7 @@
      }
      let absDir = canonicalPath(targetDir)
      let activeUserAlias = resolveActiveUserAlias()
-@@ -2006,7 +2008,7 @@
+@@ -2623,7 +2623,7 @@ if cmd == "resolve-mount" {
          emitAndExit(JSONResult(
              ok: true,
              code: 0,
@@ -207,7 +200,7 @@
              folder_mode: mode,
              mount_dir: best,
              target_dir: absDir,
-@@ -2018,7 +2020,7 @@
+@@ -2635,7 +2635,7 @@ if cmd == "resolve-mount" {
      emitAndExit(JSONResult(
          ok: true,
          code: 0,
@@ -216,7 +209,7 @@
          folder_mode: "unconnected",
          mount_dir: "",
          target_dir: absDir,
-@@ -2049,7 +2051,7 @@
+@@ -2666,7 +2666,7 @@ if cmd == "plan-desktop-restore" {
      }
      let validStates = Set(["minimized", "hidden", "behind", "front"])
      if !validStates.contains(geminiState) {
@@ -225,7 +218,7 @@
      }
      let steps = computeDesktopRestoreSteps(
          geminiPrevState: geminiState,
-@@ -2059,7 +2061,7 @@
+@@ -2676,7 +2676,7 @@ if cmd == "plan-desktop-restore" {
      emitAndExit(JSONResult(
          ok: true,
          code: 0,
@@ -234,7 +227,7 @@
          desktop_restored: !steps.isEmpty,
          gemini_prev_state: geminiState,
          restore_steps: steps,
-@@ -2180,7 +2182,7 @@
+@@ -2797,7 +2797,7 @@ if cmd == "self-test-rename-fixture" {
      } else if mode == "confirm" {
          matched = isRenameConfirmButton(id: btnId, title: btnTitle, desc: btnDesc, enabled: btnEnabled)
      } else {
@@ -243,7 +236,7 @@
      }
      emitAndExit(JSONResult(
          ok: true,
-@@ -2219,7 +2221,7 @@
+@@ -2957,7 +2957,7 @@ if cmd == "check" {
          emitAndExit(JSONResult(
              ok: false,
              code: 10,
@@ -252,16 +245,16 @@
              trusted: false,
              gemini_running: running,
              gemini_installed: installed,
-@@ -2231,16 +2233,16 @@
+@@ -2973,17 +2973,17 @@ if cmd == "check" {
          ))
      }
      let checkMsg: String = {
 -        if !installed { return "未找到 /Applications/Gemini.app" }
--        if locked { return "辅助功能权限正常，但当前 macOS 处于锁屏状态（WindowServer 暂不暴露主窗口，派发将返回退出码 11）" }
++        if !installed { return "/Applications/Gemini.app not found" }
+         if passwordRequired { return "辅助功能权限正常，但当前 macOS 处于真密码锁屏状态（keybag_lock_state=\(keybagLockState)，已跳过自动唤醒，派发将返回退出码 11）" }
+         if locked { return "辅助功能权限正常，但当前 macOS 处于免密屏保/熄屏宽限期护盾态（派发前将尝试安全唤醒解除护盾）" }
 -        if asleep { return "辅助功能权限正常，但显示器当前处于息屏状态（派发前将尝试唤醒）" }
 -        return "辅助功能权限与 Gemini.app 状态正常（纯后台零弹窗复用派发就绪）"
-+        if !installed { return "/Applications/Gemini.app not found" }
-+        if locked { return "Accessibility permission is granted, but macOS is currently locked (WindowServer does not expose the main window; dispatch will return exit code 11)" }
 +        if asleep { return "Accessibility permission is granted, but the display is currently asleep (dispatch will attempt to wake it)" }
 +        return "Accessibility permission and Gemini.app status are healthy (background zero-popup reuse dispatch is ready)"
      }()
@@ -274,7 +267,7 @@
          trusted: true,
          gemini_running: running,
          gemini_installed: installed,
-@@ -2256,7 +2258,7 @@
+@@ -3003,7 +3003,7 @@ if !trusted {
      emitAndExit(JSONResult(
          ok: false,
          code: 10,
@@ -283,7 +276,7 @@
          trusted: false
      ))
  }
-@@ -2267,7 +2269,7 @@
+@@ -3014,7 +3014,7 @@ if cmd == "composer-ready" {
          emitAndExit(JSONResult(
              ok: false,
              code: 11,
@@ -292,16 +285,7 @@
              gemini_running: false,
              composer_ready: false,
              composer_has_draft: false,
-@@ -2279,7 +2281,7 @@
-         emitAndExit(JSONResult(
-             ok: false,
-             code: 11,
--            error: mainWindowUnavailableError("未找到 Gemini 主窗口"),
-+            error: mainWindowUnavailableError("Gemini main window not found"),
-             gemini_running: true,
-             composer_ready: false,
-             composer_has_draft: false,
-@@ -2297,8 +2299,8 @@
+@@ -3053,8 +3053,8 @@ if cmd == "composer-ready" {
      emitAndExit(JSONResult(
          ok: hasComposer,
          code: hasComposer ? 0 : 11,
@@ -312,7 +296,7 @@
          gemini_running: true,
          composer_ready: hasComposer,
          composer_has_draft: hasDraft,
-@@ -2309,12 +2311,12 @@
+@@ -3065,7 +3065,7 @@ if cmd == "composer-ready" {
  
  if cmd == "dump" {
      guard let app = ensureGeminiRunning() else {
@@ -321,13 +305,7 @@
          exit(11)
      }
      let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     guard let mw = ensureMainWindow(axApp, app: app) else {
--        fputs("未找到 Gemini 主窗口\n", stderr)
-+        fputs("Gemini main window not found\n", stderr)
-         exit(11)
-     }
-     dumpAXTree(mw, depth: 0, maxDepth: 18)
-@@ -2333,12 +2335,12 @@
+@@ -3097,12 +3097,12 @@ if cmd == "connect-folder" {
          }
      }
      if targetDir.isEmpty {
@@ -342,7 +320,7 @@
      }
  
      let activeUserAlias = resolveActiveUserAlias()
-@@ -2347,7 +2349,7 @@
+@@ -3111,7 +3111,7 @@ if cmd == "connect-folder" {
          emitAndExit(JSONResult(
              ok: true,
              code: 0,
@@ -351,7 +329,7 @@
              folder_mode: "already_connected",
              mount_dir: absDir,
              target_dir: absDir,
-@@ -2361,7 +2363,7 @@
+@@ -3125,7 +3125,7 @@ if cmd == "connect-folder" {
      emitAndExit(JSONResult(
          ok: false,
          code: 13,
@@ -360,7 +338,7 @@
          folder_mode: "unconnected",
          target_dir: absDir,
          foreground_sec: 0.0,
-@@ -2382,7 +2384,7 @@
+@@ -3146,7 +3146,7 @@ if cmd == "prepare-pool-slot" {
          }
      }
      if targetDir.isEmpty {
@@ -369,7 +347,7 @@
      }
      let absDir = canonicalPath(targetDir)
      let connected = readAuthorizedConnectedFolders()
-@@ -2390,20 +2392,20 @@
+@@ -3154,13 +3154,13 @@ if cmd == "prepare-pool-slot" {
          emitAndExit(JSONResult(
              ok: false,
              code: 13,
@@ -384,16 +362,8 @@
 +        emitAndExit(JSONResult(ok: false, code: 11, error: "Failed to launch or connect to /Applications/Gemini.app"))
      }
      let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     guard let mw = ensureMainWindow(axApp, app: app) else {
-         emitAndExit(JSONResult(
-             ok: false,
-             code: 11,
--            error: mainWindowUnavailableError("Gemini.app 已运行但未能获取主窗口"),
-+            error: mainWindowUnavailableError("Gemini.app is running, but unable to obtain the main window"),
-             screen_locked: isScreenLocked(),
-             display_asleep: isDisplayAsleep()
-         ))
-@@ -2421,17 +2423,17 @@
+     let mw: AXUIElement
+@@ -3194,17 +3194,17 @@ if cmd == "prepare-pool-slot" {
  
      guard startNewTask(axApp, mw) else {
          let r = ensureRestored()
@@ -415,7 +385,7 @@
      }
      var newConvId = ""
      _ = waitUntil(timeoutSec: 5.0, intervalMs: 120) {
-@@ -2476,7 +2478,7 @@
+@@ -3249,7 +3249,7 @@ if cmd == "prepare-pool-slot" {
      emitAndExit(JSONResult(
          ok: true,
          code: 0,
@@ -424,7 +394,7 @@
          folder_mode: conn.mode,
          mount_dir: bestRoot,
          target_dir: absDir,
-@@ -2497,7 +2499,7 @@
+@@ -3270,7 +3270,7 @@ if cmd == "dismiss-backup-prompt" {
          emitAndExit(JSONResult(
              ok: true,
              code: 0,
@@ -433,7 +403,7 @@
              gemini_running: false,
              backup_skipped: false
          ))
-@@ -2507,7 +2509,7 @@
+@@ -3280,7 +3280,7 @@ if cmd == "dismiss-backup-prompt" {
          emitAndExit(JSONResult(
              ok: true,
              code: 0,
@@ -442,7 +412,7 @@
              gemini_running: true,
              backup_skipped: false
          ))
-@@ -2516,7 +2518,7 @@
+@@ -3289,7 +3289,7 @@ if cmd == "dismiss-backup-prompt" {
      emitAndExit(JSONResult(
          ok: true,
          code: 0,
@@ -451,7 +421,7 @@
          gemini_running: true,
          backup_skipped: skipped
      ))
-@@ -2565,12 +2567,12 @@
+@@ -3338,12 +3338,12 @@ if cmd == "dispatch" {
          }
      }
      if targetDir.isEmpty || prompt.isEmpty {
@@ -466,7 +436,7 @@
      }
  
      let connected = readAuthorizedConnectedFolders()
-@@ -2583,7 +2585,7 @@
+@@ -3356,7 +3356,7 @@ if cmd == "dispatch" {
          emitAndExit(JSONResult(
              ok: false,
              code: 13,
@@ -475,7 +445,7 @@
              folder_mode: "unconnected",
              target_dir: absDir,
              foreground_sec: 0.0
-@@ -2592,14 +2594,14 @@
+@@ -3365,7 +3365,7 @@ if cmd == "dispatch" {
  
      let prevName = NSWorkspace.shared.frontmostApplication?.localizedName ?? ""
      guard let app = ensureGeminiRunning() else {
@@ -483,16 +453,8 @@
 +        emitAndExit(JSONResult(ok: false, code: 11, error: "Failed to launch or connect to /Applications/Gemini.app"))
      }
      let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     guard let mw = ensureMainWindow(axApp, app: app) else {
-         emitAndExit(JSONResult(
-             ok: false,
-             code: 11,
--            error: mainWindowUnavailableError("Gemini.app 已运行但未能获取主窗口"),
-+            error: mainWindowUnavailableError("Gemini.app is running, but unable to obtain the main window"),
-             screen_locked: isScreenLocked(),
-             display_asleep: isDisplayAsleep()
-         ))
-@@ -2637,7 +2639,7 @@
+     let mw: AXUIElement
+@@ -3419,7 +3419,7 @@ if cmd == "dispatch" {
              emitAndExit(JSONResult(
                  ok: false,
                  code: 12,
@@ -501,7 +463,7 @@
                  prev_app: snapshot.prevAppName,
                  desktop_restored: r.restored,
                  gemini_prev_state: snapshot.geminiPrevState,
-@@ -2652,7 +2654,7 @@
+@@ -3434,7 +3434,7 @@ if cmd == "dispatch" {
              emitAndExit(JSONResult(
                  ok: false,
                  code: 13,
@@ -510,7 +472,7 @@
                  folder_mode: conn.mode,
                  mount_dir: conn.mountDir,
                  target_dir: absDir,
-@@ -2671,7 +2673,7 @@
+@@ -3453,7 +3453,7 @@ if cmd == "dispatch" {
              emitAndExit(JSONResult(
                  ok: false,
                  code: 14,
@@ -519,7 +481,7 @@
                  folder_mode: folderMode,
                  mount_dir: conn.mountDir,
                  target_dir: absDir,
-@@ -2698,7 +2700,7 @@
+@@ -3480,7 +3480,7 @@ if cmd == "dispatch" {
          emitAndExit(JSONResult(
              ok: true,
              code: 0,
@@ -528,7 +490,7 @@
              folder_mode: folderMode,
              mount_dir: conn.mountDir,
              target_dir: absDir,
-@@ -2719,7 +2721,7 @@
+@@ -3501,7 +3501,7 @@ if cmd == "dispatch" {
          emitAndExit(JSONResult(
              ok: false,
              code: 13,
@@ -537,7 +499,7 @@
              folder_mode: folderMode,
              mount_dir: resolvedMount,
              target_dir: absDir,
-@@ -2741,7 +2743,7 @@
+@@ -3523,7 +3523,7 @@ if cmd == "dispatch" {
              emitAndExit(JSONResult(
                  ok: false,
                  code: 14,
@@ -546,7 +508,7 @@
                  folder_mode: folderMode,
                  mount_dir: resolvedMount,
                  target_dir: absDir,
-@@ -2762,7 +2764,7 @@
+@@ -3544,7 +3544,7 @@ if cmd == "dispatch" {
          emitAndExit(JSONResult(
              ok: false,
              code: 14,
@@ -555,7 +517,7 @@
              folder_mode: folderMode,
              mount_dir: resolvedMount,
              target_dir: absDir,
-@@ -2781,7 +2783,7 @@
+@@ -3563,7 +3563,7 @@ if cmd == "dispatch" {
      emitAndExit(JSONResult(
          ok: true,
          code: 0,
@@ -564,7 +526,7 @@
          folder_mode: folderMode,
          mount_dir: resolvedMount,
          target_dir: absDir,
-@@ -2894,13 +2896,13 @@
+@@ -3676,13 +3676,13 @@ if cmd == "conv-status" {
          }
      }
      if convId.isEmpty {
@@ -580,16 +542,7 @@
              gemini_running: false,
              conv_id: convId,
              conv_found: false,
-@@ -2911,7 +2913,7 @@
-     let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     let tSidebar0 = CFAbsoluteTimeGetCurrent()
-     guard ensureSidebarVisible(axApp), getMainWindow(axApp) != nil else {
--        emitAndExit(JSONResult(ok: true, code: 0, message: "未能读取 Gemini 主窗口或侧边栏", gemini_running: true, conv_id: convId, conv_found: false, in_progress: false, needs_attention: false))
-+        emitAndExit(JSONResult(ok: true, code: 0, message: "Unable to read Gemini main window or sidebar", gemini_running: true, conv_id: convId, conv_found: false, in_progress: false, needs_attention: false))
-     }
-     let ensureSidebarMs = round((CFAbsoluteTimeGetCurrent() - tSidebar0) * 10000.0) / 10.0
-     let tFind0 = CFAbsoluteTimeGetCurrent()
-@@ -2924,7 +2926,7 @@
+@@ -3745,7 +3745,7 @@ if cmd == "conv-status" {
          emitAndExit(JSONResult(
              ok: true,
              code: 0,
@@ -598,7 +551,7 @@
              gemini_running: true,
              conv_id: convId,
              conv_found: false,
-@@ -2970,7 +2972,7 @@
+@@ -3791,7 +3791,7 @@ if cmd == "conv-status" {
      emitAndExit(JSONResult(
          ok: true,
          code: 0,
@@ -607,7 +560,7 @@
          gemini_running: true,
          conv_id: convId,
          conv_found: true,
-@@ -3016,15 +3018,15 @@
+@@ -3837,11 +3837,11 @@ if cmd == "continue-conv" {
          }
      }
      if convId.isEmpty || mountDir.isEmpty || prompt.isEmpty {
@@ -620,13 +573,8 @@
 +        emitAndExit(JSONResult(ok: false, code: 11, error: "Gemini.app is not running; unable to continue", conv_id: convId, continued: false))
      }
      let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     guard ensureSidebarVisible(axApp), getMainWindow(axApp) != nil else {
--        emitAndExit(JSONResult(ok: false, code: 11, error: "未能读取 Gemini 主窗口或侧边栏，无法续跑", conv_id: convId, continued: false))
-+        emitAndExit(JSONResult(ok: false, code: 11, error: "Unable to read Gemini main window or sidebar; unable to continue", conv_id: convId, continued: false))
-     }
-     dismissStaleDialogs(axApp)
- 
-@@ -3042,7 +3044,7 @@
+     // 先走统一安全窗口获取与 fail-safe 校验：真密码锁屏或唤醒失败时立刻 code=11 早退，严禁继续操作侧边栏。
+@@ -3897,7 +3897,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: false,
              code: 13,
@@ -635,7 +583,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: false,
-@@ -3056,7 +3058,7 @@
+@@ -3911,7 +3911,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: true,
              code: 0,
@@ -644,7 +592,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: true,
-@@ -3071,7 +3073,7 @@
+@@ -3926,7 +3926,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: true,
              code: 0,
@@ -653,7 +601,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: true,
-@@ -3105,7 +3107,7 @@
+@@ -3960,7 +3960,7 @@ if cmd == "continue-conv" {
              finishContinue(JSONResult(
                  ok: false,
                  code: 14,
@@ -662,7 +610,7 @@
                  mount_dir: mountCanonical,
                  conv_id: convId,
                  conv_found: true,
-@@ -3123,7 +3125,7 @@
+@@ -3978,7 +3978,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: false,
              code: 14,
@@ -671,16 +619,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: true,
-@@ -3134,7 +3136,7 @@
-     usleep(120_000) // 依据: 等待右侧正文与目录芯片完成渲染; 实测: 80-120ms 稳定
- 
-     guard let wCheck = getMainWindow(axApp) else {
--        finishContinue(JSONResult(ok: false, code: 11, error: "切换会话后主窗口句柄失效", conv_id: convId, continued: false))
-+        finishContinue(JSONResult(ok: false, code: 11, error: "Main window handle became invalid after switching conversations", conv_id: convId, continued: false))
-     }
- 
-     // 切入本件会话后二次核对正文 stop_button，防止侧边栏文案滞后导致向仍在跑的会话发续跑
-@@ -3142,7 +3144,7 @@
+@@ -4011,7 +4011,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: true,
              code: 0,
@@ -689,7 +628,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: true,
-@@ -3161,7 +3163,7 @@
+@@ -4030,7 +4030,7 @@ if cmd == "continue-conv" {
              finishContinue(JSONResult(
                  ok: true,
                  code: 0,
@@ -698,7 +637,7 @@
                  mount_dir: mountCanonical,
                  backup_skipped: true,
                  conv_id: convId,
-@@ -3182,7 +3184,7 @@
+@@ -4051,7 +4051,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: false,
              code: 13,
@@ -707,7 +646,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: true,
-@@ -3196,7 +3198,7 @@
+@@ -4065,7 +4065,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: false,
              code: 14,
@@ -716,7 +655,7 @@
              mount_dir: mountCanonical,
              conv_id: convId,
              conv_found: true,
-@@ -3216,7 +3218,7 @@
+@@ -4085,7 +4085,7 @@ if cmd == "continue-conv" {
              finishContinue(JSONResult(
                  ok: false,
                  code: 14,
@@ -725,7 +664,7 @@
                  mount_dir: mountCanonical,
                  conv_id: convId,
                  conv_found: true,
-@@ -3236,7 +3238,7 @@
+@@ -4105,7 +4105,7 @@ if cmd == "continue-conv" {
          finishContinue(JSONResult(
              ok: false,
              code: 14,
@@ -734,7 +673,7 @@
              mount_dir: mountCanonical,
              backup_skipped: sent.backupSkipped,
              conv_id: convId,
-@@ -3253,7 +3255,7 @@
+@@ -4122,7 +4122,7 @@ if cmd == "continue-conv" {
      finishContinue(JSONResult(
          ok: true,
          code: 0,
@@ -743,7 +682,7 @@
          mount_dir: mountCanonical,
          backup_skipped: sent.backupSkipped,
          conv_id: convId,
-@@ -3289,14 +3291,14 @@
+@@ -4158,10 +4158,10 @@ if cmd == "stop-conv" || cmd == "click-stop" {
          }
      }
      if convId.isEmpty {
@@ -755,13 +694,8 @@
 +        emitAndExit(JSONResult(ok: false, code: 11, error: "Gemini.app is not running; unable to stop conversation", conv_id: convId, stopped: false))
      }
      let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     guard ensureSidebarVisible(axApp), getMainWindow(axApp) != nil else {
--        emitAndExit(JSONResult(ok: false, code: 11, error: "未能读取 Gemini 主窗口或侧边栏，无法停止会话", conv_id: convId, stopped: false))
-+        emitAndExit(JSONResult(ok: false, code: 11, error: "Unable to read Gemini main window or sidebar; unable to stop conversation", conv_id: convId, stopped: false))
-     }
-     let search = findSidebarConversationWithScroll(axApp, convId: convId)
-     func finishStop(_ res: JSONResult) -> Never {
-@@ -3311,7 +3313,7 @@
+     // 先走统一安全窗口获取与 fail-safe 校验：真密码锁屏或唤醒失败时立刻 code=11 早退，严禁继续操作侧边栏。
+@@ -4214,7 +4214,7 @@ if cmd == "stop-conv" || cmd == "click-stop" {
          finishStop(JSONResult(
              ok: false,
              code: 13,
@@ -770,7 +704,7 @@
              conv_id: convId,
              conv_found: false,
              in_progress: false,
-@@ -3329,11 +3331,11 @@
+@@ -4232,7 +4232,7 @@ if cmd == "stop-conv" || cmd == "click-stop" {
              return state.btnSelected || state.btnValueSelected || state.parentRowSelected
          }
          guard selected else {
@@ -779,12 +713,7 @@
          }
      }
      guard let mw = getMainWindow(axApp) else {
--        finishStop(JSONResult(ok: false, code: 11, error: "切换会话后主窗口句柄失效", conv_id: convId, conv_found: true, stopped: false))
-+        finishStop(JSONResult(ok: false, code: 11, error: "Main window handle became invalid after switching conversations", conv_id: convId, conv_found: true, stopped: false))
-     }
-     let stopBtn = findStopButton(mw)
-     let descBefore = axString(btnNow, kAXDescriptionAttribute)
-@@ -3341,7 +3343,7 @@
+@@ -4259,7 +4259,7 @@ if cmd == "stop-conv" || cmd == "click-stop" {
          finishStop(JSONResult(
              ok: true,
              code: 0,
@@ -793,7 +722,7 @@
              conv_id: convId,
              conv_found: true,
              in_progress: false,
-@@ -3357,7 +3359,7 @@
+@@ -4275,7 +4275,7 @@ if cmd == "stop-conv" || cmd == "click-stop" {
              finishStop(JSONResult(
                  ok: false,
                  code: 14,
@@ -802,7 +731,7 @@
                  conv_id: convId,
                  conv_found: true,
                  in_progress: true,
-@@ -3378,7 +3380,7 @@
+@@ -4296,7 +4296,7 @@ if cmd == "stop-conv" || cmd == "click-stop" {
          finishStop(JSONResult(
              ok: true,
              code: 0,
@@ -811,7 +740,7 @@
              conv_id: convId,
              conv_found: true,
              in_progress: false,
-@@ -3391,7 +3393,7 @@
+@@ -4309,7 +4309,7 @@ if cmd == "stop-conv" || cmd == "click-stop" {
      finishStop(JSONResult(
          ok: false,
          code: 14,
@@ -820,7 +749,7 @@
          conv_id: convId,
          conv_found: true,
          in_progress: true,
-@@ -3419,16 +3421,16 @@
+@@ -4337,16 +4337,16 @@ if cmd == "rename-conv" {
      }
      newTitle = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
      if convId.isEmpty || newTitle.isEmpty {
@@ -840,7 +769,7 @@
              conv_id: convId,
              renamed: false
          ))
-@@ -3438,13 +3440,13 @@
+@@ -4378,7 +4378,7 @@ if cmd == "rename-conv" {
          emitAndExit(JSONResult(
              ok: false,
              code: 14,
@@ -849,14 +778,7 @@
              conv_id: convId,
              renamed: false
          ))
-     }
-     guard ensureSidebarVisible(axApp), getMainWindow(axApp) != nil else {
--        emitAndExit(JSONResult(ok: false, code: 11, error: "未能读取 Gemini 主窗口或侧边栏，无法重命名会话", conv_id: convId, renamed: false))
-+        emitAndExit(JSONResult(ok: false, code: 11, error: "Unable to read Gemini main window or sidebar; unable to rename conversation", conv_id: convId, renamed: false))
-     }
-     dismissStaleDialogs(axApp)
-     let search = findSidebarConversationWithScroll(axApp, convId: convId)
-@@ -3460,7 +3462,7 @@
+@@ -4414,7 +4414,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 13,
@@ -865,7 +787,7 @@
              conv_id: convId,
              conv_found: false,
              renamed: false
-@@ -3611,7 +3613,7 @@
+@@ -4565,7 +4565,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 14,
@@ -874,7 +796,7 @@
              conv_id: convId,
              conv_found: true,
              renamed: false
-@@ -3622,7 +3624,7 @@
+@@ -4576,7 +4576,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 14,
@@ -883,7 +805,7 @@
              conv_id: convId,
              conv_found: true,
              renamed: false
-@@ -3635,7 +3637,7 @@
+@@ -4589,7 +4589,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 14,
@@ -892,7 +814,7 @@
              conv_id: convId,
              conv_found: true,
              renamed: false
-@@ -3705,7 +3707,7 @@
+@@ -4659,7 +4659,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 14,
@@ -901,7 +823,7 @@
              conv_id: convId,
              conv_found: true,
              renamed: false
-@@ -3718,7 +3720,7 @@
+@@ -4672,7 +4672,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 14,
@@ -910,7 +832,7 @@
              conv_id: convId,
              conv_found: true,
              renamed: false
-@@ -3751,7 +3753,7 @@
+@@ -4705,7 +4705,7 @@ if cmd == "rename-conv" {
          finishRename(JSONResult(
              ok: false,
              code: 14,
@@ -919,7 +841,7 @@
              conv_id: convId,
              conv_found: true,
              renamed: false
-@@ -3778,7 +3780,7 @@
+@@ -4732,7 +4732,7 @@ if cmd == "rename-conv" {
      finishRename(JSONResult(
          ok: true,
          code: 0,
@@ -928,7 +850,7 @@
          conv_id: convId,
          conv_found: true,
          sidebar_desc: descAfter,
-@@ -3789,16 +3791,16 @@
+@@ -4743,7 +4743,7 @@ if cmd == "rename-conv" {
  
  if cmd == "read-model" {
      guard let app = getGeminiApp() else {
@@ -936,9 +858,9 @@
 +        emitAndExit(JSONResult(ok: false, code: 11, error: "Gemini.app is not running; unable to read model tier", model_readable: false))
      }
      let axApp = AXUIElementCreateApplication(app.processIdentifier)
-     guard getMainWindow(axApp) != nil else {
--        emitAndExit(JSONResult(ok: false, code: 11, error: "未能读取 Gemini 主窗口，无法读取模型档位", model_readable: false))
-+        emitAndExit(JSONResult(ok: false, code: 11, error: "Unable to read Gemini main window; unable to read model tier", model_readable: false))
+     if case .failed(let failure) = getMainWindowWithSafeWakeDetailed(axApp) {
+@@ -4762,9 +4762,9 @@ if cmd == "read-model" {
+         ))
      }
      if let name = readCurrentModelName(axApp) {
 -        emitAndExit(JSONResult(ok: true, code: 0, message: "读取到模型档位控件", model_tier: name, model_readable: true))
@@ -950,9 +872,11 @@
  
 -emitAndExit(JSONResult(ok: false, code: 2, error: "未知子命令：\(cmd)"))
 +emitAndExit(JSONResult(ok: false, code: 2, error: "Unknown subcommand: \(cmd)"))
+diff --git a/colab_mcp_bridge.py b/colab_mcp_bridge.py
+index f3b0d10..7205524 100755
 --- a/colab_mcp_bridge.py
 +++ b/colab_mcp_bridge.py
-@@ -72,8 +72,8 @@
+@@ -72,8 +72,8 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_headless_status",
          "description": (
@@ -963,7 +887,7 @@
          ),
          "inputSchema": {
              "type": "object",
-@@ -81,7 +81,7 @@
+@@ -81,7 +81,7 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
                  "auth": {
                      "type": "string",
                      "enum": ["oauth2", "adc"],
@@ -972,7 +896,7 @@
                  },
              },
          },
-@@ -89,63 +89,63 @@
+@@ -89,63 +89,63 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_gpu_run",
          "description": (
@@ -1050,7 +974,7 @@
                  },
              },
          },
-@@ -153,40 +153,40 @@
+@@ -153,40 +153,40 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_session_new",
          "description": (
@@ -1099,7 +1023,7 @@
                  },
              },
              "required": ["session"],
-@@ -195,41 +195,41 @@
+@@ -195,41 +195,41 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_session_exec",
          "description": (
@@ -1150,7 +1074,7 @@
                  },
              },
              "required": ["session"],
-@@ -237,23 +237,23 @@
+@@ -237,23 +237,23 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      },
      {
          "name": "colab_session_stop",
@@ -1178,7 +1102,7 @@
                  },
              },
          },
-@@ -261,43 +261,43 @@
+@@ -261,43 +261,43 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_file_op",
          "description": (
@@ -1231,7 +1155,7 @@
                  },
              },
              "required": ["session", "action"],
-@@ -306,16 +306,16 @@
+@@ -306,16 +306,16 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_connect",
          "description": (
@@ -1252,7 +1176,7 @@
                      "default": 75,
                  },
              },
-@@ -323,7 +323,7 @@
+@@ -323,7 +323,7 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      },
      {
          "name": "colab_status",
@@ -1261,7 +1185,7 @@
          "inputSchema": {
              "type": "object",
              "properties": {},
-@@ -332,8 +332,8 @@
+@@ -332,8 +332,8 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_list_tools",
          "description": (
@@ -1272,7 +1196,7 @@
          ),
          "inputSchema": {
              "type": "object",
-@@ -343,23 +343,23 @@
+@@ -343,23 +343,23 @@ BRIDGE_TOOLS: list[dict[str, Any]] = [
      {
          "name": "colab_call_tool",
          "description": (
@@ -1301,7 +1225,7 @@
                      "default": 300,
                  },
              },
-@@ -463,16 +463,16 @@
+@@ -463,16 +463,16 @@ def _looks_like_auth_needed(text: str) -> bool:
  def _auth_recovery_hint(auth_mode: str) -> str:
      if auth_mode == "adc":
          return (
@@ -1322,7 +1246,7 @@
      )
  
  
-@@ -579,12 +579,12 @@
+@@ -579,12 +579,12 @@ class ColabMCPBridge:
                  if self._proc is proc:
                      self._started = False
              rc = proc.poll()
@@ -1337,7 +1261,7 @@
          line = json.dumps(payload, ensure_ascii=False) + "\n"
          with self._upstream_write_lock:
              proc.stdin.write(line)
-@@ -606,12 +606,12 @@
+@@ -606,12 +606,12 @@ class ColabMCPBridge:
          except Exception as exc:
              with self._pending_lock:
                  self._pending.pop(rpc_id, None)
@@ -1352,7 +1276,7 @@
  
          if slot.error is not None:
              raise RuntimeError(slot.error)
-@@ -633,8 +633,8 @@
+@@ -633,8 +633,8 @@ class ColabMCPBridge:
              exe = self.upstream_cmd[0]
              if "/" in exe and not Path(exe).exists():
                  self._last_start_error = (
@@ -1363,7 +1287,7 @@
                  )
                  return False, self._last_start_error
  
-@@ -650,8 +650,8 @@
+@@ -650,8 +650,8 @@ class ColabMCPBridge:
                  )
              except OSError as exc:
                  self._last_start_error = (
@@ -1374,7 +1298,7 @@
                  )
                  return False, self._last_start_error
  
-@@ -671,7 +671,7 @@
+@@ -671,7 +671,7 @@ class ColabMCPBridge:
                  timeout_sec=timeout_sec,
              )
              if "error" in init_resp:
@@ -1383,7 +1307,7 @@
              self._send_upstream_raw({"jsonrpc": "2.0", "method": "notifications/initialized"})
              with self._lifecycle_lock:
                  self._started = True
-@@ -683,7 +683,7 @@
+@@ -683,7 +683,7 @@ class ColabMCPBridge:
              return True, ""
          except Exception as exc:
              tail = " | ".join(list(self._stderr_tail)[-5:])
@@ -1392,7 +1316,7 @@
              with self._lifecycle_lock:
                  self._last_start_error = err
                  self._cleanup_proc_locked()
-@@ -738,11 +738,11 @@
+@@ -738,11 +738,11 @@ class ColabMCPBridge:
          gpu = str(args.get("gpu") or "").strip().upper()
          tpu = str(args.get("tpu") or "").strip().upper()
          if gpu and tpu:
@@ -1407,7 +1331,7 @@
          return gpu, tpu, None
  
      @staticmethod
-@@ -765,7 +765,7 @@
+@@ -765,7 +765,7 @@ class ColabMCPBridge:
                  "ok": False,
                  "exit_code": 127,
                  "stdout": "",
@@ -1416,7 +1340,7 @@
                  "auth_required": False,
              }
  
-@@ -798,7 +798,7 @@
+@@ -798,7 +798,7 @@ class ColabMCPBridge:
                  "ok": False,
                  "exit_code": 124,
                  "stdout": stdout,
@@ -1425,7 +1349,7 @@
                  "auth_required": False,
              }
          except OSError as exc:
-@@ -806,7 +806,7 @@
+@@ -806,7 +806,7 @@ class ColabMCPBridge:
                  "ok": False,
                  "exit_code": 126,
                  "stdout": "",
@@ -1434,7 +1358,7 @@
                  "auth_required": False,
              }
  
-@@ -842,7 +842,7 @@
+@@ -842,7 +842,7 @@ class ColabMCPBridge:
                  "cli_cmd": self.cli_cmd,
                  "auth_mode": auth_mode,
                  "authenticated": False,
@@ -1443,7 +1367,7 @@
              }
              return {"isError": True, "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}]}
  
-@@ -880,9 +880,9 @@
+@@ -880,9 +880,9 @@ class ColabMCPBridge:
          code = args.get("code")
          script_path_raw = str(args.get("script_path") or "").strip()
          if (code is None or str(code) == "") and not script_path_raw:
@@ -1455,7 +1379,7 @@
  
          gpu, tpu, accel_err = self._validate_accelerator(args)
          if accel_err:
-@@ -917,7 +917,7 @@
+@@ -917,7 +917,7 @@ class ColabMCPBridge:
              if script_path_raw:
                  script_p = Path(script_path_raw).expanduser()
                  if not script_p.is_file():
@@ -1464,7 +1388,7 @@
                  target_script = str(script_p)
              else:
                  fd, tmp_name = tempfile.mkstemp(prefix="geminidock-colab-", suffix=".py")
-@@ -951,7 +951,7 @@
+@@ -951,7 +951,7 @@ class ColabMCPBridge:
          auth_mode = self._resolve_auth_mode(args)
          session = str(args.get("session") or "").strip()
          if not session:
@@ -1473,7 +1397,7 @@
          gpu, tpu, accel_err = self._validate_accelerator(args)
          if accel_err:
              return {"isError": True, "content": [{"type": "text", "text": accel_err}]}
-@@ -968,20 +968,20 @@
+@@ -968,20 +968,20 @@ class ColabMCPBridge:
          res = self._run_colab_cli(subargs, auth_mode=auth_mode, timeout_sec=timeout_sec)
          extra: dict[str, Any] = {"session": session, "accelerator": gpu or tpu or "CPU"}
          if not res["ok"] and ("400" in res["stderr"] or "400" in res["stdout"]) and (gpu or tpu):
@@ -1498,7 +1422,7 @@
  
          timeout_sec = self._clamp_timeout(args.get("timeout_sec"), default_sec=600.0, min_sec=15.0, max_sec=3600.0)
          subargs = ["exec", "-s", session, "--timeout", str(int(timeout_sec))]
-@@ -989,7 +989,7 @@
+@@ -989,7 +989,7 @@ class ColabMCPBridge:
          if file_path_raw:
              fp = Path(file_path_raw).expanduser()
              if not fp.is_file():
@@ -1507,7 +1431,7 @@
              subargs.extend(["-f", str(fp)])
          else:
              stdin_text = str(code)
-@@ -1013,7 +1013,7 @@
+@@ -1013,7 +1013,7 @@ class ColabMCPBridge:
          stop_all = bool(args.get("all", False))
          session = str(args.get("session") or "").strip()
          if not stop_all and not session:
@@ -1516,7 +1440,7 @@
          subargs = ["stop", "--all"] if stop_all else ["stop", "-s", session]
          res = self._run_colab_cli(subargs, auth_mode=auth_mode, timeout_sec=60.0)
          return self._format_cli_tool_result(res, auth_mode=auth_mode, extra={"session": session, "all": stop_all})
-@@ -1023,9 +1023,9 @@
+@@ -1023,9 +1023,9 @@ class ColabMCPBridge:
          session = str(args.get("session") or "").strip()
          action = str(args.get("action") or "").strip().lower()
          if not session:
@@ -1528,7 +1452,7 @@
  
          timeout_sec = self._clamp_timeout(args.get("timeout_sec"), default_sec=300.0, min_sec=15.0, max_sec=1800.0)
          local_path = str(args.get("local_path") or "").strip()
-@@ -1037,23 +1037,23 @@
+@@ -1037,23 +1037,23 @@ class ColabMCPBridge:
                  subargs.append(remote_path)
          elif action == "upload":
              if not local_path or not remote_path:
@@ -1557,7 +1481,7 @@
              subargs = ["install", "-s", session] + [str(p).strip() for p in pkgs if str(p).strip()]
  
          res = self._run_colab_cli(subargs, auth_mode=auth_mode, timeout_sec=timeout_sec)
-@@ -1066,7 +1066,7 @@
+@@ -1066,7 +1066,7 @@ class ColabMCPBridge:
      def _refresh_upstream_tools(self, timeout_sec: float = 8.0) -> list[dict[str, Any]]:
          resp = self._rpc_upstream("tools/list", {}, timeout_sec=timeout_sec)
          if "error" in resp:
@@ -1566,7 +1490,7 @@
          tools = (resp.get("result") or {}).get("tools") or []
          if isinstance(tools, list):
              self._cached_upstream_tools = [t for t in tools if isinstance(t, dict) and t.get("name")]
-@@ -1133,16 +1133,16 @@
+@@ -1133,16 +1133,16 @@ class ColabMCPBridge:
          try:
              upstream_tools = self._refresh_upstream_tools(timeout_sec=10.0)
          except Exception as exc:
@@ -1586,7 +1510,7 @@
              ),
          }
          return {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}]}
-@@ -1162,10 +1162,10 @@
+@@ -1162,10 +1162,10 @@ class ColabMCPBridge:
                  timeout_sec=timeout_sec,
              )
          except Exception as exc:
@@ -1599,7 +1523,7 @@
  
          call_result = resp.get("result") or {}
          self._list_changed_event.wait(timeout=1.0)
-@@ -1187,10 +1187,10 @@
+@@ -1187,10 +1187,10 @@ class ColabMCPBridge:
          payload = {
              "connected": connected,
              "message": (
@@ -1613,7 +1537,7 @@
              ),
              "unlocked_tool_count": len(unlocked),
              "tools": [self._summarize_tool(t) for t in unlocked],
-@@ -1203,15 +1203,15 @@
+@@ -1203,15 +1203,15 @@ class ColabMCPBridge:
      def _handle_colab_call_tool(self, args: dict[str, Any]) -> dict[str, Any]:
          tool_name = str(args.get("name") or "").strip()
          if not tool_name:
@@ -1632,7 +1556,7 @@
  
          timeout_sec = self._clamp_timeout(args.get("timeout_sec"), default_sec=300.0, min_sec=5.0, max_sec=1800.0)
          return self._forward_upstream_tool(tool_name, tool_args, timeout_sec=timeout_sec)
-@@ -1227,7 +1227,7 @@
+@@ -1227,7 +1227,7 @@ class ColabMCPBridge:
                  timeout_sec=timeout_sec,
              )
          except Exception as exc:
@@ -1641,7 +1565,7 @@
  
          if "error" in resp:
              err_msg = resp["error"].get("message") if isinstance(resp["error"], dict) else str(resp["error"])
-@@ -1237,8 +1237,8 @@
+@@ -1237,8 +1237,8 @@ class ColabMCPBridge:
                      {
                          "type": "text",
                          "text": (
@@ -1652,6 +1576,8 @@
                          ),
                      }
                  ],
+diff --git a/gemini-app-run b/gemini-app-run
+index 7f13e41..1b29e55 100755
 --- a/gemini-app-run
 +++ b/gemini-app-run
 @@ -1,15 +1,15 @@
@@ -1678,7 +1604,7 @@
    gemini-app-run status [--all]
    gemini-app-run check
    gemini-app-run dump
-@@ -65,34 +65,34 @@
+@@ -65,34 +65,34 @@ def _default_parent_roots() -> list[str]:
      ]
  
  
@@ -1728,7 +1654,7 @@
  DEFAULT_MAX_POOL_BUSY_RETRIES = 3
  DEFAULT_POOL_BUSY_RETRY_WAIT_SECS = 10.0
  
-@@ -118,127 +118,127 @@
+@@ -142,127 +142,127 @@ def format_ax_lock_diagnostics(diag: dict) -> str:
  
  
  def is_maybe_sent(resp):
@@ -1926,7 +1852,7 @@
  
  
  def eprint(*args, **kwargs):
-@@ -291,16 +291,16 @@
+@@ -315,16 +315,16 @@ def ensure_helper_binary() -> Path:
              need_build = True
      if need_build:
          if not HELPER_SRC.exists():
@@ -1947,7 +1873,7 @@
          tmp_bin = HELPER_BIN.with_name(f".gemini-ax-helper.tmp.{os.getpid()}")
          try:
              res = subprocess.run(
-@@ -319,7 +319,7 @@
+@@ -343,7 +343,7 @@ def ensure_helper_binary() -> Path:
                  text=True,
              )
              if res.returncode != 0:
@@ -1956,7 +1882,7 @@
                  sys.exit(15)
              os.chmod(tmp_bin, 0o755)
              os.replace(tmp_bin, HELPER_BIN)
-@@ -387,7 +387,7 @@
+@@ -411,7 +411,7 @@ def get_lock_busy_alert_sec() -> float:
  
  
  def record_local_alert(kind: str, text: str) -> bool:
@@ -1965,7 +1891,7 @@
      try:
          STATE_DIR.mkdir(parents=True, exist_ok=True)
          entry = {
-@@ -404,11 +404,11 @@
+@@ -428,11 +428,11 @@ def record_local_alert(kind: str, text: str) -> bool:
  
  
  def record_lock_busy_alert(task_id: str, conv_id: str, busy_sec: float) -> bool:
@@ -1980,7 +1906,7 @@
      )
      return record_local_alert("lock_busy", text)
  
-@@ -420,11 +420,11 @@
+@@ -444,11 +444,11 @@ def record_app_restart_event(
      resumed_count: int,
      total_busy: int,
  ) -> bool:
@@ -1996,7 +1922,7 @@
      )
      return record_local_alert("app_restart", text)
  
-@@ -454,14 +454,14 @@
+@@ -478,14 +478,14 @@ def is_auto_restart_enabled() -> bool:
          return False
      if os.environ.get("GEMINI_APP_RUN_ENABLE_AUTO_RESTART", "").strip() == "1":
          return True
@@ -2013,7 +1939,7 @@
      if subcmd not in ("conv-status", "dispatch"):
          return
      try:
-@@ -487,7 +487,7 @@
+@@ -511,7 +511,7 @@ def record_helper_metric(subcmd: str, duration_sec: float, ok: bool, timeout: bo
  
  
  def load_helper_metrics(since_ts: float = 0.0) -> list[dict]:
@@ -2022,7 +1948,7 @@
      if not HELPER_METRICS_FILE.exists():
          return []
      out: list[dict] = []
-@@ -537,10 +537,10 @@
+@@ -561,10 +561,10 @@ def evaluate_app_slow(
      *,
      since_ts: float | None = None,
  ) -> tuple[bool, str, dict]:
@@ -2037,7 +1963,7 @@
      """
      if metrics is None:
          if since_ts is None:
-@@ -558,7 +558,7 @@
+@@ -582,7 +582,7 @@ def evaluate_app_slow(
      if len(recent_cs) >= SLOW_CONV_STATUS_WINDOW and cs_median > SLOW_CONV_STATUS_MEDIAN_SEC:
          return (
              True,
@@ -2046,7 +1972,7 @@
              {
                  "reason_type": "conv_status_slow",
                  "conv_status_median_sec": round(cs_median, 2),
-@@ -571,7 +571,7 @@
+@@ -595,7 +595,7 @@ def evaluate_app_slow(
      if len(recent_dp) >= SLOW_DISPATCH_TIMEOUT_STREAK and all(bool(m.get("timeout")) for m in recent_dp):
          return (
              True,
@@ -2055,7 +1981,7 @@
              {
                  "reason_type": "dispatch_timeout_streak",
                  "timeout_streak": len(recent_dp),
-@@ -591,7 +591,7 @@
+@@ -615,7 +615,7 @@ def evaluate_app_slow(
  
  
  def parse_ps_etime_sec(etime_str: str) -> float:
@@ -2064,7 +1990,7 @@
      s = (etime_str or "").strip()
      if not s:
          return 0.0
-@@ -617,7 +617,7 @@
+@@ -641,7 +641,7 @@ def parse_ps_etime_sec(etime_str: str) -> float:
  
  
  def get_gemini_app_pids() -> list[tuple[int, float]]:
@@ -2073,7 +1999,7 @@
      fake_pids_file = os.environ.get("GEMINI_APP_RUN_FAKE_PIDS_FILE", "").strip()
      if fake_pids_file:
          p = Path(fake_pids_file)
-@@ -638,7 +638,7 @@
+@@ -662,7 +662,7 @@ def get_gemini_app_pids() -> list[tuple[int, float]]:
              ["ps", "-eo", "pid=,etime=,comm="],
              capture_output=True,
              text=True,
@@ -2082,7 +2008,7 @@
          )
          if res.returncode != 0:
              return []
-@@ -670,7 +670,7 @@
+@@ -694,7 +694,7 @@ def get_gemini_app_uptime_sec() -> float | None:
  
  
  def has_busy_pool_convs(pool: dict) -> bool:
@@ -2091,7 +2017,7 @@
      convs = pool.get("conversations") or {}
      for entry in convs.values():
          if not isinstance(entry, dict):
-@@ -683,8 +683,8 @@
+@@ -707,8 +707,8 @@ def has_busy_pool_convs(pool: dict) -> bool:
  
  
  def restart_gemini_app_process(probe_conv_id: str = "") -> tuple[bool, str, float]:
@@ -2102,7 +2028,7 @@
      """
      t0 = time.monotonic()
      try:
-@@ -695,7 +695,7 @@
+@@ -719,7 +719,7 @@ def restart_gemini_app_process(probe_conv_id: str = "") -> tuple[bool, str, floa
              timeout=APP_QUIT_CMD_TIMEOUT_SEC,
          )
      except Exception as exc:
@@ -2111,7 +2037,7 @@
  
      quit_deadline = time.monotonic() + APP_QUIT_WAIT_SEC
      while time.monotonic() < quit_deadline:
-@@ -725,11 +725,11 @@
+@@ -749,11 +749,11 @@ def restart_gemini_app_process(probe_conv_id: str = "") -> tuple[bool, str, floa
          )
      except Exception as exc:
          elapsed = max(0.0, time.monotonic() - t0)
@@ -2125,7 +2051,7 @@
      probe_name = "dump"
      while time.monotonic() < launch_deadline:
          if get_gemini_app_pids():
-@@ -754,8 +754,8 @@
+@@ -778,8 +778,8 @@ def restart_gemini_app_process(probe_conv_id: str = "") -> tuple[bool, str, floa
  
      elapsed = max(0.0, time.monotonic() - t0)
      if not window_ready:
@@ -2136,7 +2062,7 @@
  
  
  def _project_dir_for_task(task_id: str, fallback_mount: str) -> Path:
-@@ -773,7 +773,7 @@
+@@ -797,7 +797,7 @@ def _project_dir_for_task(task_id: str, fallback_mount: str) -> Path:
  
  
  def resume_busy_conversations_locked(pool: dict) -> tuple[int, int]:
@@ -2145,7 +2071,7 @@
      convs = pool.get("conversations") or {}
      busy_items: list[tuple[str, dict]] = []
      for cid, entry in convs.items():
-@@ -791,17 +791,17 @@
+@@ -815,17 +815,17 @@ def resume_busy_conversations_locked(pool: dict) -> tuple[int, int]:
          c_code, c_data = continue_conv_locked(cid, mount_dir or str(project_dir), cont_prompt)
          if c_code == 0 and c_data.get("ok") and (c_data.get("continued") or c_data.get("in_progress")):
              resumed += 1
@@ -2166,7 +2092,7 @@
      if not is_auto_restart_enabled():
          return False
      now = time.time() if now_ts is None else now_ts
-@@ -814,7 +814,7 @@
+@@ -838,7 +838,7 @@ def should_attempt_auto_restart(now_ts: float | None = None) -> bool:
  
  
  def inspect_composer_draft(include_text: bool = False) -> tuple[bool, int, str]:
@@ -2175,7 +2101,7 @@
      cmd = ["composer-ready"]
      if include_text:
          cmd.append("--include-draft")
-@@ -831,7 +831,7 @@
+@@ -855,7 +855,7 @@ def inspect_composer_draft(include_text: bool = False) -> tuple[bool, int, str]:
  
  
  def backup_composer_draft(draft_text: str) -> Path | None:
@@ -2184,7 +2110,7 @@
      if not draft_text or not draft_text.strip():
          return None
      try:
-@@ -852,10 +852,10 @@
+@@ -876,10 +876,10 @@ def maybe_auto_restart_gemini_app_locked(
      trigger: str = "dispatch",
      now_ts: float | None = None,
  ) -> tuple[bool, dict]:
@@ -2199,7 +2125,7 @@
      """
      if not is_auto_restart_enabled():
          return False, {"skipped": "disabled"}
-@@ -874,27 +874,27 @@
+@@ -898,27 +898,27 @@ def maybe_auto_restart_gemini_app_locked(
      if is_slow:
          reason = slow_reason
          if details.get("reason_type") == "conv_status_slow":
@@ -2234,7 +2160,7 @@
          else:
              return False, {"skipped": "healthy"}
  
-@@ -903,7 +903,7 @@
+@@ -927,7 +927,7 @@ def maybe_auto_restart_gemini_app_locked(
          if isinstance(entry, dict) and entry.get("status") == "busy" and pid_alive(int(entry.get("busy_pid") or 0))
      ]
      probe_cid = busy_cids[0] if busy_cids else ""
@@ -2243,7 +2169,7 @@
      ok, after_timing, elapsed = restart_gemini_app_process(probe_conv_id=probe_cid)
  
      restart_ts = time.time()
-@@ -938,7 +938,7 @@
+@@ -962,7 +962,7 @@ def maybe_auto_restart_gemini_app_locked(
  
  
  def record_lock_hold(action: str, priority: int, wait_sec: float, hold_sec: float) -> None:
@@ -2252,7 +2178,7 @@
      try:
          LOCK_HOLD_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
          entry = {
-@@ -968,7 +968,7 @@
+@@ -992,7 +992,7 @@ def _parse_ticket_pid(ticket_name: str) -> int:
  
  
  def _list_live_tickets(now_ts: float) -> list[Path]:
@@ -2261,7 +2187,7 @@
      if not LOCK_QUEUE_DIR.exists():
          return []
      live: list[Path] = []
-@@ -991,7 +991,7 @@
+@@ -1015,7 +1015,7 @@ def _list_live_tickets(now_ts: float) -> list[Path]:
  
  
  def has_high_priority_waiting() -> bool:
@@ -2270,7 +2196,7 @@
      now_ts = time.time()
      prefix = f"{LOCK_PRIORITY_HIGH}_"
      for p in _list_live_tickets(now_ts):
-@@ -1010,12 +1010,12 @@
+@@ -1034,12 +1034,12 @@ def fair_lock(
      deadline_ts: float | None = None,
      wait_sec: float | None = None,
  ):
@@ -2286,7 +2212,7 @@
      if _HELD_LOCK_DEPTH > 0:
          _HELD_LOCK_DEPTH += 1
          t0 = time.time()
-@@ -1023,13 +1023,13 @@
+@@ -1047,13 +1047,13 @@ def fair_lock(
              yield True
          finally:
              _HELD_LOCK_DEPTH -= 1
@@ -2302,7 +2228,7 @@
      if wait_sec == 0.0:
          with open(LOCK_FILE, "a+") as lf:
              if _list_live_tickets(time.time()):
-@@ -1051,7 +1051,7 @@
+@@ -1075,7 +1075,7 @@ def fair_lock(
                      fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
                  except OSError:
                      pass
@@ -2311,7 +2237,7 @@
          return
  
      seq = next(_TICKET_SEQ)
-@@ -1064,7 +1064,7 @@
+@@ -1088,7 +1088,7 @@ def fair_lock(
          os.replace(tmp_ticket, ticket_path)
      except OSError:
          tmp_ticket.unlink(missing_ok=True)
@@ -2320,7 +2246,7 @@
          try:
              ticket_path.write_text(f"{os.getpid()} {action}\n", encoding="utf-8")
          except OSError:
-@@ -1072,7 +1072,7 @@
+@@ -1096,7 +1096,7 @@ def fair_lock(
  
      acquired = False
      acquired_ts = 0.0
@@ -2329,7 +2255,7 @@
      try:
          with open(LOCK_FILE, "a+") as lf:
              while True:
-@@ -1115,7 +1115,7 @@
+@@ -1139,7 +1139,7 @@ def fair_lock(
  
  
  def acquire_dispatch_lock(lf, deadline_ts: float) -> bool:
@@ -2338,7 +2264,7 @@
      while True:
          try:
              fcntl.flock(lf.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-@@ -1146,7 +1146,7 @@
+@@ -1170,7 +1170,7 @@ def run_helper_json(args: list[str], timeout_sec: float | None = None) -> tuple[
              "ok": False,
              "code": 13,
              "timeout": True,
@@ -2347,7 +2273,7 @@
          }
      elapsed = max(0.0, time.monotonic() - t0)
      raw = res.stdout.strip()
-@@ -1164,7 +1164,7 @@
+@@ -1188,7 +1188,7 @@ def run_helper_json(args: list[str], timeout_sec: float | None = None) -> tuple[
          data = {
              "ok": res.returncode == 0,
              "code": res.returncode,
@@ -2356,7 +2282,7 @@
          }
      record_helper_metric(
          subcmd=subcmd,
-@@ -1177,7 +1177,7 @@
+@@ -1201,7 +1201,7 @@ def run_helper_json(args: list[str], timeout_sec: float | None = None) -> tuple[
  
  
  def create_task_dir(project_dir: Path) -> tuple[str, Path]:
@@ -2365,7 +2291,7 @@
      base = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
      task_root = project_dir / ".gemini-task"
      task_root.mkdir(parents=True, exist_ok=True)
-@@ -1194,69 +1194,69 @@
+@@ -1218,69 +1218,69 @@ def create_task_dir(project_dir: Path) -> tuple[str, Path]:
  
  
  def build_prompt(project_dir: Path, mount_dir: str, task_id: str) -> str:
@@ -2460,7 +2386,7 @@
      proj_canon = os.path.realpath(str(project_dir))
      mount_canon = os.path.realpath(mount_dir) if mount_dir else proj_canon
      result_abs = f"{proj_canon}/.gemini-task/{task_id}/result.md"
-@@ -1265,31 +1265,31 @@
+@@ -1289,31 +1289,31 @@ def build_steer_prompt(project_dir: Path, mount_dir: str, task_id: str, steer_ms
      else:
          rel_result = f"{os.path.relpath(proj_canon, mount_canon)}/.gemini-task/{task_id}/result.md"
      return (
@@ -2500,7 +2426,7 @@
      env_first = os.environ.get("GEMINI_APP_BRIEF_FIRST_LINE", "").strip()
      candidates = []
      if env_first:
-@@ -1305,7 +1305,7 @@
+@@ -1329,7 +1329,7 @@ def detect_brief_model_tier(brief_path: Path) -> str:
              break
      lines = text.splitlines()
      for idx, ln in enumerate(lines):
@@ -2509,16 +2435,16 @@
              for nxt in lines[idx + 1:]:
                  if nxt.strip():
                      candidates.append(nxt.strip())
-@@ -1317,7 +1317,7 @@
+@@ -1341,7 +1341,7 @@ def detect_brief_model_tier(brief_path: Path) -> str:
  
  
  def probe_model_tier() -> dict:
 -    """只读探测 Gemini.app 当前模型/思考档位；若 AX 不可读则返回 model_readable=False，绝不猜测。"""
 +    """Read-only probe of Gemini.app's current model/thinking tier; returns model_readable=False if AX cannot read it, never guesses."""
-     code, data = run_helper_json(["read-model"], timeout_sec=min(5.0, get_helper_call_timeout_sec()))
+     code, data = run_helper_json(["read-model"], timeout_sec=min(10.0, get_helper_call_timeout_sec()))
      if code == 0 and data.get("ok"):
          return {
-@@ -1328,7 +1328,7 @@
+@@ -1352,7 +1352,7 @@ def probe_model_tier() -> dict:
      return {
          "model_readable": False,
          "model_tier": "",
@@ -2527,7 +2453,7 @@
      }
  
  
-@@ -1342,35 +1342,35 @@
+@@ -1366,35 +1366,35 @@ def _should_enable_quality_gate(args, brief_path: Path) -> bool:
          text = brief_path.read_text(encoding="utf-8", errors="replace")
      except OSError:
          return False
@@ -2572,7 +2498,7 @@
          if m:
              criteria = m.group(1)
              file_candidates = re.findall(r"`([A-Za-z0-9_./-]+\.(?:txt|diff|json|csv|md|py|sh|swift|yaml|yml|toml))`", criteria)
-@@ -1383,17 +1383,17 @@
+@@ -1407,17 +1407,17 @@ def check_result_quality(result_path: Path, brief_path: Path, project_dir: Path)
                      continue
                  checked_files.add(rel)
                  if not (project_dir / rel).exists():
@@ -2595,7 +2521,7 @@
      try:
          lines = result_path.read_text(encoding="utf-8", errors="replace").splitlines()
      except OSError:
-@@ -1409,21 +1409,21 @@
+@@ -1433,21 +1433,21 @@ def strip_trailing_done(result_path: Path) -> None:
  
  
  def build_quality_followup_prompt(project_dir: Path, mount_dir: str, task_id: str, issues: list[str], round_idx: int) -> str:
@@ -2624,7 +2550,7 @@
      try:
          text = result_path.read_text(encoding="utf-8", errors="replace")
      except OSError:
-@@ -1435,12 +1435,12 @@
+@@ -1459,12 +1459,12 @@ def downgrade_result_to_partial(result_path: Path, issues: list[str]) -> None:
      if has_done:
          lines.pop()
      first_idx = next((i for i, ln in enumerate(lines) if ln.strip()), None)
@@ -2641,7 +2567,7 @@
      lines.append("DONE")
      try:
          result_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-@@ -1477,15 +1477,15 @@
+@@ -1501,15 +1501,15 @@ def get_reserve_sec() -> float:
  
  
  def format_conv_title(line: str, brief_short: str, app_tag: str) -> str:
@@ -2662,7 +2588,7 @@
          max_line = min(len(clean_line), 10)
          if budget - max_line < 1:
              max_line = max(1, budget - 1)
-@@ -1495,7 +1495,7 @@
+@@ -1519,7 +1519,7 @@ def format_conv_title(line: str, brief_short: str, app_tag: str) -> str:
  
  
  def rename_conversation_best_effort(conv_id: str, conv_title: str) -> tuple[bool, str]:
@@ -2671,7 +2597,7 @@
      cid = (conv_id or "").strip()
      title = (conv_title or "").strip()[:MAX_CONV_TITLE_CHARS]
      if not cid or not title:
-@@ -1507,12 +1507,12 @@
+@@ -1531,12 +1531,12 @@ def rename_conversation_best_effort(conv_id: str, conv_title: str) -> tuple[bool
      if r_code == 0 and r_resp.get("ok"):
          return True, ""
      err = str(r_resp.get("error") or r_resp.get("message") or f"exit {r_code}")
@@ -2686,7 +2612,7 @@
      limit = get_max_idle_convs_per_mount() if max_idle_per_mount is None else max(MIN_IDLE_CONVS_PER_MOUNT, int(max_idle_per_mount))
      convs = pool.get("conversations")
      if not isinstance(convs, dict) or len(convs) <= limit:
-@@ -1562,7 +1562,7 @@
+@@ -1586,7 +1586,7 @@ def save_pool(pool: dict):
  
  
  def reap_dead_pool_leases(pool: dict) -> bool:
@@ -2695,7 +2621,7 @@
      changed = False
      convs = pool.setdefault("conversations", {})
      for cid, entry in convs.items():
-@@ -1579,7 +1579,7 @@
+@@ -1603,7 +1603,7 @@ def reap_dead_pool_leases(pool: dict) -> bool:
  
  
  def _latest_task_unfinished_conv_ids() -> set[str]:
@@ -2704,7 +2630,7 @@
      latest: dict[str, tuple[float, str, str]] = {}
      if not TASKS_DIR.is_dir():
          return set()
-@@ -1602,9 +1602,9 @@
+@@ -1626,9 +1626,9 @@ def _latest_task_unfinished_conv_ids() -> set[str]:
  
  
  def pool_candidates_for_mount(pool: dict, mount_dir: str) -> tuple[list[str], list[str]]:
@@ -2717,7 +2643,7 @@
      """
      mount_canon = os.path.realpath(mount_dir) if mount_dir else ""
      unfinished_convs = _latest_task_unfinished_conv_ids()
-@@ -1647,7 +1647,7 @@
+@@ -1671,7 +1671,7 @@ def filter_preferred_convs_live(
      pool: dict,
      dispatch_deadline_ts: float | None = None,
  ) -> tuple[list[str], list[str], bool]:
@@ -2726,7 +2652,7 @@
      if not preferred_convs:
          return [], excluded_convs, False
      filtered: list[str] = []
-@@ -1657,7 +1657,7 @@
+@@ -1681,7 +1681,7 @@ def filter_preferred_convs_live(
      checks = 0
      for cid in preferred_convs:
          if filtered or checks >= MAX_LIVE_CONV_CHECKS:
@@ -2735,7 +2661,7 @@
              continue
          chk_timeout = get_helper_conv_status_timeout_sec()
          if dispatch_deadline_ts is not None:
-@@ -1669,16 +1669,16 @@
+@@ -1693,16 +1693,16 @@ def filter_preferred_convs_live(
          chk_code, chk_data = run_helper_json(["conv-status", "--conv-id", cid], timeout_sec=chk_timeout)
          if chk_data.get("timeout"):
              excluded_set.add(cid)
@@ -2755,7 +2681,7 @@
                  continue
              if chk_data.get("conv_found"):
                  if chk_data.get("needs_attention"):
-@@ -1688,11 +1688,11 @@
+@@ -1712,11 +1712,11 @@ def filter_preferred_convs_live(
                          entry["last_done"] = False
                          entry["last_outcome"] = "needs_attention"
                          pool_dirty = True
@@ -2769,7 +2695,7 @@
                      continue
          filtered.append(cid)
      return filtered, sorted(excluded_set), pool_dirty
-@@ -1740,7 +1740,7 @@
+@@ -1764,7 +1764,7 @@ def dispatch_new_conversation_locked(
      conv_title: str = "",
      app_tag: str = "",
  ) -> tuple[int, dict, str]:
@@ -2778,7 +2704,7 @@
      ensure_state_dirs()
      new_cid = ""
      with fair_lock("dispatch-new", LOCK_PRIORITY_LOW):
-@@ -1809,24 +1809,24 @@
+@@ -1833,29 +1833,29 @@ def fmt_duration(sec: float) -> str:
  def cmd_check(_args) -> int:
      code, data = run_helper_json(["check"])
      if data.get("ok"):
@@ -2796,8 +2722,13 @@
 -        print(f"  已连接目录数: {len(connected)}")
 +        print(f"  Connected folders: {len(connected)}")
          if data.get("screen_locked"):
--            print("  屏幕状态: 已锁屏（锁屏状态下 WindowServer 不暴露主窗口，派发将返回退出码 11）")
-+            print("  Screen state: locked (WindowServer does not expose the main window while locked; dispatch will exit with code 11)")
+             if data.get("password_required") is False:
+                 rem = data.get("grace_remaining_sec")
+                 rem_note = f"，剩余约 {rem}s" if isinstance(rem, int) else ""
+                 print(f"  屏幕状态: 免密屏保/熄屏宽限期（派发前将尝试安全唤醒解除护盾{rem_note}）")
+             else:
+-                print("  屏幕状态: 已锁屏（锁屏状态下 WindowServer 不暴露主窗口，派发将返回退出码 11）")
++                print("  Screen state: locked (WindowServer does not expose the main window while locked; dispatch will exit with code 11)")
          elif data.get("display_asleep"):
 -            print("  屏幕状态: 显示器息屏（派发前将尝试自动唤醒）")
 +            print("  Screen state: display asleep (will attempt automatic wake before dispatch)")
@@ -2813,7 +2744,7 @@
      return code if code != 0 else 1
  
  
-@@ -1871,7 +1871,7 @@
+@@ -1900,7 +1900,7 @@ def get_needs_attention_fail_sec() -> float:
  
  
  def touch_alive_file(task_dir: Path, ts: float | None = None) -> Path:
@@ -2822,7 +2753,7 @@
      now_ts = time.time() if ts is None else float(ts)
      alive_path = task_dir / ALIVE_FILENAME
      try:
-@@ -1882,7 +1882,7 @@
+@@ -1911,7 +1911,7 @@ def touch_alive_file(task_dir: Path, ts: float | None = None) -> Path:
  
  
  def latest_task_dir_mtime(task_dir: Path) -> float:
@@ -2831,7 +2762,7 @@
      latest = 0.0
      try:
          latest = max(latest, task_dir.stat().st_mtime)
-@@ -1898,11 +1898,11 @@
+@@ -1927,11 +1927,11 @@ def latest_task_dir_mtime(task_dir: Path) -> float:
      return latest
  
  
@@ -2846,7 +2777,7 @@
  MIN_LOCK_WAIT_TEST_SEC = 0.05
  
  
-@@ -1935,11 +1935,11 @@
+@@ -1964,11 +1964,11 @@ def _flock_with_wait(lf, wait_sec: float) -> bool:
          except BlockingIOError:
              if time.time() >= deadline:
                  return False
@@ -2860,7 +2791,7 @@
      ensure_state_dirs()
      with fair_lock("conv-status", LOCK_PRIORITY_HIGH, wait_sec=get_status_lock_wait_sec()) as locked:
          if not locked:
-@@ -1956,14 +1956,14 @@
+@@ -1985,14 +1985,14 @@ def stop_active_conversation(conv_id: str) -> bool:
          return False
      with fair_lock("stop-conv", LOCK_PRIORITY_HIGH, wait_sec=get_stop_lock_wait_sec()) as locked:
          if not locked:
@@ -2877,7 +2808,7 @@
      return stopped
  
  
-@@ -1988,26 +1988,26 @@
+@@ -2017,26 +2017,26 @@ def get_extend_step_sec() -> float:
  
  
  def check_conv_health_locked(conv_id: str, pool: dict) -> tuple[bool, int, str, dict]:
@@ -2911,7 +2842,7 @@
          return 2
      ensure_state_dirs()
      with fair_lock("conv-health", LOCK_PRIORITY_LOW):
-@@ -2018,21 +2018,21 @@
+@@ -2047,21 +2047,21 @@ def cmd_conv_health(args) -> int:
      if getattr(args, "json", False):
          print(json.dumps({"ok": healthy, "code": code, "conv_id": args.conv_id, "message": msg, "status": data}, ensure_ascii=False))
      elif not healthy:
@@ -2937,7 +2868,7 @@
          c_code, c_data = run_helper_json([
              "continue-conv",
              "--conv-id", conv_id,
-@@ -2041,11 +2041,11 @@
+@@ -2070,11 +2070,11 @@ def steer_conv_locked(conv_id: str, mount_dir: str, prompt: str) -> tuple[bool,
          ])
          if c_code == 0 and c_data.get("ok") and c_data.get("continued"):
              return (True, "ok", c_data)
@@ -2951,7 +2882,7 @@
      ensure_state_dirs()
      with fair_lock("continue-conv", LOCK_PRIORITY_LOW):
          return run_helper_json([
-@@ -2057,8 +2057,8 @@
+@@ -2086,8 +2086,8 @@ def continue_conv_locked(conv_id: str, mount_dir: str, prompt: str) -> tuple[int
  
  
  def try_dismiss_backup_prompt_nonblocking() -> tuple[bool, dict]:
@@ -2962,7 +2893,7 @@
      """
      ensure_state_dirs()
      with fair_lock("dismiss-backup", LOCK_PRIORITY_HIGH, wait_sec=0.0) as locked:
-@@ -2084,7 +2084,7 @@
+@@ -2113,7 +2113,7 @@ def cmd_dump(_args) -> int:
  
  def cmd_resolve_mount(args) -> int:
      if not args.dir:
@@ -2971,7 +2902,7 @@
          return 2
      target = Path(args.dir).expanduser().resolve()
      code, data = run_helper_json(["resolve-mount", "--dir", str(target)])
-@@ -2092,37 +2092,37 @@
+@@ -2121,37 +2121,37 @@ def cmd_resolve_mount(args) -> int:
          print(json.dumps(data, ensure_ascii=False))
          return code
      if not data.get("ok"):
@@ -3019,7 +2950,7 @@
      return code if code != 0 else 13
  
  
-@@ -2133,17 +2133,17 @@
+@@ -2162,17 +2162,17 @@ def cmd_setup_roots(args) -> int:
      for raw in roots:
          target = Path(raw).expanduser().resolve()
          if not target.exists() or not target.is_dir():
@@ -3041,7 +2972,7 @@
              failed += 1
      return 0 if failed == 0 else 13
  
-@@ -2156,23 +2156,23 @@
+@@ -2185,23 +2185,23 @@ def cmd_pool_status(_args) -> int:
              save_pool(pool)
      convs = pool.get("conversations", {})
      if not convs:
@@ -3072,7 +3003,7 @@
          return 2
      target = Path(args.dir).expanduser().resolve()
      res_code, res_mount = run_helper_json(["resolve-mount", "--dir", str(target)])
-@@ -2194,7 +2194,7 @@
+@@ -2223,7 +2223,7 @@ def cmd_pool_free(args) -> int:
          if args.json:
              print(json.dumps(payload, ensure_ascii=False))
          else:
@@ -3081,7 +3012,7 @@
          return 1
  
      pool = load_pool()
-@@ -2230,7 +2230,7 @@
+@@ -2259,7 +2259,7 @@ def cmd_pool_free(args) -> int:
  
  
  def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
@@ -3090,7 +3021,7 @@
      if not cid or max_wait_sec <= 0:
          return True
      deadline = time.time() + max_wait_sec
-@@ -2240,7 +2240,7 @@
+@@ -2269,7 +2269,7 @@ def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
              if not chk_data.get("in_progress") and not chk_data.get("needs_attention"):
                  return True
          else:
@@ -3099,7 +3030,7 @@
              return True
          time.sleep(0.5)
      return False
-@@ -2248,11 +2248,11 @@
+@@ -2277,11 +2277,11 @@ def wait_prepared_slot_idle(cid: str, max_wait_sec: float = 15.0) -> bool:
  
  def cmd_prepare_pool(args) -> int:
      if not args.dir:
@@ -3113,7 +3044,7 @@
          return 2
      count = max(1, int(args.count or 1))
      ensure_state_dirs()
-@@ -2279,10 +2279,10 @@
+@@ -2308,8 +2308,8 @@ def cmd_prepare_pool(args) -> int:
                      }
                      save_pool(pool)
                  created += 1
@@ -3122,12 +3053,9 @@
 +                suffix = "" if slot_idle_ready is not False else " (note: initial reply is slow, wait a few seconds before dispatching)"
 +                print(f"[gemini-app-run] Slot {idx + 1}/{count} ready: conv={cid or '(pending)'} mount={mount_dir}{suffix}")
              else:
--                eprint(f"预建槽位 {idx + 1}/{count} 失败（退出码 {code}）：{data.get('error', '未知错误')}")
-+                eprint(f"Pre-warm slot {idx + 1}/{count} failed (exit {code}): {data.get('error', 'unknown error')}")
-                 return code if code != 0 else 13
-     return 0 if created == count else 13
- 
-@@ -2303,7 +2303,7 @@
+                 diag = extract_ax_lock_diagnostics(data)
+                 diag_note = f" [{format_ax_lock_diagnostics(diag)}]" if diag else ""
+@@ -2334,7 +2334,7 @@ def cmd_status(args) -> int:
          if status in ("queued", "dispatching", "running"):
              if not pid_alive(int(st.get("pid", 0))):
                  st["status"] = "exited"
@@ -3136,7 +3064,7 @@
                  try:
                      save_state(f, st)
                  except OSError:
-@@ -2319,33 +2319,33 @@
+@@ -2350,33 +2350,33 @@ def cmd_status(args) -> int:
      for position, st in enumerate(queued, start=1):
          since = float(st.get("queued_at", st.get("started_ts", now)))
          start_label = time.strftime("%H:%M:%S", time.localtime(since))
@@ -3181,7 +3109,7 @@
              )
      return 0
  
-@@ -2355,16 +2355,16 @@
+@@ -2386,16 +2386,16 @@ def cmd_run(args) -> int:
  
      project_dir = Path(args.dir).expanduser().resolve()
      if not project_dir.exists() or not project_dir.is_dir():
@@ -3201,7 +3129,7 @@
          return 2
  
      allow_open_panel = bool(
-@@ -2374,7 +2374,7 @@
+@@ -2405,7 +2405,7 @@ def cmd_run(args) -> int:
          args.allow_folder_menu or os.environ.get("GEMINI_APP_RUN_ALLOW_FOLDER_MENU") == "1"
      )
  
@@ -3210,7 +3138,7 @@
      queued_ts = time.time()
      dispatch_timeout_sec = get_dispatch_timeout_sec()
      dispatch_deadline_ts = queued_ts + dispatch_timeout_sec
-@@ -2391,7 +2391,7 @@
+@@ -2422,7 +2422,7 @@ def cmd_run(args) -> int:
          result_path = task_dir / "result.md"
          shutil.copy2(brief_src, brief_dst)
      except OSError as exc:
@@ -3219,7 +3147,7 @@
          return 2
  
      target_conv_id = (getattr(args, "conv_id", None) or "").strip()
-@@ -2400,11 +2400,11 @@
+@@ -2431,11 +2431,11 @@ def cmd_run(args) -> int:
      requested_model_tier = effective_model or detect_brief_model_tier(brief_dst)
      model_probe = probe_model_tier() if (requested_model_tier == "strongest" or os.environ.get("GEMINI_APP_PROBE_MODEL") == "1") else {"model_readable": False, "model_tier": "", "message": "default_tier_no_probe"}
      if requested_model_tier == "strongest" and not model_probe.get("model_readable"):
@@ -3233,7 +3161,7 @@
      base_timeout_sec = args.timeout * 60.0
      line_name = (getattr(args, "line", None) or "").strip()
      app_tag = (getattr(args, "app_tag", None) or "").strip()
-@@ -2422,10 +2422,10 @@
+@@ -2453,10 +2453,10 @@ def cmd_run(args) -> int:
          "pid": os.getpid(),
          "status": "queued",
          "app_state": "queued",
@@ -3248,7 +3176,7 @@
          "requested_model_tier": requested_model_tier,
          "model_readable": bool(model_probe.get("model_readable", False)),
          "model_tier": str(model_probe.get("model_tier") or ""),
-@@ -2444,15 +2444,15 @@
+@@ -2475,15 +2475,15 @@ def cmd_run(args) -> int:
      }
      save_state(state_file, state)
  
@@ -3270,7 +3198,7 @@
          )
          state["status"] = "failed"
          state["app_state"] = "failed"
-@@ -2461,7 +2461,7 @@
+@@ -2492,7 +2492,7 @@ def cmd_run(args) -> int:
          state["exit_code"] = 13
          state["elapsed_sec"] = round(time.time() - started_ts, 2)
          save_state(state_file, state)
@@ -3279,7 +3207,7 @@
          return 13
  
      leased_conv_id: str | None = None
-@@ -2475,18 +2475,18 @@
+@@ -2506,18 +2506,18 @@ def cmd_run(args) -> int:
              state["app_state"] = "failed"
              state["app_checked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
              state["exit_code"] = 13
@@ -3301,7 +3229,7 @@
          state["exit_code"] = 130
          elapsed_now = round(time.time() - started_ts, 2)
          state["elapsed_sec"] = elapsed_now
-@@ -2495,7 +2495,7 @@
+@@ -2526,7 +2526,7 @@ def cmd_run(args) -> int:
              save_state(state_file, state)
          except OSError:
              pass
@@ -3310,7 +3238,7 @@
          sys.exit(130)
  
      signal.signal(signal.SIGINT, handle_signal)
-@@ -2503,7 +2503,7 @@
+@@ -2534,7 +2534,7 @@ def cmd_run(args) -> int:
  
      poll_sec = max(MIN_POLL_SEC, float(args.poll))
  
@@ -3319,7 +3247,7 @@
      code = 13
      resp: dict = {}
      redispatch_count = 0
-@@ -2514,7 +2514,7 @@
+@@ -2545,7 +2545,7 @@ def cmd_run(args) -> int:
          with fair_lock("followup-dispatch", LOCK_PRIORITY_LOW, deadline_ts=dispatch_deadline_ts) as locked:
              if not locked:
                  code = 13
@@ -3328,7 +3256,7 @@
              else:
                  if dispatch_enter_ts is None:
                      dispatch_enter_ts = time.time()
-@@ -2534,7 +2534,7 @@
+@@ -2566,7 +2566,7 @@ def cmd_run(args) -> int:
                      rem_dispatch = dispatch_deadline_ts - time.time()
                      if rem_dispatch <= 0:
                          code = 13
@@ -3337,7 +3265,7 @@
                      else:
                          target_mount = mount_dir or str(project_dir)
                          continue_args = [
-@@ -2554,7 +2554,7 @@
+@@ -2586,7 +2586,7 @@ def cmd_run(args) -> int:
                                  state["model_tier"] = str(c_resp.get("model_tier"))
                                  state["model_readable"] = bool(c_resp.get("model_readable", True))
                                  if c_resp.get("model_changed"):
@@ -3346,7 +3274,7 @@
                              code = 0
                              resp = dict(c_resp)
                              resp["dispatch_mode"] = "followup"
-@@ -2587,23 +2587,24 @@
+@@ -2619,23 +2619,24 @@ def cmd_run(args) -> int:
                          else:
                              if c_resp.get("timeout"):
                                  code = 13
@@ -3373,11 +3301,11 @@
                                          entry["last_outcome"] = "mount_mismatch"
                                          save_pool(pool)
 -                                err_f = f"{raw_err}，请改用新派"
-+                                err_f = f"{raw_err}; dispatch a new conversation instead"
++                                eerr_f = f"{raw_err}; dispatch a new one instead"
                              resp = {"ok": False, "code": code, "error": err_f, "conv_id": target_conv_id}
+                             resp.update(extract_ax_lock_diagnostics(c_resp))
      else:
-         pool_busy_retries = 0
-@@ -2613,20 +2614,20 @@
+@@ -2646,20 +2646,20 @@ def cmd_run(args) -> int:
          while True:
              if (pool_busy_retries > 0 or redispatch_count > 0) and gemini_was_running and not get_gemini_app_pids():
                  code = 13
@@ -3402,7 +3330,7 @@
                      break
                  if dispatch_enter_ts is None:
                      dispatch_enter_ts = time.time()
-@@ -2643,7 +2644,7 @@
+@@ -2676,7 +2676,7 @@ def cmd_run(args) -> int:
                      pref_candidates = []
                      excl_candidates = sorted(set(excl_candidates) | set(pool.get("conversations", {}).keys()) | local_excluded_convs)
  
@@ -3411,7 +3339,7 @@
              prechecked_bad: set[str] = set()
              if not force_new_conv and pref_candidates:
                  checks_done = 0
-@@ -2662,16 +2663,16 @@
+@@ -2695,16 +2695,16 @@ def cmd_run(args) -> int:
                          chk_code, chk_data = run_helper_json(["conv-status", "--conv-id", cid], timeout_sec=chk_timeout)
                          if chk_data.get("timeout"):
                              prechecked_bad.add(cid)
@@ -3431,7 +3359,7 @@
                          elif chk_code == 0 and chk_data.get("ok") and chk_data.get("conv_found"):
                              if chk_data.get("needs_attention"):
                                  prechecked_bad.add(cid)
-@@ -2681,10 +2682,10 @@
+@@ -2714,10 +2714,10 @@ def cmd_run(args) -> int:
                                      entry["last_done"] = False
                                      entry["last_outcome"] = "needs_attention"
                                      save_pool(p_now)
@@ -3444,7 +3372,7 @@
                              else:
                                  found_healthy = True
                          else:
-@@ -2692,14 +2693,14 @@
+@@ -2725,14 +2725,14 @@ def cmd_run(args) -> int:
  
              if time.time() >= dispatch_deadline_ts:
                  code = 13
@@ -3462,7 +3390,7 @@
                      break
                  pool = load_pool()
                  if reap_dead_pool_leases(pool):
-@@ -2721,7 +2722,7 @@
+@@ -2754,7 +2754,7 @@ def cmd_run(args) -> int:
                  rem_dispatch = dispatch_deadline_ts - time.time()
                  if rem_dispatch <= 0:
                      code = 13
@@ -3471,7 +3399,7 @@
                  else:
                      helper_args = ["dispatch", "--dir", str(project_dir), "--prompt", prompt, "--skip-post-wait"]
                      if mount_dir:
-@@ -2746,7 +2747,7 @@
+@@ -2779,7 +2779,7 @@ def cmd_run(args) -> int:
                              state["model_tier"] = str(resp.get("model_tier"))
                              state["model_readable"] = bool(resp.get("model_readable", True))
                              if resp.get("model_changed"):
@@ -3480,7 +3408,7 @@
                          cid = resp.get("conv_id") or ""
                          actual_mount_now = os.path.realpath(resp.get("mount_dir") or mount_dir or str(project_dir))
                          if cid:
-@@ -2792,21 +2793,21 @@
+@@ -2825,21 +2825,21 @@ def cmd_run(args) -> int:
                                      dirty_pool = True
                              if dirty_pool:
                                  save_pool(pool)
@@ -3506,7 +3434,7 @@
                  )
                  continue
              if code == 13 and resp.get("pool_all_busy") and time.time() < dispatch_deadline_ts:
-@@ -2819,16 +2820,16 @@
+@@ -2852,16 +2852,16 @@ def cmd_run(args) -> int:
                          "code": 13,
                          "pool_all_busy": True,
                          "error": (
@@ -3528,7 +3456,7 @@
                  )
                  wait_until = time.monotonic() + wait_sec
                  app_closed_during_wait = False
-@@ -2838,17 +2839,17 @@
+@@ -2871,17 +2871,17 @@ def cmd_run(args) -> int:
                          break
                      time.sleep(min(0.5, max(0.0, wait_until - time.monotonic())))
                  if app_closed_during_wait or (gemini_was_running and not get_gemini_app_pids()):
@@ -3546,19 +3474,10 @@
          release_pool_lease(leased_conv_id, my_pid, last_done=False, last_outcome="failed")
 -        err_msg = resp.get("error") or f"派发任务失败（退出码 {code}）"
 +        err_msg = resp.get("error") or f"Failed to dispatch task (exit {code})"
+         diag = extract_ax_lock_diagnostics(resp)
          state["status"] = "failed"
          state["app_state"] = "failed"
-         state["app_checked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
-@@ -2857,7 +2858,7 @@
-         state["redispatch_count"] = redispatch_count
-         state["elapsed_sec"] = round(time.time() - started_ts, 2)
-         save_state(state_file, state)
--        eprint(f"派发失败（退出码 {state['exit_code']}）：{err_msg}")
-+        eprint(f"Dispatch failed (exit {state['exit_code']}): {err_msg}")
-         return state["exit_code"]
- 
-     fg_sec = float(resp.get("foreground_sec", 0.0) or 0.0)
-@@ -2907,16 +2908,16 @@
+@@ -2944,16 +2944,16 @@ def cmd_run(args) -> int:
          state["restore_sec"] = restore_sec
      save_state(state_file, state)
  
@@ -3580,7 +3499,7 @@
      )
  
      backup_check_sec = get_backup_check_interval_sec()
-@@ -2932,12 +2933,12 @@
+@@ -2969,12 +2969,12 @@ def cmd_run(args) -> int:
      lock_busy_alert_sec = get_lock_busy_alert_sec()
      continue_count = 0
      no_progress_continue_count = 0
@@ -3597,7 +3516,7 @@
      active_conv_id = leased_conv_id or resp.get("conv_id") or ""
      steer_file_raw = (getattr(args, "steer_file", None) or os.environ.get("GEMINI_APP_STEER_FILE", "")).strip()
      steer_file = Path(steer_file_raw) if steer_file_raw else None
-@@ -2986,13 +2987,13 @@
+@@ -3023,13 +3023,13 @@ def cmd_run(args) -> int:
                                      touch_alive_file(task_dir)
                                      state["app_state"] = "working"
                                      save_state(state_file, state)
@@ -3614,7 +3533,7 @@
                      lease_last_done = True
                      lease_last_outcome = "done"
                      elapsed = round(time.time() - started_ts, 2)
-@@ -3009,7 +3010,7 @@
+@@ -3046,7 +3046,7 @@ def cmd_run(args) -> int:
                      state["extended"] = extended_count
                      state["quality_followups"] = quality_followup_count
                      save_state(state_file, state)
@@ -3623,7 +3542,7 @@
                      print(str(result_path))
                      return 0
  
-@@ -3036,9 +3037,9 @@
+@@ -3073,9 +3073,9 @@ def cmd_run(args) -> int:
                          state["app_checked_at"] = datetime.datetime.now().isoformat(timespec="seconds")
                          touch_alive_file(task_dir)
                          save_state(state_file, state)
@@ -3635,7 +3554,7 @@
  
              now = time.time()
              if now >= deadline_ts:
-@@ -3052,7 +3053,7 @@
+@@ -3089,7 +3089,7 @@ def cmd_run(args) -> int:
                  result_recent = last_result_grow_ts > 0.0 and (now - last_result_grow_ts) <= extend_active_window_sec
                  file_at = read_json(Path(activity_file)).get("at", 0) if activity_file else 0
                  files_recent = file_at >= started_ts and (now - file_at) <= extend_active_window_sec
@@ -3644,7 +3563,7 @@
                  if (alive_recent or result_recent or files_recent) and deadline_ts < max_deadline_ts - 1e-6:
                      deadline_ts = min(max_deadline_ts, deadline_ts + extend_step_sec)
                      extended_count += 1
-@@ -3060,15 +3061,15 @@
+@@ -3097,15 +3097,15 @@ def cmd_run(args) -> int:
                      state["deadline_ts"] = deadline_ts
                      save_state(state_file, state)
                      eprint(
@@ -3663,7 +3582,7 @@
                  state["status"] = "timeout"
                  if state.get("app_state") != "lost":
                      state["app_state"] = "failed"
-@@ -3083,9 +3084,9 @@
+@@ -3120,9 +3120,9 @@ def cmd_run(args) -> int:
                  state["elapsed_sec"] = elapsed
                  state["generate_seconds"] = elapsed
                  save_state(state_file, state)
@@ -3676,7 +3595,7 @@
                  return 124
  
              if now - last_backup_check_ts >= backup_check_sec:
-@@ -3095,7 +3096,7 @@
+@@ -3132,7 +3132,7 @@ def cmd_run(args) -> int:
                      state["backup_skipped"] = True
                      state["backup_skipped_count"] = int(state.get("backup_skipped_count", 0)) + 1
                      save_state(state_file, state)
@@ -3685,7 +3604,7 @@
  
              if active_conv_id and now - last_continue_check_ts >= continue_check_sec:
                  last_continue_check_ts = now
-@@ -3152,8 +3153,8 @@
+@@ -3189,8 +3189,8 @@ def cmd_run(args) -> int:
                          state["elapsed_sec"] = round(now - started_ts, 2)
                          lease_last_outcome = "lost"
                          eprint(
@@ -3696,7 +3615,7 @@
                          )
                          save_state(state_file, state)
                          return EXIT_CODE_CONV_LOST
-@@ -3168,7 +3169,7 @@
+@@ -3205,7 +3205,7 @@ def cmd_run(args) -> int:
                              no_progress_continue_count = 0
                      state["continue_count"] = continue_count
                      if chk_data.get("tool_allowed"):
@@ -3705,7 +3624,7 @@
                          if no_progress_continue_count > 0:
                              no_progress_continue_count = 0
                          last_progress_file_activity = max(last_progress_file_activity, latest_file_activity)
-@@ -3184,8 +3185,8 @@
+@@ -3221,8 +3221,8 @@ def cmd_run(args) -> int:
                              needs_attention_since = now
                              state["needs_attention_since"] = checked_iso
                              eprint(
@@ -3716,7 +3635,7 @@
                              )
                          done_now, _ = check_result_done(result_path)
                          if done_now:
-@@ -3196,7 +3197,7 @@
+@@ -3233,7 +3233,7 @@ def cmd_run(args) -> int:
                              lease_last_outcome = "needs_attention"
                              state["stop_verified"] = stop_active_conversation(active_conv_id)
                              elapsed = round(now - started_ts, 2)
@@ -3725,7 +3644,7 @@
                              state["status"] = "failed"
                              state["app_state"] = "needs_attention"
                              state["finished_at"] = checked_iso
-@@ -3204,7 +3205,7 @@
+@@ -3241,7 +3241,7 @@ def cmd_run(args) -> int:
                              state["exit_code"] = EXIT_CODE_NEEDS_ATTENTION
                              state["elapsed_sec"] = elapsed
                              save_state(state_file, state)
@@ -3734,7 +3653,7 @@
                              return EXIT_CODE_NEEDS_ATTENTION
                          save_state(state_file, state)
                      elif chk_data.get("in_progress"):
-@@ -3228,7 +3229,7 @@
+@@ -3265,7 +3265,7 @@ def cmd_run(args) -> int:
                              save_state(state_file, state)
                              continue
                          if files_moved:
@@ -3743,7 +3662,7 @@
                              state["app_state"] = "working"
                              save_state(state_file, state)
                              continue
-@@ -3269,11 +3270,11 @@
+@@ -3306,11 +3306,11 @@ def cmd_run(args) -> int:
                                  save_state(state_file, state)
                                  last_continue_check_ts = time.time()
                                  eprint(
@@ -3758,7 +3677,7 @@
                                  continue_send_fail_count = 0
                                  continue_count += 1
                                  no_progress_continue_count += 1
-@@ -3288,19 +3289,19 @@
+@@ -3325,19 +3325,19 @@ def cmd_run(args) -> int:
                                  save_state(state_file, state)
                                  last_continue_check_ts = time.time()
                                  eprint(
@@ -3783,7 +3702,7 @@
                                  )
                                  if continue_send_fail_count >= MAX_CONTINUE_SEND_FAILS:
                                      if redispatch_count < MAX_REDISPATCH_NEW_CONV:
-@@ -3339,15 +3340,15 @@
+@@ -3376,15 +3376,15 @@ def cmd_run(args) -> int:
                                              save_state(state_file, state)
                                              last_continue_check_ts = time.time()
                                              eprint(
@@ -3803,7 +3722,7 @@
                                              )
                                              lease_last_done = False
                                              lease_last_outcome = "failed"
-@@ -3359,14 +3360,14 @@
+@@ -3396,14 +3396,14 @@ def cmd_run(args) -> int:
                                              state["redispatch_count"] = redispatch_count
                                              state["elapsed_sec"] = elapsed
                                              save_state(state_file, state)
@@ -3821,7 +3740,7 @@
                                          )
                                          lease_last_done = False
                                          lease_last_outcome = "continue_exhausted"
-@@ -3379,7 +3380,7 @@
+@@ -3416,7 +3416,7 @@ def cmd_run(args) -> int:
                                          state["redispatch_count"] = redispatch_count
                                          state["elapsed_sec"] = elapsed
                                          save_state(state_file, state)
@@ -3830,7 +3749,7 @@
                                          return exit_code
                          else:
                              final_chk_ok, final_chk_data = try_check_conv_status_nonblocking(active_conv_id, allow_tool=True)
-@@ -3392,7 +3393,7 @@
+@@ -3429,7 +3429,7 @@ def cmd_run(args) -> int:
                                      touch_alive_file(task_dir, time.time())
                                      save_state(state_file, state)
                                      eprint(
@@ -3839,7 +3758,7 @@
                                      )
                                      continue
                                  if final_chk_data.get("needs_attention"):
-@@ -3407,9 +3408,9 @@
+@@ -3444,9 +3444,9 @@ def cmd_run(args) -> int:
                              lease_last_outcome = "continue_exhausted"
                              elapsed = round(time.time() - started_ts, 2)
                              reason = (
@@ -3852,7 +3771,7 @@
                              )
                              state["status"] = "failed"
                              state["app_state"] = "failed"
-@@ -3421,9 +3422,9 @@
+@@ -3458,9 +3458,9 @@ def cmd_run(args) -> int:
                              state["redispatch_count"] = redispatch_count
                              state["elapsed_sec"] = elapsed
                              save_state(state_file, state)
@@ -3865,7 +3784,7 @@
                              return EXIT_CODE_CONTINUE_EXHAUSTED
  
              sleep_for = min(poll_sec, max(0.2, deadline_ts - now))
-@@ -3435,32 +3436,32 @@
+@@ -3472,32 +3472,32 @@ def cmd_run(args) -> int:
  def build_parser() -> argparse.ArgumentParser:
      p = argparse.ArgumentParser(
          prog="gemini-app-run",
@@ -3918,7 +3837,7 @@
      return p
  
  
-@@ -3493,7 +3494,7 @@
+@@ -3530,7 +3530,7 @@ def main() -> int:
      if args.command == "rename-conv":
          title = (args.title or args.conv_title or "").strip()[:MAX_CONV_TITLE_CHARS]
          if not args.conv_id or not title:
@@ -3927,7 +3846,7 @@
          with fair_lock("rename-conv", LOCK_PRIORITY_LOW):
              r_code, r_resp = run_helper_json(["rename-conv", "--conv-id", args.conv_id, "--title", title], timeout_sec=RENAME_HELPER_TIMEOUT_SEC)
          print(json.dumps(r_resp, ensure_ascii=False))
-@@ -3504,13 +3505,13 @@
+@@ -3541,13 +3541,13 @@ def main() -> int:
          return 0 if info.get("model_readable") else 1
      if args.command == "conv-activity":
          if not args.conv_id:
@@ -3943,9 +3862,11 @@
          parser.print_help(sys.stderr)
          return 2
  
+diff --git a/mcp_server.py b/mcp_server.py
+index 11b761f..3c524a2 100755
 --- a/mcp_server.py
 +++ b/mcp_server.py
-@@ -82,32 +82,32 @@
+@@ -82,32 +82,32 @@ TOOLS = [
      {
          "name": "dispatch",
          "description": (
@@ -3988,7 +3909,7 @@
                      "default": 145,
                  },
              },
-@@ -117,32 +117,32 @@
+@@ -117,32 +117,32 @@ TOOLS = [
      {
          "name": "followup",
          "description": (
@@ -4031,7 +3952,7 @@
                      "default": 145,
                  },
              },
-@@ -151,12 +151,12 @@
+@@ -151,12 +151,12 @@ TOOLS = [
      },
      {
          "name": "status",
@@ -4047,7 +3968,7 @@
              },
          },
      },
-@@ -236,7 +236,7 @@
+@@ -236,7 +236,7 @@ def _resolve_timeout_minutes(args: dict) -> float:
          return 15.0
      val = float(raw)
      if val <= 0:
@@ -4056,7 +3977,7 @@
      return val
  
  
-@@ -250,7 +250,7 @@
+@@ -250,7 +250,7 @@ def _resolve_wait_seconds(args: dict) -> float:
  def _require_str_arg(args: dict, key: str) -> str:
      val = args.get(key)
      if not isinstance(val, str) or not val.strip():
@@ -4065,7 +3986,7 @@
      return val
  
  
-@@ -326,7 +326,7 @@
+@@ -326,7 +326,7 @@ def _run_dispatch(
  
      task_meta = _find_task_by_pid(proc.pid)
      if rc is None:
@@ -4074,7 +3995,7 @@
          if not task_meta:
              probe_end = time.monotonic() + 0.5
              while time.monotonic() < probe_end:
-@@ -343,14 +343,14 @@
+@@ -343,14 +343,14 @@ def _run_dispatch(
      if rc is None:
          threading.Thread(target=_reap_detached_proc, args=(proc, out_path), daemon=True).start()
          reason = (
@@ -4092,7 +4013,7 @@
      stdout_text = _read_text_safe(str(out_path)).strip()
      stderr_text = _read_text_safe(str(log_path)).strip()
      try:
-@@ -361,9 +361,9 @@
+@@ -361,9 +361,9 @@ def _run_dispatch(
  
      if rc != 0:
          err = stderr_text or stdout_text or f"exit {rc}"
@@ -4104,7 +4025,7 @@
      result_path = ""
      if stdout_text:
          cand = stdout_text.splitlines()[-1].strip()
-@@ -409,7 +409,7 @@
+@@ -409,7 +409,7 @@ def _run_status(show_all: bool = False, task_id: str = "") -> dict:
      if tid:
          meta = _find_task_by_id(tid)
          if not meta:
@@ -4113,7 +4034,7 @@
          status_val = str(meta.get("status") or meta.get("app_state") or "unknown")
          error_val = str(meta.get("error") or "")
          pid_raw = meta.get("pid")
-@@ -418,7 +418,7 @@
+@@ -418,7 +418,7 @@ def _run_status(show_all: bool = False, task_id: str = "") -> dict:
          except (TypeError, ValueError):
              pid_int = 0
          if status_val in ("queued", "dispatching", "running") and pid_int > 0 and not _pid_alive(pid_int):
@@ -4122,7 +4043,7 @@
              refreshed = _find_task_by_id(tid)
              if refreshed:
                  meta = refreshed
-@@ -426,7 +426,7 @@
+@@ -426,7 +426,7 @@ def _run_status(show_all: bool = False, task_id: str = "") -> dict:
                  error_val = str(meta.get("error") or "")
              if status_val in ("queued", "dispatching", "running"):
                  status_val = "exited"
@@ -4131,7 +4052,7 @@
          result_path = str(meta.get("result_path") or "")
          result_text = _read_text_safe(result_path)
          payload = {
-@@ -541,7 +541,7 @@
+@@ -541,7 +541,7 @@ def _dispatch_worker(req: dict) -> None:
  
  
  def main() -> int:
@@ -4140,9 +4061,11 @@
      with concurrent.futures.ThreadPoolExecutor(max_workers=8, thread_name_prefix="mcp-worker") as pool:
          for raw in sys.stdin:
              line = raw.strip()
+diff --git a/run_status.py b/run_status.py
+index 99be7cc..2a57550 100644
 --- a/run_status.py
 +++ b/run_status.py
-@@ -12,14 +12,14 @@
+@@ -12,14 +12,14 @@ import time
  from pathlib import Path
  
  
@@ -4164,7 +4087,7 @@
  
  
  def read_text(path):
-@@ -116,9 +116,9 @@
+@@ -116,9 +116,9 @@ def writes_summary(brief, result, events):
      if not STORE_WORDS.search(NEGATED.sub('', brief)):
          return ''
      evidence = []
@@ -4177,7 +4100,7 @@
      for source in [result] + [
          str(item.get(key) or '') for event in events
          if event.get('type') == 'item.completed'
-@@ -133,14 +133,14 @@
+@@ -133,14 +133,14 @@ def writes_summary(brief, result, events):
              if match:
                  in_section = True
                  line = match[1].strip()
@@ -4195,7 +4118,7 @@
  
  
  def register_outcome(run, failure, route, directory):
-@@ -154,7 +154,7 @@
+@@ -154,7 +154,7 @@ def register_outcome(run, failure, route, directory):
          fcntl.flock(lock, fcntl.LOCK_EX)
          records = read_json(ledger)
          recent = records.get('recent', [])
@@ -4204,7 +4127,7 @@
          if records.get('paused') and not pause.exists():
              recent = []
              records['paused'] = False
-@@ -166,5 +166,5 @@
+@@ -166,5 +166,5 @@ def register_outcome(run, failure, route, directory):
                  write_json(pause, {'reason': failure, 'at': datetime.datetime.now().astimezone().isoformat()})
              records['paused'] = True
          if failure and failure != 'paused':
