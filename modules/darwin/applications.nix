@@ -72,9 +72,9 @@ in
     programs.nixcord = {
       enable = true;
       user = config.system.primaryUser;
-      discord = {
+      discord.electron = {
         enable = true;
-        vencord.enable = true;
+        clientMod = "vencord";
       };
 
       config = {

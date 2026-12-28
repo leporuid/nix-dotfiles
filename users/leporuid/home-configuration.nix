@@ -125,7 +125,6 @@ in
       pkgs.ffmpeg
       pkgs.gnused
       pkgs.mas
-      pkgs.oci-cli
       pkgs.qpdf
       pkgs.xcodegen
       perSystem.self.age-plugin-se

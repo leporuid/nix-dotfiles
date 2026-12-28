@@ -13,12 +13,6 @@ pkgs.mkShellNoCC {
     pre-commit-check.enabledPackages
     ++ [
       perSystem.self.pre-commit-check.passthru.treefmt
-      # Explicit llm-agents selection (avoids perSystem.llm-agents.default bundle and its removed tilth warning)
-      perSystem.llm-agents.antigravity-cli
-      perSystem.llm-agents.copilot-cli
-      perSystem.llm-agents.copilot-language-server
-      perSystem.llm-agents.gemini-cli
-      perSystem.llm-agents.herdr
       # Agenix uses rage by default which lacks age-plugin support; override with age for age-plugin-se
       (perSystem.agenix.default.override {
         ageBin = "${pkgs.age}/bin/age";
@@ -27,7 +21,6 @@ pkgs.mkShellNoCC {
       perSystem.self.nixos-rebuild
       perSystem.self.nixos-anywhere
       perSystem.self.oci-import-image
-      pkgs.oci-cli
       pkgs.actionlint
       pkgs.age
       pkgs.deadnix
