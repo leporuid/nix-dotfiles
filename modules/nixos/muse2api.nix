@@ -51,10 +51,14 @@ in
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
 
+      path = [ pkgs.chromium ];
+
       environment = {
         MUSE2API_HOST = cfg.host;
         MUSE2API_PORT = toString cfg.port;
         MUSE2API_CONCURRENCY = toString cfg.concurrency;
+        MUSE2API_CHROMIUM = lib.getExe pkgs.chromium;
+        MUSE2API_HOME_DIR = "/var/lib/muse2api";
         MUSE2API_PROFILE_ROOT = "/var/lib/muse2api/profiles";
       };
 
@@ -116,7 +120,7 @@ in
         OOMScoreAdjust = 600;
         Restart = "on-failure";
         RestartSec = "5s";
-        NoNewPrivileges = true;
+        NoNewPrivileges = false;
         ProtectSystem = "strict";
         ProtectHome = true;
       };
