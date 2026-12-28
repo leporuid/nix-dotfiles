@@ -67,7 +67,7 @@ function check-applied -d "Check if the currently applied configuration needs to
     end
 end
 
-function edit-age -d "Edit encrypted files stored in nix-secrets"
+function edit-age -d "Edit or create encrypted files stored in nix-secrets"
     set -l secrets_dir
 
     if test -d "$HOME/Developer/nix-secrets"
@@ -89,20 +89,28 @@ function edit-age -d "Edit encrypted files stored in nix-secrets"
         return 1
     end
 
-    set -l file (
-        fd --type f --glob '*.age' "$secrets_dir" |
-        fzf --height=40% --layout=reverse
-    )
-    or return
+    set -l relative_file
+    set -l extra_args $argv
 
-    set -l relative_file (string replace "$secrets_dir/" "" "$file")
+    if test (count $argv) -ge 1; and not string match -q -- '-*' "$argv[1]"
+        set relative_file (string replace "$secrets_dir/" "" "$argv[1]")
+        set extra_args $argv[2..]
+    else
+        set -l file (
+            fd --type f --glob '*.age' "$secrets_dir" |
+            fzf --height=40% --layout=reverse
+        )
+        or return
+        set relative_file (string replace "$secrets_dir/" "" "$file")
+    end
+
     set -lx AGENIX_RULES "$rules_file"
 
     pushd "$secrets_dir" >/dev/null; or return 1
     if command -q agenix
-        agenix -e "$relative_file" $argv
+        agenix -e "$relative_file" $extra_args
     else
-        nix run github:ryantm/agenix -- -e "$relative_file" $argv
+        nix run github:ryantm/agenix -- -e "$relative_file" $extra_args
     end
     set -l agenix_status $status
     popd >/dev/null
