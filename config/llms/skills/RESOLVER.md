@@ -40,7 +40,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 | :--- | :--- |
 | `*.nix` core rules, `packages/` & `overlays/`, `modules/darwin/` & `vpn-pack`, `modules/hjem/` scaffolding, `config/` & `check-links`, Oracle NixOS deploy | `@nix-dotfiles-workflow`, `@nix-packaging-and-overlays`, `@darwin-host-and-unifi-dev`, `@hjem-module-scaffolder`, `@dotfiles-and-hjem-config`, `@nixos-cloud-deploy` |
 | `~/Developer/red-tape`, `~/Developer/ktoolbox` (incl. WebUI craft), `~/Developer/nix-secrets`, `MyLibrary`/Xcode/SwiftPM (incl. Cocoa UI), Gemini API SDK | `@red-tape-framework-dev`, `@ktoolbox-fullstack-dev`, `@nix-secrets-and-enclave`, `@apple-swift-cocoa-dev`, `@gemini-api-dev-bridge` |
-| External GitHub repos, URLs, PDFs / macOS `mo` disk cleanup / `herdr` agent-aware panes (`HERDR_ENV=1`) / `rex` terminal sessions & panes / Google AI Studio Web UI relay (`studio-relay`) | `@fast-repo-reader`, `@mole`, `@herdr`, `@rex`, `@studio-relay` |
+| External GitHub repos, URLs, PDFs / macOS `mo` disk cleanup / `herdr` agent-aware panes (`HERDR_ENV=1`) / `rex` terminal sessions & panes / Google AI Studio Web UI relay (`studio-relay`) / Meta Muse VM offload (`muse-cli`) | `@fast-repo-reader`, `@mole`, `@herdr`, `@rex`, `@studio-relay`, `@familiar-by-thy-side` |
 
 ### Verification, Debugging, Prose & Config Health
 
@@ -66,7 +66,7 @@ All skills in `config/llms/skills/` are authored strictly in English. User-facin
 Some locally discoverable Skills are externally maintained symlinks rather than Git-tracked repository Skills. Always keep four concerns strictly separate: **(1) Skill discovery**, **(2) Skill content access**, **(3) tool/browser execution authorization**, and **(4) runtime integration and actual use**.
 
 - **`ego-browser` (Externally Maintained Local Dependency)**:
-  - **Tracking & Path**: Not a Git-tracked repository Skill; locally discoverable via `config/llms/skills/ego-browser` pointing to an externally maintained target (do not modify its target or `ego-browser/SKILL.md`, and do not take repository ownership of its source).
+  - **Tracking & Path**: Not a Git-tracked repository Skill; mounted via Hjem into `~/.agents/skills/ego-browser` and `~/.claude/skills/ego-browser` pointing to `~/.local/share/ego/ego-skills` (do not modify its target or `ego-browser/SKILL.md`, and do not take repository ownership of its source).
   - **Activation Boundary**: Discovery or readability does not prove runtime activation, integration, or actual use; do not record unverified capabilities in `RESOLVER.md`, Skill inventories, or routing tables.
   - **Precedence & Routing**: Its default-read instructions do not override `RESOLVER.md` precedence, Human authorization, or task-specific tool boundaries. It must not automatically supersede built-in web access or `studio-relay`. Treat it as relevant only to explicitly selected local ego/browser workflows, never as a blanket routing rule for every task involving online information.
   - **Privilege Isolation**: Hermes and other agents do not inherit browser access or execution privileges merely because `ego-browser` is locally discoverable.
@@ -136,7 +136,7 @@ flowchart TD
 
 ## 3-Tier Offload Workflow
 
-- **Muse VM (3B tokens)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
+- **Muse VM (3B tokens, `@familiar-by-thy-side` / `muse-cli`)**: Deep codebase research, cross-repo tracing, and initial analysis (read-only access to `MacBook-Pro` via `muse-readonly-wrapper`).
 - **AI Studio (`studio-relay`)**: Long-form spec drafting (`discuss` with `system_instructions`) and multimedia (`draw`/`tts`/`lyria`) over Helium CDP (port `9223`) after research, saving `agy` and `dapp` quota.
 - **Local `agy` / `/swarm`**: Single-agent `agy` defaults to **Helium-First** (`Gemini 4 Helium (Low)`) across Phase 0, Phase 1, Phase 2, `@hunt`, and `@check`, escalating to Tier 1/Tier 2 only on risk, coupling, or failure thresholds below. For `/swarm`, workers run on the coordinator's model (pinned to `low` tier for multi-Claude).
 - **`gemini-app` (`dapp`)**: Standalone queries/lookup, research, or fallback implementation when Claude quota is exhausted.
