@@ -456,7 +456,10 @@ in
   my = {
     nixos = {
       muse.enable = true;
-      muse2api.enable = true;
+      muse2api = {
+        enable = true;
+        host = "100.64.1.99";
+      };
     };
   };
   determinate.enable = true;
@@ -494,5 +497,6 @@ in
     age.secrets = lib.mapAttrs (_: _: { enable = lib.mkForce false; }) config.age.secrets;
     services.tailscale.enable = lib.mkForce false;
     systemd.services.tailscale-ethtool.enable = lib.mkForce false;
+    my.nixos.muse2api.enable = lib.mkForce false;
   };
 }

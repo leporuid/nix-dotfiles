@@ -47,7 +47,10 @@ in
 
     systemd.services.muse2api = {
       description = "muse2api OpenAI-compatible Gateway";
-      after = [ "network-online.target" ];
+      after = [
+        "network-online.target"
+      ]
+      ++ lib.optional config.services.tailscale.enable "tailscaled.service";
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
 
