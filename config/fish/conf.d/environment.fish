@@ -118,3 +118,7 @@ if test $fish_complete_path[1] != $HOME/.config/fish/completions
     end
     echo
 end
+
+if test -r /run/agenix/muse2api-key
+    set -gx MUSE2API_API_KEY (string trim -- (cat /run/agenix/muse2api-key))
+end

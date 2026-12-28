@@ -49,6 +49,11 @@ in
           file = "${inputs.nix-secrets}/secrets/onemin-api-key.age";
           owner = vars.username;
         };
+        muse2api-key = {
+          file = "${inputs.nix-secrets}/secrets/muse2api-key.age";
+          owner = vars.username;
+          mode = "0400";
+        };
       }
       // lib.optionalAttrs hostDeployEnabled {
         git-signing-key = {
