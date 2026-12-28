@@ -35,7 +35,6 @@ assert lib.assertMsg (inputs ? nix-secrets) "hosts/MacBook-Pro: inputs.nix-secre
   };
   my.darwin = {
     git-signing.enable = true;
-    muse-bridge.enable = true;
     muse-ssh.enable = true;
   };
   hjem.users.${vars.username}.my.programs.git.signing.enable = true;

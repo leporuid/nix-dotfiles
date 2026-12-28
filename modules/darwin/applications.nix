@@ -108,7 +108,7 @@ in
       activationScripts = {
         applications.text = mkForce "";
 
-        # Run app sync after Determinate (mkBefore) and before muse-bridge/system-defaults (mkAfter).
+        # Run app sync after Determinate (mkBefore) and before muse-ssh/system-defaults (mkAfter).
         postActivation.text = mkOrder 1000 ''
           rm -rf "/Applications/Nix Apps"
 

@@ -336,7 +336,6 @@ let
         onemin_pkg = pathlib.Path(os.environ["ONEMIN_PKG"])
         studio_pkg = pathlib.Path(os.environ["STUDIO_PKG"])
         ktoolbox_pkg = pathlib.Path(os.environ["KTOOLBOX_PKG"])
-        muse_src = pathlib.Path(os.environ["MUSE_SRC"])
 
         # Cross-platform live stdio probes
         probe_mcp_legacy("onemin-mcp", [str(onemin_pkg / "bin" / "onemin-mcp")])
@@ -344,8 +343,6 @@ let
 
         # Cross-platform static scans
         scan_dir_no_cjk("onemin-mcp", onemin_pkg / "share" / "onemin-mcp")
-        scan_dir_no_cjk("muse-bridge/muse_bridge", muse_src / "muse_bridge", {".py"})
-        scan_dir_no_cjk("muse-bridge/snapshot", muse_src, {".json"})
         check_ktoolbox(ktoolbox_pkg)
         check_studio_relay_src(studio_pkg / "share" / "studio-relay-mcp" / "src")
 
@@ -377,7 +374,6 @@ pkgs.runCommand "check-mcp-no-simplified-chinese"
       ONEMIN_PKG = selfPkgs.onemin-mcp;
       STUDIO_PKG = selfPkgs.studio-relay-mcp;
       KTOOLBOX_PKG = selfPkgs.ktoolbox;
-      MUSE_SRC = ../packages/muse-bridge;
     }
     // darwinEnv
   )
