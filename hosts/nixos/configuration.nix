@@ -23,11 +23,8 @@ in
     flake.nixosModules.aggregate
     "${inputs.nixpkgs}/nixos/modules/virtualisation/oci-image.nix"
   ];
-
   hardware.facter.reportPath = lib.mkIf (builtins.pathExists ./facter.json) ./facter.json;
-
   oci.efi = true;
-
   boot = {
     loader = {
       systemd-boot = {
@@ -66,7 +63,6 @@ in
       ''
     );
   };
-
   fileSystems = {
     "/".device = lib.mkForce "/dev/disk/by-label/nixos";
 
@@ -75,7 +71,6 @@ in
       options = [ "umask=0077" ];
     };
   };
-
   systemd = {
     targets.multi-user.enable = true;
 
@@ -167,13 +162,11 @@ in
       };
     };
   };
-
   zramSwap = {
     enable = true;
     algorithm = "zstd";
     memoryPercent = 50;
   };
-
   networking = {
     hostName = "nixos";
     useNetworkd = true;
@@ -189,7 +182,6 @@ in
       trustedInterfaces = [ "tailscale0" ];
     };
   };
-
   services = {
     tailscale = {
       enable = true;
@@ -275,7 +267,6 @@ in
       interval = "weekly";
     };
   };
-
   age = {
     identityPaths = [
       "/etc/ssh/ssh_host_ed25519_key"
@@ -288,7 +279,6 @@ in
       mode = "0400";
     };
   };
-
   security = {
     sudo = {
       wheelNeedsPassword = false;
@@ -298,7 +288,6 @@ in
       '';
     };
   };
-
   programs = {
     ssh.knownHosts = {
       "github.com".publicKey =
@@ -374,10 +363,8 @@ in
       '';
     };
   };
-
   time.timeZone = vars.timezone;
   i18n.defaultLocale = vars.locale;
-
   users = {
     mutableUsers = false;
     defaultUserShell = pkgs.bashInteractive;
@@ -397,7 +384,6 @@ in
       };
     };
   };
-
   environment = {
     etc = {
       nixos.source = flake;
@@ -453,7 +439,6 @@ in
       pkgs.vim
     ];
   };
-
   system = {
     # Disabled because flake evaluation requires SSH access to private nix-secrets,
     # which fails during unattended 04:20 systemd runs.
@@ -468,10 +453,13 @@ in
 
     stateVersion = "25.05";
   };
-
-  my.nixos.muse.enable = true;
+  my = {
+    nixos = {
+      muse.enable = true;
+      muse2api.enable = true;
+    };
+  };
   determinate.enable = true;
-
   nix = {
     settings = flake.lib.nixSettings {
       inherit (vars) username;
@@ -486,10 +474,8 @@ in
       self.flake = flake;
     };
   };
-
   documentation.man.cache.enable = false;
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
-
   # Safe local VM testing overrides (keeps production Oracle config untouched)
   virtualisation.vmVariant = {
     virtualisation = {

@@ -471,6 +471,22 @@
         "type": "github"
       }
     },
+    "muse2api-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798243030,
+        "narHash": "sha256-5mu7sbjYVW6c01G3rxjJwA0pNOBaRBxc3S3VGhZgpaU=",
+        "owner": "czg86389-hub",
+        "repo": "muse2api",
+        "rev": "05343edb9cc556b00d2018c1ad539d434cac4ec6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "czg86389-hub",
+        "repo": "muse2api",
+        "type": "github"
+      }
+    },
     "nix": {
       "inputs": {
         "bdwgc": "bdwgc",
@@ -560,11 +576,11 @@
         "ssh-keys": "ssh-keys"
       },
       "locked": {
-        "lastModified": 1798449471,
-        "narHash": "sha256-TCWndBI9azIkB9xNNAspZasELKSefeUWkfMq11BqRJE=",
+        "lastModified": 1798453220,
+        "narHash": "sha256-tw0/7SOCZKljyqU+gTVxFOddDMWD/MTc7RX1bxxBtvI=",
         "ref": "refs/heads/main",
-        "rev": "06b8bcf43582538aafff5b6ea4632a4784f424f2",
-        "revCount": 18,
+        "rev": "43d6efc1c04f9645377b8dfb0aabd42927bf048f",
+        "revCount": 19,
         "type": "git",
         "url": "ssh://git@github.com/leporuid/nix-secrets.git"
       },
@@ -591,11 +607,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798440404,
-        "narHash": "sha256-DC2mhkvXkQITGfOWU+zW5heXRK8ujPgmOGKxWGSjgTk=",
+        "lastModified": 1798453200,
+        "narHash": "sha256-bgn5zXvhWMx5A91ujwbDJxwaXXX4GNRk+WVxNK4Us2A=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "ac349468cac0486470bea95da0f898fdfc66d427",
+        "rev": "caed76fc63afdcba911f4aa8643379edb60de776",
         "type": "github"
       },
       "original": {
@@ -809,6 +825,7 @@
         "ktoolbox": "ktoolbox",
         "llm-agents": "llm-agents",
         "muse-cli-src": "muse-cli-src",
+        "muse2api-src": "muse2api-src",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",

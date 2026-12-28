@@ -81,6 +81,11 @@
       flake = false;
     };
 
+    muse2api-src = {
+      url = "github:czg86389-hub/muse2api";
+      flake = false;
+    };
+
     ktoolbox = {
       url = "github:leporuid/KToolBox/uv2nix";
       inputs = {
