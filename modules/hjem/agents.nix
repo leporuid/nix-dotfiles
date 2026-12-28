@@ -11,6 +11,16 @@ let
 
   cfg = config.my.programs.agents;
   credentialGuard = import ../../lib/credential-guard.nix { inherit pkgs; };
+
+  skillEntries = builtins.attrNames (builtins.readDir ../../config/llms/skills);
+  mkSkillLinks =
+    prefix:
+    lib.listToAttrs (
+      map (name: {
+        name = "${prefix}/${name}";
+        value = "llms/skills/${name}";
+      }) skillEntries
+    );
 in
 {
   options.my.programs.agents = {
@@ -22,9 +32,9 @@ in
       credentialGuard.askpass
       (credentialGuard.wrapPackage perSystem.llm-agents.copilot-cli)
       perSystem.llm-agents.copilot-language-server
-      perSystem.llm-agents.herdr
       (credentialGuard.wrapPackage perSystem.llm-agents.antigravity-cli)
-      (credentialGuard.wrapPackage perSystem.llm-agents.gemini-cli)
+      (credentialGuard.wrapPackage perSystem.llm-agents.hermes-agent)
+      (credentialGuard.wrapPackage perSystem.self.muse-cli)
     ];
 
     my.config.source = {
@@ -32,9 +42,10 @@ in
       ".codex/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
       ".config/opencode/AGENTS.md" = "llms/GLOBAL_AGENTS.md";
       ".gemini/GEMINI.md" = "llms/GLOBAL_AGENTS.md";
-      ".agents/skills" = "llms/skills";
-      ".claude/skills" = "llms/skills";
-    };
+      ".hermes/SOUL.md" = "hermes/SOUL.md";
+    }
+    // mkSkillLinks ".agents/skills"
+    // mkSkillLinks ".claude/skills";
 
     # Unified progressive-disclosure docs across harnesses
     files = {
@@ -51,6 +62,10 @@ in
       ".codex/docs".source = ../../docs/ai;
       ".config/opencode/docs".source = ../../docs/ai;
       ".gemini/docs".source = ../../docs/ai;
+
+      # Externally maintained local skill (ego-lite), decoupled from Git-tracked config/llms/skills
+      ".agents/skills/ego-browser".source = "${config.directory}/.local/share/ego/ego-skills";
+      ".claude/skills/ego-browser".source = "${config.directory}/.local/share/ego/ego-skills";
     };
   };
 }
