@@ -21,7 +21,7 @@ in
       locale = "en_US.UTF-8";
       timezone = "Asia/Taipei";
 
-      # Public device keys are provided by the private nix-secrets input
+      # Public device keys with full shell access
       sshKeyFiles = optionals (inputs ? nix-secrets) (
         [
           "${inputs.nix-secrets}/keys/MacBook-Pro-user.pub"
@@ -31,6 +31,13 @@ in
         ++ optional (inputs.nix-secrets ? sshKeys) inputs.nix-secrets.sshKeys
         ++ optional (inputs.nix-secrets ? authorizedKeys) inputs.nix-secrets.authorizedKeys
       );
+
+      # Restricted VM public keys (sandboxed on Darwin, isolated user on NixOS)
+      restrictedSshKeys =
+        optionals (inputs ? nix-secrets && builtins.pathExists "${inputs.nix-secrets}/keys/muse-vm.pub")
+          [
+            (lib.strings.trim (builtins.readFile "${inputs.nix-secrets}/keys/muse-vm.pub"))
+          ];
     };
   };
 }

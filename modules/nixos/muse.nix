@@ -55,9 +55,7 @@ in
       createHome = true;
       shell = pkgs.bashInteractive;
       hashedPassword = "!";
-      openssh.authorizedKeys.keyFiles = [
-        "${inputs.nix-secrets}/keys/muse-vm.pub"
-      ];
+      openssh.authorizedKeys.keys = vars.restrictedSshKeys;
       packages = [
         pkgs.git
         pkgs.jq

@@ -5,16 +5,22 @@
   ...
 }:
 let
-  museCliSrc =
-    inputs.muse-cli-src or (throw "packages/muse-cli/default.nix: missing inputs.muse-cli-src");
+  museCliSrc = inputs.muse-cli or (throw "packages/muse-cli/default.nix: missing inputs.muse-cli");
   version = "0.0.0-unstable-${museCliSrc.shortRev or "dirty"}";
 
-  # Upstream does not commit uv.lock; overlay the local pinned lockfile.
-  srcWithLock = pkgs.runCommand "muse-cli-src-${version}" { } ''
-    cp -r ${museCliSrc} "$out"
-    chmod -R u+w "$out"
-    cp ${./uv.lock} "$out/uv.lock"
-  '';
+  # Upstream does not commit uv.lock; overlay the local pinned lockfile without deep-copying src.
+  srcWithLock = pkgs.symlinkJoin {
+    name = "muse-cli-${version}";
+    paths = [
+      museCliSrc
+      (pkgs.linkFarm "muse-cli-lock" [
+        {
+          name = "uv.lock";
+          path = ./uv.lock;
+        }
+      ])
+    ];
+  };
 
   workspace = inputs.uv2nix.lib.workspace.loadWorkspace {
     workspaceRoot = srcWithLock;
@@ -72,7 +78,7 @@ pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Headless CLI for personal muse.ai AI agent";
-    homepage = "https://github.com/nikships/muse-cli";
+    homepage = "https://github.com";
     license = lib.licenses.mit;
     mainProgram = "muse-cli";
     platforms = lib.platforms.unix;

@@ -26,6 +26,7 @@
         nix.inputs.git-hooks-nix.follows = "git-hooks";
       };
     };
+
     flake-schemas.url = "github:DeterminateSystems/flake-schemas";
 
     hjem = {
@@ -76,12 +77,17 @@
       };
     };
 
-    muse-cli-src = {
+    muse-cli = {
       url = "github:nikships/muse-cli";
       flake = false;
     };
 
-    muse2api-src = {
+    oh-my-hermes = {
+      url = "github:rlaope/oh-my-hermes";
+      flake = false;
+    };
+
+    muse2api = {
       url = "github:czg86389-hub/muse2api";
       flake = false;
     };
@@ -152,10 +158,12 @@
       url = "github:sahaj-b/ghostty-cursor-shaders";
       flake = false;
     };
-    vpn-pack-src = {
+
+    vpn-pack = {
       url = "github:eds-ch/vpn-pack/v1.6.4";
       flake = false;
     };
+
     nix-secrets.url = "git+ssh://git@github.com/leporuid/nix-secrets.git";
   };
 

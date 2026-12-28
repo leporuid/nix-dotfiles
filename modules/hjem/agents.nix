@@ -33,7 +33,8 @@ in
       (credentialGuard.wrapPackage perSystem.llm-agents.copilot-cli)
       perSystem.llm-agents.copilot-language-server
       (credentialGuard.wrapPackage perSystem.llm-agents.antigravity-cli)
-      (credentialGuard.wrapPackage perSystem.llm-agents.hermes-agent)
+      (credentialGuard.wrapMuse2Api (credentialGuard.wrapPackage perSystem.llm-agents.hermes-agent))
+      (credentialGuard.wrapMuse2Api (credentialGuard.wrapPackage perSystem.self.oh-my-hermes))
       (credentialGuard.wrapPackage perSystem.self.muse-cli)
     ];
 
@@ -57,6 +58,22 @@ in
         source = (pkgs.formats.json { }).generate "claude-settings.json" (
           lib.importTOML ../../config/claude/settings.toml
         );
+      };
+      # OMH also updates routing/model-chains at runtime, so copy a writable baseline pointing to OCI muse2api.
+      ".hermes/omh/config.json" = {
+        type = "copy";
+        permissions = "0644";
+        clobber = true;
+        source = (pkgs.formats.json { }).generate "omh-config.json" {
+          routing = {
+            enabled = true;
+            default_provider = "custom";
+            default_base_url = "http://100.64.1.99:18610/v1";
+          };
+          hud = {
+            enabled = true;
+          };
+        };
       };
       ".claude/docs".source = ../../docs/ai;
       ".codex/docs".source = ../../docs/ai;

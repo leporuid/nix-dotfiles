@@ -1,5 +1,3 @@
-# Cross-platform fail-fast SSH/Git credential guard for AI coding agents.
-# Prevents agent-spawned commands from blocking on hidden passphrase or host-key prompts.
 { pkgs }:
 let
   inherit (pkgs.lib.attrsets) mapAttrsToList;
@@ -73,11 +71,28 @@ let
         done
       '';
     };
+
+  wrapMuse2Api =
+    pkg:
+    pkgs.symlinkJoin {
+      name = "${pkg.pname or pkg.name}-muse2api";
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        for bin in "$out"/bin/*; do
+          [ -e "$bin" ] || continue
+          wrapProgram "$bin" \
+            --set-default OPENAI_BASE_URL "http://100.64.1.99:18610/v1" \
+            --run 'if [ -z "''${OPENAI_API_KEY:-}" ] && [ -r "/run/agenix/muse2api-key" ]; then export OPENAI_API_KEY="$(tr -d "\r\n" < /run/agenix/muse2api-key)"; fi'
+        done
+      '';
+    };
 in
 {
   inherit
     agentEnv
     askpass
+    wrapMuse2Api
     wrapPackage
     ;
 }

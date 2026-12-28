@@ -71,13 +71,11 @@ in
   options.my.darwin.muse-ssh.enable = lib.mkEnableOption "Muse sandboxed SSH wrapper";
 
   config = lib.mkIf cfg.enable {
-    environment = {
-      systemPackages = [ museSandboxWrapper ];
-      etc."ssh/sshd_config.d/100-muse-readonly.conf".text = ''
-        # Sandboxed ForceCommand configuration for the cloud Meta Muse VM.
-        # Enforce per-key in ~/.ssh/authorized_keys using:
-        # command="${museSandboxWrapper}/bin/muse-readonly-wrapper",no-port-forwarding,no-X11-forwarding,no-agent-forwarding <pubkey>
-      '';
-    };
+    environment.systemPackages = [ museSandboxWrapper ];
+
+    users.users.${vars.username}.openssh.authorizedKeys.keys = map (
+      key:
+      ''command="${museSandboxWrapper}/bin/muse-readonly-wrapper",no-port-forwarding,no-X11-forwarding,no-agent-forwarding ${key}''
+    ) (vars.restrictedSshKeys or [ ]);
   };
 }

@@ -455,7 +455,7 @@
         "type": "github"
       }
     },
-    "muse-cli-src": {
+    "muse-cli": {
       "flake": false,
       "locked": {
         "lastModified": 1798138510,
@@ -471,7 +471,7 @@
         "type": "github"
       }
     },
-    "muse2api-src": {
+    "muse2api": {
       "flake": false,
       "locked": {
         "lastModified": 1798243030,
@@ -607,11 +607,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798453200,
-        "narHash": "sha256-bgn5zXvhWMx5A91ujwbDJxwaXXX4GNRk+WVxNK4Us2A=",
+        "lastModified": 1798454582,
+        "narHash": "sha256-IrEfkyEX30op4/a4xXWQzrIQm0yiFH3tS8hp3CXG8wg=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "caed76fc63afdcba911f4aa8643379edb60de776",
+        "rev": "001a75c1bc6b5ed128498a854ad1b14690dc8474",
         "type": "github"
       },
       "original": {
@@ -744,6 +744,22 @@
         "type": "github"
       }
     },
+    "oh-my-hermes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798468569,
+        "narHash": "sha256-34XsoVoTOacb3e79mdF1rICbCsLNiO5da2f/9P+hpnI=",
+        "owner": "rlaope",
+        "repo": "oh-my-hermes",
+        "rev": "81f09834b09f875aad9afa11d705343f1b02fda6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rlaope",
+        "repo": "oh-my-hermes",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -824,20 +840,21 @@
         "homebrew-rayburst": "homebrew-rayburst",
         "ktoolbox": "ktoolbox",
         "llm-agents": "llm-agents",
-        "muse-cli-src": "muse-cli-src",
-        "muse2api-src": "muse2api-src",
+        "muse-cli": "muse-cli",
+        "muse2api": "muse2api",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nix-secrets": "nix-secrets",
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs_5",
+        "oh-my-hermes": "oh-my-hermes",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "red-tape": "red-tape",
         "treefmt": "treefmt",
         "uv2nix": "uv2nix",
-        "vpn-pack-src": "vpn-pack-src",
+        "vpn-pack": "vpn-pack",
         "yt-ai": "yt-ai"
       }
     },
@@ -911,7 +928,7 @@
         "type": "github"
       }
     },
-    "vpn-pack-src": {
+    "vpn-pack": {
       "flake": false,
       "locked": {
         "lastModified": 1786426300,

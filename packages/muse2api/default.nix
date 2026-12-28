@@ -5,17 +5,26 @@
   ...
 }:
 let
-  muse2apiSrc =
-    inputs.muse2api-src or (throw "packages/muse2api/default.nix: missing inputs.muse2api-src");
+  muse2apiSrc = inputs.muse2api or (throw "packages/muse2api/default.nix: missing inputs.muse2api");
   version = "0.0.0-unstable-${muse2apiSrc.shortRev or "dirty"}";
 
-  # Overlay local pyproject.toml and uv.lock onto upstream source for uv2nix.
-  srcWithLock = pkgs.runCommand "muse2api-src-${version}" { } ''
-    cp -r ${muse2apiSrc} "$out"
-    chmod -R u+w "$out"
-    cp ${./pyproject.toml} "$out/pyproject.toml"
-    cp ${./uv.lock} "$out/uv.lock"
-  '';
+  # Overlay local pyproject.toml and uv.lock onto upstream source without deep-copying src.
+  srcWithLock = pkgs.symlinkJoin {
+    name = "muse2api-${version}";
+    paths = [
+      muse2apiSrc
+      (pkgs.linkFarm "muse2api-lock" [
+        {
+          name = "pyproject.toml";
+          path = ./pyproject.toml;
+        }
+        {
+          name = "uv.lock";
+          path = ./uv.lock;
+        }
+      ])
+    ];
+  };
 
   workspace = inputs.uv2nix.lib.workspace.loadWorkspace {
     workspaceRoot = srcWithLock;

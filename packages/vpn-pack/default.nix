@@ -2,20 +2,19 @@
   inputs,
   pkgs,
   gitCommit ? (
-    inputs.vpn-pack-src.shortRev or (builtins.substring 0 7 (
-      inputs.vpn-pack-src.rev
-        or (throw "packages/vpn-pack: missing shortRev or rev on inputs.vpn-pack-src")
+    inputs.vpn-pack.shortRev or (builtins.substring 0 7 (
+      inputs.vpn-pack.rev or (throw "packages/vpn-pack: missing shortRev or rev on inputs.vpn-pack")
     ))
   ),
-  version ? (pkgs.lib.strings.trim (builtins.readFile "${inputs.vpn-pack-src}/VERSION")),
+  version ? (pkgs.lib.strings.trim (builtins.readFile "${inputs.vpn-pack}/VERSION")),
   ...
 }:
 
 let
-  upstreamSrc = inputs.vpn-pack-src;
+  upstreamSrc = inputs.vpn-pack;
 
   vpnPackPatchedSrc = pkgs.applyPatches {
-    name = "vpn-pack-src-${version}";
+    name = "vpn-pack-${version}";
     src = upstreamSrc;
     patches = [
       ./0001-unifi-nix-packaging.patch
