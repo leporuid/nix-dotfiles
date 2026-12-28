@@ -576,11 +576,11 @@
         "ssh-keys": "ssh-keys"
       },
       "locked": {
-        "lastModified": 1798461845,
-        "narHash": "sha256-jUWojLyvO5cjt6gKNRfWX5BgpEOm9qMR/2I6NQqvA+Y=",
+        "lastModified": 1798474739,
+        "narHash": "sha256-NcapWESO2fwzmVShnPX/cdu+NU5leM0jCrGWKGvsBJ4=",
         "ref": "refs/heads/main",
-        "rev": "f579a59bbb5d53611617c19b6ca6ecfaf00a1037",
-        "revCount": 21,
+        "rev": "d4d9de612b85b5b2d2e2c08855756909def108bf",
+        "revCount": 22,
         "type": "git",
         "url": "ssh://git@github.com/leporuid/nix-secrets.git"
       },
