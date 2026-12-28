@@ -71,7 +71,7 @@ in
           fi
         done
         export PYTHONPATH="/var/lib/muse2api''${PYTHONPATH:+:$PYTHONPATH}"
-        exec ${muse2apiPkg}/bin/uvicorn app:app --app-dir /var/lib/muse2api --host "$MUSE2API_HOST" --port "$MUSE2API_PORT"
+        exec ${lib.getExe muse2apiPkg} --app-dir /var/lib/muse2api --host "$MUSE2API_HOST" --port "$MUSE2API_PORT"
       '';
 
       serviceConfig = {
