@@ -40,18 +40,11 @@ in
   };
 
   config = mkIf cfg.enable {
-    age = {
-      secrets = {
-        muse2api-key = {
-          file = "${inputs.nix-secrets}/secrets/muse2api-key.age";
-          mode = "0400";
-        };
-        muse-cookies = {
-          file = "${inputs.nix-secrets}/secrets/muse-cookies.age";
-          mode = "0400";
-        };
-      };
+    age.secrets.muse2api-key = {
+      file = "${inputs.nix-secrets}/secrets/muse2api-key.age";
+      mode = "0400";
     };
+
     systemd.services.muse2api = {
       description = "muse2api OpenAI-compatible Gateway";
       after = [ "network-online.target" ];
