@@ -40,11 +40,18 @@ in
   };
 
   config = mkIf cfg.enable {
-    age.secrets.muse2api-key = {
-      file = "${inputs.nix-secrets}/secrets/muse2api-key.age";
-      mode = "0400";
+    age = {
+      secrets = {
+        muse2api-key = {
+          file = "${inputs.nix-secrets}/secrets/muse2api-key.age";
+          mode = "0400";
+        };
+        muse-cookies = {
+          file = "${inputs.nix-secrets}/secrets/muse-cookies.age";
+          mode = "0400";
+        };
+      };
     };
-
     systemd.services.muse2api = {
       description = "muse2api OpenAI-compatible Gateway";
       after = [ "network-online.target" ];
@@ -74,11 +81,44 @@ in
         exec ${lib.getExe muse2apiPkg} --app-dir /var/lib/muse2api --host "$MUSE2API_HOST" --port "$MUSE2API_PORT"
       '';
 
+      postStart = ''
+        ${pkgs.python3}/bin/python3 - << 'PY'
+        import json, os, time, urllib.request
+
+        cred_dir = os.environ["CREDENTIALS_DIRECTORY"]
+        api_key = open(os.path.join(cred_dir, "api-key")).read().strip()
+        raw_cookies = open(os.path.join(cred_dir, "cookies")).read().strip()
+        base = f"http://{os.environ['MUSE2API_HOST']}:{os.environ['MUSE2API_PORT']}"
+        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+
+        for _ in range(30):
+            try:
+                req = urllib.request.Request(f"{base}/v1/models", headers=headers)
+                with urllib.request.urlopen(req, timeout=2):
+                    break
+            except Exception:
+                time.sleep(0.5)
+
+        if raw_cookies:
+            lines = [l.strip() for l in raw_cookies.splitlines() if l.strip()]
+            payload = {"batch": raw_cookies} if len(lines) > 1 else {"label": "default", "cookie_header": lines[0]}
+            req = urllib.request.Request(
+                f"{base}/admin/accounts",
+                data=json.dumps(payload).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                print("Imported muse2api accounts:", resp.read().decode("utf-8"))
+        PY
+      '';
+
       serviceConfig = {
         DynamicUser = true;
         StateDirectory = "muse2api";
         LoadCredential = [
           "api-key:${config.age.secrets.muse2api-key.path}"
+          "cookies:${config.age.secrets.muse-cookies.path}"
         ];
         OOMScoreAdjust = 600;
         Restart = "on-failure";
