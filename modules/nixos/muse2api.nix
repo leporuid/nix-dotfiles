@@ -65,7 +65,9 @@ in
         for item in ${muse2apiPkg}/share/muse2api/*; do
           name="$(basename "$item")"
           if [ "$name" != "data" ]; then
-            ln -sfn "$item" "/var/lib/muse2api/$name"
+            rm -rf "/var/lib/muse2api/$name"
+            cp -r "$item" "/var/lib/muse2api/$name"
+            chmod -R u+w "/var/lib/muse2api/$name"
           fi
         done
         exec ${lib.getExe muse2apiPkg} --host "$MUSE2API_HOST" --port "$MUSE2API_PORT"
