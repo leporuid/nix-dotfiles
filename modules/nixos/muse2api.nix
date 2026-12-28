@@ -62,7 +62,12 @@ in
         export MUSE2API_KEY="$(tr -d '\r\n' < "$CREDENTIALS_DIRECTORY/api-key")"
         mkdir -p /var/lib/muse2api/data /var/lib/muse2api/profiles
         cd /var/lib/muse2api
-        ln -sfn ${muse2apiPkg}/share/muse2api/* /var/lib/muse2api/
+        for item in ${muse2apiPkg}/share/muse2api/*; do
+          name="$(basename "$item")"
+          if [ "$name" != "data" ]; then
+            ln -sfn "$item" "/var/lib/muse2api/$name"
+          fi
+        done
         exec ${lib.getExe muse2apiPkg} --host "$MUSE2API_HOST" --port "$MUSE2API_PORT"
       '';
 
