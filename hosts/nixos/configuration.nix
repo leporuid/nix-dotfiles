@@ -469,6 +469,7 @@ in
     stateVersion = "25.05";
   };
 
+  my.nixos.muse.enable = true;
   determinate.enable = true;
 
   nix = {

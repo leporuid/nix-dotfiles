@@ -64,8 +64,12 @@ in
       ".gemini/docs".source = ../../docs/ai;
 
       # Externally maintained local skill (ego-lite), decoupled from Git-tracked config/llms/skills
-      ".agents/skills/ego-browser".source = "${config.directory}/.local/share/ego/ego-skills";
-      ".claude/skills/ego-browser".source = "${config.directory}/.local/share/ego/ego-skills";
+      ".agents/skills/ego-browser" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+        source = "${config.directory}/.local/share/ego/ego-skills";
+      };
+      ".claude/skills/ego-browser" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+        source = "${config.directory}/.local/share/ego/ego-skills";
+      };
     };
   };
 }

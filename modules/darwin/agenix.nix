@@ -14,6 +14,7 @@ in
 {
   imports = [
     inputs.agenix.darwinModules.default
+    inputs.self.modules.common.agenix
   ];
 
   options.my.darwin.git-signing.enable =

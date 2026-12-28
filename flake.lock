@@ -560,11 +560,11 @@
         "ssh-keys": "ssh-keys"
       },
       "locked": {
-        "lastModified": 1797684958,
-        "narHash": "sha256-vK3FoAiEoCc8X7PF21yd+aYxcF5dfU0ADG+A47vFCXY=",
+        "lastModified": 1798449471,
+        "narHash": "sha256-TCWndBI9azIkB9xNNAspZasELKSefeUWkfMq11BqRJE=",
         "ref": "refs/heads/main",
-        "rev": "ed0b7fd8de39b877af10ed3a7b4b6fdc262cc490",
-        "revCount": 16,
+        "rev": "06b8bcf43582538aafff5b6ea4632a4784f424f2",
+        "revCount": 18,
         "type": "git",
         "url": "ssh://git@github.com/leporuid/nix-secrets.git"
       },
@@ -591,11 +591,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798438280,
-        "narHash": "sha256-Dn+mUpi1A9UaGDDE1HmPmd6rbGy/IcggVWPct5vLBoY=",
+        "lastModified": 1798440404,
+        "narHash": "sha256-DC2mhkvXkQITGfOWU+zW5heXRK8ujPgmOGKxWGSjgTk=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "f49204dabed28259d8b0b775a88ac5a5f635b232",
+        "rev": "ac349468cac0486470bea95da0f898fdfc66d427",
         "type": "github"
       },
       "original": {
