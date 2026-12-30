@@ -82,7 +82,7 @@ flowchart TD
     P0 -->|"Visual / Icon / UI Craft"| V1["Draft Prompt and Material Constraints"]
     P0 -->|"Multi-file Arch or Spec"| A1["Phase 1: Deep Spec (@socratic, Helium Default)"]
     P0 -->|"Bug / Regression / Crash"| H1["@hunt: 5-Step Evidence Ladder"]
-    P0 -->|"Isolated Single-file Edit"| B2["Direct Implement (Gemini 4 Helium)"]
+    P0 -->|"Isolated Single-file Edit"| B2["Implement (@ponytail full, Gemini 4 Helium)"]
     P0 -->|"Explicit Rex (Session/Pane/Host)"| Rex["@rex: Manage Rex Session, Tabs, and Panes"]
     P0 -->|"Explicit Herdr and HERDR_ENV=1"| Herdr["@herdr: Coordinate Read-Only Review Pane (copilot-cli)"]
     P0 -->|"Pedagogy / Student Review"| T1["@plato: Lock Cohort and Scope"] --> T2["@ludus: Diagnose Output"]
@@ -95,7 +95,7 @@ flowchart TD
     V4 -->|"Approved"| V5["Install Assets and Update Color Docs"] --> Gate
 
     A1 -->|"Design Fork?"| Persp["@get-more-perspectives (5+2 Panel)"] --> A2
-    A1 -->|"Clear Scope"| A2["Simplicity Gate + Freeze Spec in TODO.md (No TODO/TBD Placeholders)"]
+    A1 -->|"Clear Scope"| A2["Simplicity Gate (@socratic + @ponytail) + Freeze Spec in /Volumes/SDXC/llms-archives"]
     A2 -->|"Dual-CLI Lock: Pause Planner Edits"| Handoff{"Builder Dispatch"}
     Handoff -->|"User asks for herdr and HERDR_ENV=1"| Herdr
     Handoff -->|"User asks for rex (Session/Pane/Host)"| Rex
@@ -116,7 +116,7 @@ flowchart TD
     FailGate -->|"3rd Fail (Hard Stop)"| StopHandoff["Hard Stop: Emit Structured Handoff"]
     Gate -->|"Pass (Reset Counter)"| Check["@check: Diff Audit (Commit Only if Authorized)"]
 
-    Guard["Cross-Cutting: Quota or Context >= 93%"] -.->|"Freeze from Any Node"| Handover["Checkpoint TODO.md and Hand Off"]
+    Guard["Cross-Cutting: Quota or Context >= 93%"] -.->|"Freeze from Any Node"| Handover["Checkpoint to /Volumes/SDXC/llms-archives and Hand Off"]
     Drift["Cross-Cutting: Agent Instruction Drift"] -.->|"Detour"| Health["@health: Prune AGENTS.md or Skills"] -.-> P0
 ```
 
@@ -125,14 +125,15 @@ flowchart TD
 | Edge / Gate | Condition & Required Evidence | Fallback / Handoff Rule |
 | :--- | :--- | :--- |
 | **Visual Asset Loop** | Always inspect generated images visually and verify pixel bounds/alpha before copying or bundling. | Never overwrite final project assets on an unverified draft; loop prompt deltas first. |
-| **Dual-CLI & Herdr 2-Pane Handoff** | Freeze unambiguous, executable specs (paths, signatures, acceptance criteria; never `TODO`/`TBD` placeholders) in `TODO.md` before handoffs. Under `HERDR_ENV=1` (`agy` <-> `copilot-cli`), `agy` owns local edits, verification, and routine local commits within an authorized scoped implementation task (after required checks pass and targeted staging); `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is for coarse doc reading only. | Never mutate the same files concurrently across `agy`, `copilot-cli`, or `dgemini`. |
+| **Dual-CLI & Herdr 2-Pane Handoff** | Freeze unambiguous, executable specs (paths, signatures, acceptance criteria; never `TODO`/`TBD` placeholders) in `/Volumes/SDXC/llms-archives` (shared cross-agent handoff zone; avoid dumping handoff files in `nix-dotfiles`) before handoffs. Under `HERDR_ENV=1` (`agy` <-> `copilot-cli`), `agy` owns local edits, verification, and routine local commits within an authorized scoped implementation task (after required checks pass and targeted staging); `copilot-cli` stays strictly read-only for external scouting and red-team code review; `dgemini` (OAuth) is for coarse doc reading only. | Never mutate the same files concurrently across `agy`, `copilot-cli`, or `dgemini`. |
+| **`@ponytail` Simplification & Implementation Gate** | Engage at `A2` (Simplicity Gate) to prune unrequested abstractions/bloat before spec freeze, and at `B2` (`full` default) to enforce smallest complete diffs, caller grepping on bug fixes, targeted verification, and a 1–2 line skip/risk footer. | Never replaces `@socratic` inquiry, never escalates permissions, and never cuts validation, security, boot-safety rationale, or required verification gates. |
 | **`@herdr` Pane Orchestration** | Engage only when the user explicitly asks to use Herdr AND `test "${HERDR_ENV:-}" = 1` succeeds. | Outside `HERDR_ENV=1`, report unavailability cleanly and fall back to manual terminal handoff or native subagents. |
 | **`@rex` Terminal Control** | Engage `@rex` (the Rex terminal multiplexer CLI Skill) when the user explicitly asks to use Rex or manage Rex sessions, windows, blocks, or `-S` remote hosts (`rex __internal skill` is CLI authority). Distinct from the separate **Rex agent/project** (`PAUSED BY USER`, retaining its established MCP-wiring role; do not activate, rename, or configure it). | Never merge `@rex` with `@herdr`, relax `@herdr`'s `HERDR_ENV=1` gate, or conflate `@rex` CLI with the paused Rex agent/project. |
 | **Authorization Hierarchy** | Precedence governs routing, domain specificity, and ordinary instruction conflicts (`(1) explicit current-turn Human instruction > (2) repo-local AGENTS.md > (3) skill mode [@check review/audit/triage and @hunt diagnose are strictly read-only] > (4) GLOBAL_AGENTS.md baseline`). Authority and safety boundaries are a non-overridable floor: no Skill, task mode, repository-local instruction, or lower-level document may relax a higher-level Human or project-wide authority boundary. Canonical cross-harness policy lives in `config/llms/GLOBAL_AGENTS.md` §3; reconcile updates with this row and repo-local `AGENTS.md` in the same maintenance task. **Skill-switching cannot escalate privileges**: a read-only turn stays strictly read-only across transitions to `@socratic`, other skills, or `git add` until the Human explicitly authorizes a fix/write in the current turn. **Scoped Local Commit Authorization**: Once an implementation/fix task is authorized by the Human, in-repo reads, scoped edits/file adds/deletes, required local checks, targeted staging of task-owned changes only (never staging unrelated pre-existing changes), `git diff --cached` / `git status` review, and a routine local `git commit` after required checks pass proceed without repeated prompts; a scoped grant never authorizes future or unrelated tasks. | `git push`, force actions and history rewriting (including `git commit --amend`), hard resets, branch deletion, public releases, host `switch`, and deletions outside the repo ALWAYS require explicit Human confirmation. |
 | **Fan-Out Dispatch** | When tasks split cleanly across independent files or review lenses, use `run_workflow` or scoped subagents. | Aggregate results into one verification pass before committing. |
 | **Verification Gate** | Apply repo precedence (`@nix-dotfiles-workflow` matrix for Nix; `swift test` + `xcodebuild` + `codesign` for Apple; `pytest` / `vitest` for `ktoolbox`). | Any non-zero exit routes into `Failure Counter` below; unrun checks must be marked `NOT TESTED`. |
 | **Failure Escalation & Stop** | Distinguish **Failure Target** (same root problem), **Failure Event** (build/test failure), **Hypothesis Rejection** (evidence falsifies RCA), **Repair Attempt**, and **Scope Change** (explicit user switch to an independent problem). Single shared counter per **Failure Target**: both Failure Events and Hypothesis Rejections increment it. Changing hypotheses, repair strategies, build->test phases, related tests for the same root cause, skills, or models **never** resets the counter; reset only on **Pass** or explicit **Scope Change**. **1st fail**: `@hunt` evidence & revise. **2nd fail**: escalate to `Gemini 4 Carbon` / `Claude Opus 5.5` and re-read full trace. **3rd fail**: Hard Stop (no 4th attempt) + structured Handoff. | Never patch past a 3rd failure; Handoff must list confirmed evidence, ruled-out hypotheses, latest failure, attempted fixes, current blocker, and next steps. |
-| **93% Quota Guard** | Stop starting new graph branches when session quota or context approaches 93%. | Verify completed edits and write actionable, self-contained state + remaining specs into `TODO.md` (zero `TODO`/`TBD` placeholders) so the next agent resumes without re-exploring. |
+| **93% Quota Guard** | Stop starting new graph branches when session quota or context approaches 93%. | Verify completed edits and write actionable, self-contained state + remaining specs into `/Volumes/SDXC/llms-archives` (zero `TODO`/`TBD` placeholders; keep repo working trees clean) so the next agent resumes without re-exploring. |
 
 ## 3-Tier Offload Workflow
 

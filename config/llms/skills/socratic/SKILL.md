@@ -20,8 +20,8 @@ Master orchestrator for `~/Developer` and cloud technical work—combining first
 - **Socratic Mode (Architecture & Ambiguity)**: Challenge implicit assumptions using first-principles inquiry and cross-platform trade-offs (`aarch64-darwin` vs. `aarch64-linux`, `launchd` vs. `systemd`). Lift default configs directly from live files—never quote defaults from memory.
 - **Lightweight vs. Full Plan**: For bounded repairs with one obvious path, state the brute-force fix, target `file:line`, impacted files, and one risk in 2–3 sentences; escalate to a full plan if 3+ distinct approaches carry real trade-offs.
 - **Zero-Placeholder & Simplicity Gate**:
-  - Every step in an approved plan or frozen spec (including entries in `TODO.md`) must be concrete, scoped, and independently mergeable—**forbid vague `TBD` / `TODO` placeholders, "implement later", or "Phase 0: investigate"**.
-  - Verify the plan beats the minimal brute-force path on risk, rollback simplicity, or latency; map defensive layers to named failure modes; flag plans touching >8 files or adding >1 new service; draw an ASCII flow diagram if >3 components exchange data.
+  - Every step in an approved plan or frozen spec (including handover specs in `/Volumes/SDXC/llms-archives`) must be concrete, scoped, and independently mergeable—**forbid vague `TBD` / `TODO` placeholders, "implement later", or "Phase 0: investigate"**.
+  - Pair with `@ponytail` at Simplicity Gate and implementation (`B2`) to prune unrequested abstractions/bloat; verify the plan beats the minimal brute-force path on risk, rollback simplicity, or latency; map defensive layers to named failure modes; flag plans touching >8 files or adding >1 new service; draw an ASCII flow diagram if >3 components exchange data.
 - **Direct Execution**: For verified surgical fixes or formatting (`nix fmt`), execute swiftly without elaboration.
 
 ## 3. Helium-First Tiered Model Policy (SSOT: `RESOLVER.md`)
