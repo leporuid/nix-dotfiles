@@ -1,8 +1,9 @@
 { pkgs }:
 let
   inherit (pkgs.lib.attrsets) mapAttrsToList;
+  inherit (pkgs.lib.lists) optionals;
   inherit (pkgs.lib.meta) getExe;
-  inherit (pkgs.lib.strings) concatStringsSep escapeShellArg;
+  inherit (pkgs.lib.strings) concatStringsSep escapeShellArg makeBinPath;
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
 
   notifyRefusal =
@@ -55,44 +56,43 @@ let
     SSH_ASKPASS_REQUIRE = "force";
   };
 
-  wrapPackage =
-    pkg:
+  wrapAgent =
+    {
+      pkg,
+      extraBins ? [ ],
+      muse2apiUrl ? null,
+    }:
+    let
+      wrapperArgs =
+        (mapAttrsToList (name: value: "--set ${name} ${escapeShellArg value}") agentEnv)
+        ++ optionals (extraBins != [ ]) [
+          "--prefix PATH : ${escapeShellArg (makeBinPath extraBins)}"
+        ]
+        ++ optionals (muse2apiUrl != null) [
+          "--set-default OPENAI_BASE_URL ${escapeShellArg muse2apiUrl}"
+          ''--run 'if [ -z "''${OPENAI_API_KEY:-}" ] && [ -r "/run/agenix/muse2api-key" ]; then export OPENAI_API_KEY="$(tr -d "\r\n" < /run/agenix/muse2api-key)"; fi' ''
+        ];
+    in
     pkgs.symlinkJoin {
-      name = "${pkg.pname or pkg.name}-guarded";
+      name = "${pkg.pname or pkg.name}-wrapped";
       paths = [ pkg ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         for bin in "$out"/bin/*; do
-          [ -e "$bin" ] || continue
+          [ -f "$bin" ] && [ -x "$bin" ] || continue
           wrapProgram "$bin" \
-            ${concatStringsSep " \\\n            " (
-              mapAttrsToList (name: value: "--set ${name} ${escapeShellArg value}") agentEnv
-            )}
+            ${concatStringsSep " \\\n            " wrapperArgs}
         done
       '';
     };
 
-  wrapMuse2Api =
-    pkg:
-    pkgs.symlinkJoin {
-      name = "${pkg.pname or pkg.name}-muse2api";
-      paths = [ pkg ];
-      nativeBuildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        for bin in "$out"/bin/*; do
-          [ -e "$bin" ] || continue
-          wrapProgram "$bin" \
-            --set-default OPENAI_BASE_URL "http://100.64.1.99:18610/v1" \
-            --run 'if [ -z "''${OPENAI_API_KEY:-}" ] && [ -r "/run/agenix/muse2api-key" ]; then export OPENAI_API_KEY="$(tr -d "\r\n" < /run/agenix/muse2api-key)"; fi'
-        done
-      '';
-    };
+  wrapPackage = pkg: wrapAgent { inherit pkg; };
 in
 {
   inherit
     agentEnv
     askpass
-    wrapMuse2Api
+    wrapAgent
     wrapPackage
     ;
 }

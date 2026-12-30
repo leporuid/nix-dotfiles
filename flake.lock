@@ -812,11 +812,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1797683260,
-        "narHash": "sha256-IX4GTboJP9YisQI2TouTtXWSuHJV88ff1JQdugVVQoI=",
+        "lastModified": 1798623357,
+        "narHash": "sha256-xLCP7qVA2Q4TpKnB6rD3Mj82f0k8bnvYPuq+KORaiM4=",
         "owner": "leporuid",
         "repo": "red-tape",
-        "rev": "3b9b1a1375a353d19ccdd62e05af40d36a8f9246",
+        "rev": "91b069aa96c5c74c5090b61beace63e9552ecea8",
         "type": "github"
       },
       "original": {

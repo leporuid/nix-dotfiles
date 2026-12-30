@@ -6,7 +6,9 @@
   ...
 }:
 let
-  cfg = config.my.darwin.muse-ssh;
+  inherit (lib.modules) mkAfter mkIf;
+
+  cfg = config.my.muse;
 
   seatbeltProfile = pkgs.writeText "muse-ssh.sb" ''
     (version 1)
@@ -31,7 +33,8 @@ let
 
     ;; 3. Prevent the sandboxed session from altering its own sandbox definition
     (deny file-write*
-      (literal "${vars.homeDirectory}/Developer/nix-dotfiles/modules/darwin/muse-ssh.nix")
+      (literal "${vars.homeDirectory}/Developer/nix-dotfiles/modules/common/muse.nix")
+      (literal "${vars.homeDirectory}/Developer/nix-dotfiles/modules/darwin/muse.nix")
     )
 
     ;; 4. Protect sensitive credentials and secrets from both reads and writes
@@ -48,12 +51,13 @@ let
 
   museSandboxWrapper = pkgs.writeShellApplication {
     name = "muse-readonly-wrapper";
-    runtimeInputs = with pkgs; [
-      coreutils
-      git
-      python3
-      ripgrep
-      uv
+    runtimeInputs = [
+      pkgs.bun
+      pkgs.coreutils
+      pkgs.git
+      pkgs.python3
+      pkgs.ripgrep
+      pkgs.uv
     ];
     text = ''
       export PATH="/run/current-system/sw/bin:${vars.homeDirectory}/.local/bin:$PATH"
@@ -68,41 +72,18 @@ let
   };
 in
 {
-  options.my.darwin.muse-ssh.enable =
-    lib.mkEnableOption "Muse sandboxed SSH wrapper and local cookie sync";
-
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     environment.systemPackages = [ museSandboxWrapper ];
 
     users.users.${vars.username}.openssh.authorizedKeys.keys = map (
       key:
       ''command="${museSandboxWrapper}/bin/muse-readonly-wrapper",no-port-forwarding,no-X11-forwarding,no-agent-forwarding ${key}''
-    ) (vars.restrictedSshKeys or [ ]);
+    ) vars.restrictedSshKeys;
 
-    # Re-sign macos-tcc-helper.app (if present) and sync agenix muse-cookies for local muse-cli.
-    system.activationScripts.postActivation.text = lib.mkAfter ''
-      if [ -d "/Applications/macos-tcc-helper.app" ]; then
-        /usr/bin/codesign -s - -r='designated => identifier "org.leporuid.macos-tcc-helper"' --force "/Applications/macos-tcc-helper.app"
-      fi
+    system.activationScripts.postActivation.text = mkAfter ''
       if [ -r "/run/agenix/muse-cookies" ]; then
         mkdir -p "${vars.homeDirectory}/.config/muse-cli"
-        ${pkgs.writers.writePython3 "sync-muse-cli-cookies-darwin" { } ''
-          import pathlib
-
-          src = pathlib.Path("/run/agenix/muse-cookies")
-          lines = [
-              line.strip()
-              for line in src.read_text(encoding="utf-8").splitlines()
-              if line.strip() and not line.strip().startswith("#")
-          ]
-          if lines:
-              first = lines[0]
-              if "|" in first and "=" not in first.split("|", 1)[0]:
-                  first = first.split("|", 1)[1].strip()
-              out = pathlib.Path("${vars.homeDirectory}/.config/muse-cli/cookies.txt")
-              out.write_text(first + "\n", encoding="utf-8")
-              out.chmod(0o600)
-        ''}
+        ${cfg.cookieSyncScript}
         chown -R ${vars.username}:staff "${vars.homeDirectory}/.config/muse-cli"
       fi
     '';
